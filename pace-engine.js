@@ -1412,7 +1412,7 @@
       return {
         status: "reviews_due",
         headline: `${profile.dueNow} due now (~${estMin} min) — reviews first`,
-        subline: `Finish due reviews before starting new lessons. Apprentice: ${profile.apprentice} · Hist. avg: ${profile.histRevsPerActiveDay}/active day`,
+        subline: `Finish due reviews before starting new lessons · avg ${profile.histRevsPerActiveDay}/active day`,
         dueNow: profile.dueNow,
         estMinNow: estMin,
         recommendedLessonsToday: 0,
@@ -1427,7 +1427,7 @@
       return {
         status: "cleanup_hold",
         headline: "Reviews clear — hold new lessons today (cleanup wave)",
-        subline: `Apprentice is ${profile.apprentice} with ${profile.rustyActive} rusty items still waking up. Clear the next day or two before resuming ${selectedN}/day.`,
+        subline: `${profile.rustyActive} rusty items are still waking up. Give it a day or two before resuming ${selectedN}/day.`,
         dueNow: 0,
         estMinNow: 0,
         recommendedLessonsToday: 0,
@@ -1443,7 +1443,7 @@
       return {
         status: "ready_radicals",
         headline: `All clear — ${availRad} Level ${input.user.level} radicals ready (or ${selectedN} regular)`,
-        subline: `0 due now · Apprentice ${profile.apprentice} · Doing all radicals on level-up saves ~2 weeks to Level 20.`,
+        subline: "0 due · Doing all radicals on level-up saves ~1–3 weeks.",
         dueNow: 0,
         estMinNow: 0,
         recommendedLessonsToday: selectedN,
@@ -1454,7 +1454,7 @@
       return {
         status: "ready_lessons",
         headline: "All clear — 0 reviews and 0 lessons queued",
-        subline: `Apprentice ${profile.apprentice} · Next items unlock automatically as kanji reach Guru.`,
+        subline: "Next items unlock automatically as kanji reach Guru.",
         dueNow: 0,
         estMinNow: 0,
         recommendedLessonsToday: 0,
@@ -1463,7 +1463,7 @@
     return {
       status: "ready_lessons",
       headline: `All clear — do ${nToday} lesson${nToday === 1 ? "" : "s"} today`,
-      subline: `0 due now · ${profile.availableLessons} lessons unlocked · Apprentice ${profile.apprentice} · Magic pace: ${magicN}/day`,
+      subline: `0 due · ${profile.availableLessons} lessons unlocked`,
       dueNow: 0,
       estMinNow: 0,
       recommendedLessonsToday: nToday,
@@ -1699,6 +1699,7 @@
     buildAccuracyModel,
     calibrateModel,
     simulateRun,
+    computeGreenLight,
     runFullAnalysis,
     runSingleN,
   };

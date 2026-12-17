@@ -21,41 +21,54 @@
 html{overflow-x:hidden}
 html,body{margin:0;background:var(--ink);color:var(--txt);font-family:var(--sans)}
 body{padding:0 16px 80px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-.wrap{max-width:1120px;margin:0 auto;width:100%}
+.wrap{max-width:1120px;margin:0 auto;width:100%;transition:max-width .15s}
+.wrap.is-narrow{max-width:720px}
 a{color:var(--gold)}
 h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;margin:0}
 .mono{font-family:var(--mono)}
 
-/* header */
-header{padding:28px 0 16px;border-bottom:1px solid var(--line);margin-bottom:22px}
-.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.brand .jp{font-family:var(--disp);font-weight:700;font-size:24px;letter-spacing:.04em}
-.brand h1{font-size:21px}
-.brand .sub{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.16em;text-transform:uppercase}
-.crab{width:28px;height:28px;flex:none}
-
-/* key bar */
-.keybar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:18px}
+/* header & settings */
+header{padding:20px 0 0;margin-bottom:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .jp{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.03em;color:var(--txt)}
+.crab{width:24px;height:24px;flex:none}
+.top-lvl{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--dim);padding-left:2px}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.top-sync{font-family:var(--sans);font-size:12px;font-weight:500;color:var(--dim);padding:6px 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.08);background:transparent;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.top-sync:hover{border-color:rgba(255,255,255,.18);color:var(--txt)}
+.top-sync.stale{color:var(--warn2);border-color:rgba(255,138,101,.28)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--good);flex:none}
+.top-sync.stale .sdot{background:var(--warn2)}
+.top-btn{padding:6px 12px;font-size:12.5px;border-radius:8px;border-color:rgba(255,255,255,.1)!important}
+.settings-card{margin-top:16px;background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px}
+.settings-card.is-welcome{max-width:520px;margin:48px auto 0;padding:26px 24px}
+.settings-card h2{font-size:17px;color:var(--txt)}
+.settings-sec+.settings-sec{margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06)}
+.keybar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px}
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.field label{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--dim)}
 input[type=text],input[type=password],select{
-  background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  background:var(--panel2);border:1px solid rgba(255,255,255,.1);color:var(--txt);
   font-family:var(--mono);font-size:13px;padding:10px 12px;border-radius:8px;outline:none;
   width:100%;max-width:100%}
 input:focus,select:focus{border-color:var(--rad);box-shadow:0 0 0 3px rgba(39,164,255,.15)}
-.keybar .key{flex:1 1 300px;max-width:100%}
+.keybar .key{flex:1 1 260px;max-width:100%}
 button{font-family:var(--disp);font-weight:600;font-size:14px;cursor:pointer;border:none;border-radius:8px;
-  padding:10px 18px;background:var(--gold);color:#1a1206;transition:transform .06s,filter .15s;white-space:nowrap}
+  padding:10px 18px;background:var(--gold);color:#1a1206;transition:transform .06s,filter .15s,border-color .15s,color .15s;white-space:nowrap}
 button:hover{filter:brightness(1.07)}
 button:active{transform:translateY(1px)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
 button.ghost:hover{border-color:var(--dim)}
-.hint{font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:8px}
+button.sm{padding:6px 12px;font-size:12.5px}
+.hint{font-family:var(--sans);font-size:12px;color:var(--faint);margin-top:8px;line-height:1.5}
 .hint a{color:var(--dim)}
+.is-refreshing{opacity:.55;pointer-events:none;transition:opacity .15s}
 
 /* controls */
-.controls{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:flex-end;margin-top:14px;
+.controls{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:flex-end;margin:18px 0 0;
   padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .controls.dim{opacity:.5;pointer-events:none}
 .toggle{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--dim);cursor:pointer}
@@ -179,10 +192,10 @@ svg.chart{width:100%;height:145px;display:block}
 .assume{font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:10px;line-height:1.6}
 
 /* tab nav */
-.tabnav{display:flex;gap:6px;margin-top:18px}
-.tabbtn{font-family:var(--disp);font-weight:600;font-size:13px;padding:9px 16px;border-radius:8px 8px 0 0;
-  border:1px solid var(--line);border-bottom:none;background:var(--panel);color:var(--dim);cursor:pointer}
-.tabbtn.on{background:var(--ink);color:var(--gold);border-color:var(--gold)}
+.tabnav{display:flex;gap:22px;margin-top:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tabbtn{font-family:var(--disp);font-weight:500;font-size:14px;padding:10px 2px;margin-bottom:-1px;
+  border:none;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--dim);cursor:pointer}
+.tabbtn.on{color:var(--txt);font-weight:600;border-bottom-color:var(--gold)}
 .tabbtn:hover:not(.on){color:var(--txt)}
 .tabpanel{display:none}
 .tabpanel.on{display:block}
@@ -235,118 +248,153 @@ svg.chart{width:100%;height:145px;display:block}
 .studyempty{font-family:var(--mono);font-size:13px;color:var(--faint);text-align:center;padding:40px 20px;
   width:100%;max-width:520px;margin:0 auto}
 
-/* pace tab (20/80 planner) */
-.pace-stack{display:flex;flex-direction:column;gap:18px;margin-top:20px}
-.pace-banner{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);
-  border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.pace-banner.good{border-left-color:var(--good)}
-.pace-banner.rad{border-left-color:var(--rad)}
-.pace-banner.warn{border-left-color:var(--warn2)}
-.pace-banner .pb-head{font-family:var(--disp);font-size:18px;font-weight:700;color:var(--txt);line-height:1.3}
-.pace-banner .pb-sub{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:5px;line-height:1.5}
-.pace-badge{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.pace-badge.busy{border-color:var(--gold);color:var(--gold)}
-.pace-headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.pace-chips{display:flex;gap:6px;flex-wrap:wrap}
-.pace-note{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin-top:8px;line-height:1.5}
+/* pace tab (80/20 minimalist planner) */
+.pace-stack{display:flex;flex-direction:column;gap:28px;margin-top:24px}
+.pace-sec{padding-top:24px;border-top:1px solid rgba(255,255,255,.07)}
+.pace-sec.first{padding-top:0;border-top:none}
+.pace-banner{background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:22px 24px;
+  display:flex;align-items:flex-start;gap:14px}
+.pb-dot{width:10px;height:10px;border-radius:50%;margin-top:9px;flex:none;background:var(--gold)}
+.pace-banner.good .pb-dot{background:var(--good);box-shadow:0 0 0 4px rgba(61,220,151,.14)}
+.pace-banner.rad .pb-dot{background:var(--rad);box-shadow:0 0 0 4px rgba(39,164,255,.15)}
+.pace-banner.warn .pb-dot{background:var(--warn2);box-shadow:0 0 0 4px rgba(255,138,101,.15)}
+.pace-banner.vac .pb-dot{background:var(--faint)}
+.pb-copy{min-width:0;flex:1}
+.pace-banner .pb-head{font-family:var(--disp);font-size:22px;font-weight:600;letter-spacing:-.015em;line-height:1.25;color:var(--txt)}
+.pace-banner .pb-sub{font-family:var(--sans);font-size:13.5px;color:var(--dim);margin-top:5px;line-height:1.45}
+@media(max-width:520px){.pace-banner{padding:18px 18px}.pace-banner .pb-head{font-size:19px}}
+.pace-badge{margin-left:auto;font-family:var(--sans);font-size:11px;font-weight:500;
+  padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.1);color:var(--dim);white-space:nowrap;flex:none}
+.pace-badge.busy{border-color:rgba(255,180,84,.45);color:var(--gold)}
+.pace-badge.err{border-color:rgba(239,83,80,.45);color:var(--warn)}
+.pace-headrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.pace-headrow h2{font-size:15px;font-weight:600;color:var(--txt)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:2px}
+.seg button{font-family:var(--sans);font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;
+  background:transparent;color:var(--dim);border:none;cursor:pointer}
+.seg button.on{background:var(--panel2);color:var(--txt)}
+.seg button:hover:not(.on){color:var(--txt)}
+.ftable{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ftable th{font-family:var(--sans);font-size:11.5px;font-weight:500;color:var(--faint);
+  padding:0 0 10px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+.ftable th.num,.ftable td.num{text-align:right}
+.ftable td{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);color:var(--txt);vertical-align:middle}
+.ftable td.num{font-family:var(--mono);font-size:13px}
+.ftable tr.frow.clickable{cursor:pointer}
+.ftable tr.frow.clickable:hover td{background:rgba(255,255,255,.02)}
+.ftable tr.ftoday td:first-child{font-weight:600}
+.fsub{color:var(--dim);font-size:12px}
+.ftag{display:inline-block;font-family:var(--sans);font-size:10.5px;font-weight:500;padding:1px 6px;border-radius:4px;
+  margin-left:6px;border:1px solid rgba(255,255,255,.1);color:var(--dim)}
+.ftag.bump,.ftag.hold{border-color:rgba(255,138,101,.4);color:var(--warn2)}
+.ftag.rad{border-color:rgba(39,164,255,.4);color:var(--rad)}
+.ftable tr.fdetail td{padding:6px 0 11px;font-family:var(--sans);font-size:12px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,.06)}
+.pace-footrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pace-note{font-family:var(--sans);font-size:12px;color:var(--faint);margin-top:8px;line-height:1.45}
+.linkbtn{background:transparent;border:none;padding:4px 0;font-family:var(--sans);font-size:12.5px;font-weight:500;
+  color:var(--dim);cursor:pointer;border-radius:4px}
+.linkbtn:hover{color:var(--txt)}
+.linkbtn.on{color:var(--gold)}
 .ptablewrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.ptable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
-.ptable th{font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);text-align:left;
-  padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.ptable td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--txt)}
+.ptable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
+.ptable th{font-family:var(--sans);font-size:11px;font-weight:500;color:var(--faint);text-align:left;
+  padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.07);white-space:nowrap}
+.ptable td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;color:var(--txt)}
 .ptable tr.click{cursor:pointer;transition:background .12s}
-.ptable tr.click:hover td{background:var(--panel2)}
+.ptable tr.click:hover td{background:rgba(255,255,255,.03)}
 .ptable tr.sel td{background:rgba(255,180,84,.08);color:var(--gold)}
 .ptable tr.magic td:first-child{font-weight:700;color:var(--good)}
-.ptag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--dim)}
-.ptag.bump{border-color:var(--warn2);color:var(--warn2)}
-.ptag.good{border-color:var(--good);color:var(--good)}
-.ptag.rad{border-color:var(--rad);color:var(--rad)}
-.pace-cfg{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;padding:11px 13px;
-  background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}
+.ptag{display:inline-block;font-family:var(--sans);font-size:11px;font-weight:500;padding:2px 7px;border-radius:5px;
+  border:1px solid rgba(255,255,255,.1);color:var(--dim)}
+.ptag.bump{border-color:rgba(255,138,101,.4);color:var(--warn2)}
+.ptag.good{border-color:rgba(61,220,151,.35);color:var(--good)}
+.ptag.rad{border-color:rgba(39,164,255,.35);color:var(--rad)}
+.pace-slider-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 22px}
+.pace-n-big{font-family:var(--disp);font-size:26px;font-weight:700;color:var(--gold);min-width:92px;font-variant-numeric:tabular-nums}
+.pace-slider-row input[type=range]{flex:1 1 180px;max-width:none}
+.mpill{background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.28);color:var(--good);
+  font-family:var(--sans);font-size:12px;font-weight:500;padding:5px 11px;border-radius:999px;cursor:pointer}
+.mpill:hover{border-color:var(--good);background:rgba(61,220,151,.13)}
+.pace-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(min-width:561px){.pace-metric+.pace-metric{border-left:1px solid rgba(255,255,255,.07);padding-left:18px}}
+@media(max-width:560px){
+  .pace-metrics{grid-template-columns:1fr;gap:14px}
+  .pace-metric+.pace-metric{border-top:1px solid rgba(255,255,255,.06);padding-top:14px}
+}
+.pace-metric .mv{font-family:var(--disp);font-size:20px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums;line-height:1.2}
+.pace-metric .mv.gold{color:var(--gold)} .pace-metric .mv.good{color:var(--good)} .pace-metric .mv.warn{color:var(--warn2)}
+.pace-metric .mk{font-family:var(--sans);font-size:12.5px;color:var(--dim);margin-top:4px}
+.pace-metric .ms{font-family:var(--sans);font-size:11.5px;color:var(--faint);margin-top:2px;font-variant-numeric:tabular-nums}
+.pace-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px}
+.pace-drawer{margin-top:14px;padding:14px 16px;background:var(--panel);border:1px solid rgba(255,255,255,.07);border-radius:12px}
+.pace-cfg{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end}
 .pace-cfg .field{min-width:74px}
-.pace-cfg input[type=number]{background:var(--panel);border:1px solid var(--line);color:var(--txt);
+.pace-cfg input[type=number]{background:var(--panel2);border:1px solid rgba(255,255,255,.1);color:var(--txt);
   font-family:var(--mono);font-size:13px;padding:7px 9px;border-radius:7px;width:72px;outline:none}
 .pace-cfg input[type=number]:focus{border-color:var(--rad)}
-.pace-slider-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 4px}
-.pace-slider-row input[type=range]{flex:1 1 200px;max-width:340px}
-.pace-n-big{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--gold);min-width:90px}
-.pace-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-@media(max-width:760px){.pace-kpis{grid-template-columns:repeat(2,1fr)}}
-.pace-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 11px}
-.pace-kpi .v{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--txt)}
-.pace-kpi .v.gold{color:var(--gold)} .pace-kpi .v.good{color:var(--good)} .pace-kpi .v.warn{color:var(--warn2)}
-.pace-kpi .k{font-family:var(--mono);font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-top:3px}
-.pace-kpi .s{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.35}
-.pace-ai-cmp{margin-top:10px;padding:9px 12px;border-radius:9px;background:rgba(39,164,255,.08);
-  border:1px solid rgba(39,164,255,.28);font-family:var(--mono);font-size:11.5px;color:var(--txt);
+.pace-ai-cmp{margin-top:14px;padding:10px 12px;border-radius:9px;background:rgba(39,164,255,.07);
+  border:1px solid rgba(39,164,255,.22);font-family:var(--sans);font-size:12.5px;color:var(--txt);
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pace-details{margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--dim)}
-.pace-details summary{cursor:pointer;color:var(--dim);padding:4px 0}
-.pace-details summary:hover{color:var(--txt)}
-.ai-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.ai-row input[type=text]{flex:1 1 260px}
-.ai-out{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ai-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-title{font-family:var(--disp);font-size:14.5px;font-weight:600;color:var(--txt);margin-right:8px}
+.ai-sub{font-family:var(--sans);font-size:13px;color:var(--dim)}
+.ai-body{margin-top:14px}
+.ai-prompt{font-family:var(--sans);font-size:13px;color:var(--dim);background:var(--panel);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-row input[type=text]{flex:1 1 240px;font-family:var(--sans)}
+.ai-out{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
 .ai-headline{font-family:var(--disp);font-size:16px;font-weight:600;color:var(--txt);margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.ai-list{margin:6px 0 0 18px;padding:0;font-size:12.5px;color:var(--dim);line-height:1.55}
+.ai-list{margin:6px 0 0 18px;padding:0;font-size:13px;color:var(--dim);line-height:1.55}
 .ai-list li{margin-bottom:4px}
-.ai-nudge{margin-top:10px;padding:8px 11px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);
-  font-family:var(--mono);font-size:11.5px;color:var(--gold)}
+.ai-nudge{margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--panel);border:1px solid rgba(255,255,255,.07);
+  font-family:var(--sans);font-size:12.5px;color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap is-narrow" id="appWrap">
 
 <header>
-  <div class="brand">
-    <svg class="crab" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="17" r="9" fill="#27a4ff"/><circle cx="11" cy="8" r="3" fill="#ff3da6"/><circle cx="21" cy="8" r="3" fill="#ff3da6"/><circle cx="11" cy="8" r="1.2" fill="#0c0f14"/><circle cx="21" cy="8" r="1.2" fill="#0c0f14"/><path d="M5 16 Q2 14 3 11" stroke="#9a5cff" stroke-width="2" stroke-linecap="round"/><path d="M27 16 Q30 14 29 11" stroke="#9a5cff" stroke-width="2" stroke-linecap="round"/></svg>
-    <span class="jp">進捗</span>
-    <h1>Projection Console</h1>
-    <span class="sub">forecast · leeches · pace</span>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="crab" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="17" r="9" fill="#27a4ff"/><circle cx="11" cy="8" r="3" fill="#ff3da6"/><circle cx="21" cy="8" r="3" fill="#ff3da6"/><circle cx="11" cy="8" r="1.2" fill="#0c0f14"/><circle cx="21" cy="8" r="1.2" fill="#0c0f14"/><path d="M5 16 Q2 14 3 11" stroke="#9a5cff" stroke-width="2" stroke-linecap="round"/><path d="M27 16 Q30 14 29 11" stroke="#9a5cff" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="jp">進捗</span>
+      <span class="top-lvl hide" id="topLvl"></span>
+    </div>
+    <div class="top-actions hide" id="topActions">
+      <button id="topSync" class="top-sync" type="button" title="Refresh from WaniKani"><span class="sdot" id="topSyncDot"></span><span id="topSyncTxt">–</span><span aria-hidden="true">↻</span></button>
+      <button id="settingsBtn" class="ghost top-btn" type="button" aria-expanded="false">Settings</button>
+    </div>
   </div>
 
-  <div class="keybar">
-    <div class="field key">
-      <label for="key">WaniKani API token (read-only is fine)</label>
-      <input id="key" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
-    </div>
-    <button id="run">Fetch &amp; project</button>
-    <button id="show" class="ghost" type="button">show</button>
-  </div>
-  <div class="hint">Tokens stay in your browser's localStorage (this device only) — WaniKani token goes only to api.wanikani.com; optional Gemini key goes only to generativelanguage.googleapis.com. Get a WK token at <a href="https://www.wanikani.com/settings/personal_access_tokens" target="_blank" rel="noopener">Settings › API Tokens</a>. <a href="#" id="forget" style="color:var(--warn)">Forget saved token</a></div>
+  <div class="settings-card is-welcome" id="settingsPanel">
+    <h2 id="settingsTitle">Connect WaniKani</h2>
+    <p class="hint" id="settingsIntro" style="margin:4px 0 14px">Calm daily pace planner and forecast. Paste a read-only API token to begin.</p>
 
-  <div class="controls dim hide" id="controls">
-    <div class="field">
-      <label>Lessons / day</label>
-      <div class="slidewrap"><input id="lpd" type="range" min="1" max="25" value="5"><span class="lpd" id="lpdv">5</span></div>
+    <div class="settings-sec">
+      <div class="keybar">
+        <div class="field key">
+          <label for="key">WaniKani API token (read-only)</label>
+          <input id="key" type="password" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+        </div>
+        <button id="run" type="button">Connect</button>
+        <button id="show" class="ghost" type="button">show</button>
+      </div>
+      <div class="hint">Tokens stay in localStorage on this device only (WaniKani → api.wanikani.com, optional Gemini → generativelanguage.googleapis.com). <a href="https://www.wanikani.com/settings/personal_access_tokens" target="_blank" rel="noopener">Get token</a> <a href="#" id="forget" class="hide" style="color:var(--warn);margin-left:8px">Forget saved token</a></div>
     </div>
-    <div class="field">
-      <label>On level-up</label>
-      <select id="levelup">
-        <option value="default">Default — follow lesson order normally</option>
-        <option value="radicals" selected>Radicals first — prioritize radicals within daily lessons</option>
-        <option value="kanji">Kanji first — do all ungated kanji day 1</option>
-      </select>
+
+    <div class="settings-sec hide" id="settingsAiSec">
+      <div class="keybar" style="margin-top:0">
+        <div class="field key">
+          <label for="aiKey">Gemini API key (optional)</label>
+          <input id="aiKey" type="password" placeholder="Paste Gemini API key…" autocomplete="off" spellcheck="false">
+        </div>
+        <button id="aiKeyShow" class="ghost sm" type="button">show</button>
+        <button id="aiKeySave" class="ghost sm" type="button">Save</button>
+        <button id="aiKeyForget" class="ghost sm" type="button" style="color:var(--warn)">Forget</button>
+      </div>
+      <div class="hint">Optional · uses gemini-3.5-flash-lite directly from your browser with a 24h local cache.</div>
     </div>
-    <div class="field">
-      <label>Lesson order</label>
-      <select id="order">
-        <option value="interleave" selected>WaniKani interleave (proportional by available counts)</option>
-        <option value="kanji">Kanji priority (fast levels, vocab debt)</option>
-        <option value="strict">Strict by level (oldest first, no interleave)</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Accuracy (kanji)</label>
-      <select id="acc">
-        <option value="4.0" id="accHigh">High (~90%)</option>
-        <option value="4.5" selected id="accTypical">Typical (~85%)</option>
-        <option value="5.5" id="accLow">Low (~75%)</option>
-        <option value="measured" id="accMeasured" disabled>Measured: —</option>
-      </select>
-    </div>
-    <button id="recalc" class="ghost" type="button">Refresh accuracy</button>
   </div>
 
   <div id="status" class="hide">
@@ -358,90 +406,136 @@ svg.chart{width:100%;height:145px;display:block}
 
 <main id="results" class="hide">
   <div class="tabnav">
-    <button class="tabbtn on" data-tab="pace" type="button">Pace</button>
+    <button class="tabbtn on" data-tab="pace" type="button">Today</button>
     <button class="tabbtn" data-tab="forecast" type="button">Forecast</button>
-    <button class="tabbtn" data-tab="study" type="button">Extra Study <span id="studyBadge"></span></button>
+    <button class="tabbtn" data-tab="study" type="button">Study <span id="studyBadge"></span></button>
   </div>
 
   <div class="tabpanel on" id="tab-pace">
     <div class="pace-stack">
       <div class="pace-banner" id="paceBanner">
-        <div>
-          <div class="pb-head" id="paceBannerHead">Fetch your WaniKani data to compute your calibrated pace plan.</div>
-          <div class="pb-sub" id="paceBannerSub">Calibrates from your review speed, reading/meaning accuracy, session rhythm, and unlock dependencies.</div>
+        <span class="pb-dot" aria-hidden="true"></span>
+        <div class="pb-copy">
+          <div class="pb-head" id="paceBannerHead">Connect WaniKani to compute your pace plan.</div>
+          <div class="pb-sub" id="paceBannerSub">Calibrates from your review speed, accuracy, and daily rhythm.</div>
         </div>
-        <span class="pace-badge" id="paceWorkerBadge">idle</span>
+        <span class="pace-badge hide" id="paceWorkerBadge"></span>
       </div>
 
-      <div class="panel">
+      <section class="pace-sec first">
         <div class="pace-headrow">
-          <h2>Honest 14-day morning forecast <span class="tag" id="paceForecastTag">simulated</span></h2>
-          <div class="pace-chips">
-            <button class="chip on" data-pmode="multi" type="button">3 sessions/day</button>
-            <button class="chip" data-pmode="single" type="button">1 morning sweep/day</button>
+          <h2>Next <span id="paceDaysLbl">7</span> days</h2>
+          <div class="seg" role="group" aria-label="Daily review schedule">
+            <button class="on" data-pmode="multi" type="button" title="3 review sessions per day">3×</button>
+            <button data-pmode="single" type="button" title="1 morning sweep per day">1×</button>
           </div>
         </div>
-        <div class="ptablewrap" id="paceForecastWrap"><div class="empty">Waiting for simulation…</div></div>
-        <div class="pace-note">Includes SRS bounce-backs and post-break rust from your actual accuracy (not raw due dates).</div>
-      </div>
-
-      <div class="panel">
-        <div class="pace-headrow">
-          <h2>Magic number &amp; target level <span class="tag" id="paceMagicTag">calibrated</span></h2>
+        <div id="paceForecastWrap"><div class="empty">Waiting for simulation…</div></div>
+        <div class="pace-footrow">
+          <button class="linkbtn" id="paceMoreDays" type="button">Show 14 days</button>
+          <span class="pace-note" style="margin:0">Includes SRS bounce-backs</span>
         </div>
+      </section>
 
-        <div class="pace-cfg" id="paceCfg">
-          <div class="field"><label for="pTargetLvl">Target lvl</label><input id="pTargetLvl" type="number" min="2" max="60" value="20"></div>
-          <div class="field"><label for="pMornH">Morning hr</label><input id="pMornH" type="number" min="0" max="23" value="7"></div>
-          <div class="field"><label for="pMornMin">Morn min</label><input id="pMornMin" type="number" min="5" max="90" value="15"></div>
-          <div class="field"><label for="pMidMin">Mid min</label><input id="pMidMin" type="number" min="3" max="60" value="7"></div>
-          <div class="field"><label for="pEveMin">Eve min</label><input id="pEveMin" type="number" min="3" max="60" value="7"></div>
-          <label class="toggle" title="Pause reviews at your session time limit instead of clearing everything"><input id="pRespectBudget" type="checkbox" checked><span>Time caps</span></label>
-          <label class="toggle" title="Burst all new radicals on level-up day, then resume normal daily lessons"><input id="pRadBurst" type="checkbox"><span>Radicals day 1</span></label>
+      <section class="pace-sec">
+        <div class="pace-headrow">
+          <h2>Daily pace</h2>
         </div>
 
         <div class="pace-slider-row">
           <div class="pace-n-big" id="paceNVal">6 / day</div>
-          <input id="paceNSlider" type="range" min="1" max="15" value="6">
-          <span class="ptag good" id="paceMagicPill">Magic: –</span>
+          <input id="paceNSlider" type="range" min="1" max="15" value="6" aria-label="Lessons per day">
+          <button class="mpill" id="paceMagicPill" type="button">Recommended: –</button>
         </div>
 
-        <div class="pace-kpis" id="paceKpis"></div>
+        <div class="pace-metrics" id="paceKpis"></div>
         <div class="pace-ai-cmp hide" id="paceAiCmp"></div>
 
-        <div class="ptablewrap" style="margin-top:14px" id="paceSweepWrap"></div>
-
-        <details class="pace-details" id="paceValDetails">
-          <summary>Model validation (V1–V4) &amp; detected profile</summary>
-          <div id="paceValBody" style="margin-top:8px;line-height:1.6"></div>
-        </details>
-      </div>
-
-      <div class="panel">
-        <div class="pace-headrow">
-          <h2>AI Advisor <span class="tag" id="aiTag">optional · $0 Azure</span></h2>
+        <div class="pace-links">
+          <button class="linkbtn" data-pdrawer="sweep" type="button">Compare 3–10/day</button>
+          <button class="linkbtn" data-pdrawer="cfg" type="button">Customize</button>
+          <button class="linkbtn" data-pdrawer="val" type="button">Model details</button>
         </div>
-        <div class="ai-row">
-          <input id="aiContext" type="text" maxlength="500" placeholder="Optional context (e.g. 2-week trip in March, busy weekdays, free weekends)">
-          <button id="aiAsk" type="button">Ask AI Advisor</button>
+
+        <div class="pace-drawer hide" id="paceDrawerSweep">
+          <div class="ptablewrap" id="paceSweepWrap"></div>
         </div>
-        <details class="pace-details" id="aiKeyDetails">
-          <summary>Gemini API key (optional, stored on this device only)</summary>
-          <div class="ai-row" style="margin-top:8px">
-            <input id="aiKey" type="password" placeholder="Paste Gemini API key…" autocomplete="off" spellcheck="false" style="flex:1 1 240px">
-            <button id="aiKeyShow" class="ghost" type="button">show</button>
-            <button id="aiKeySave" class="ghost" type="button">Save</button>
-            <button id="aiKeyForget" class="ghost" type="button" style="color:var(--warn)">Forget</button>
+
+        <div class="pace-drawer hide" id="paceDrawerCfg">
+          <div class="pace-cfg" id="paceCfg">
+            <div class="field"><label for="pTargetLvl">Target lvl</label><input id="pTargetLvl" type="number" min="2" max="60" value="20"></div>
+            <div class="field"><label for="pMornH">Morning hr</label><input id="pMornH" type="number" min="0" max="23" value="7"></div>
+            <div class="field"><label for="pMornMin">Morn min</label><input id="pMornMin" type="number" min="5" max="90" value="15"></div>
+            <div class="field"><label for="pMidMin">Mid min</label><input id="pMidMin" type="number" min="3" max="60" value="7"></div>
+            <div class="field"><label for="pEveMin">Eve min</label><input id="pEveMin" type="number" min="3" max="60" value="7"></div>
+            <label class="toggle" title="Pause reviews at your session time limit instead of clearing everything"><input id="pRespectBudget" type="checkbox" checked><span>Time caps</span></label>
+            <label class="toggle" title="Burst all new radicals on level-up day, then resume normal daily lessons"><input id="pRadBurst" type="checkbox"><span>Radicals day 1</span></label>
           </div>
-          <div class="pace-note">Sent only to generativelanguage.googleapis.com via x-goog-api-key. Uses gemini-3.5-flash-lite with 24h local cache.</div>
-        </details>
-        <div id="aiErr"></div>
-        <div class="ai-out hide" id="aiOut"></div>
-      </div>
+        </div>
+
+        <div class="pace-drawer hide" id="paceDrawerVal">
+          <div id="paceValBody" style="font-size:12.5px;color:var(--dim);line-height:1.65"></div>
+        </div>
+      </section>
+
+      <section class="pace-sec pace-ai">
+        <div class="ai-bar">
+          <div>
+            <span class="ai-title">AI Advisor</span>
+            <span class="ai-sub" id="aiSub">Second opinion for trips or schedule shifts</span>
+          </div>
+          <button class="ghost sm" id="aiToggle" type="button">Ask AI</button>
+        </div>
+        <div class="ai-body hide" id="aiBody">
+          <div class="ai-prompt hide" id="aiKeyPrompt">
+            <span>Add a Gemini API key in Settings to use AI Advisor.</span>
+            <button class="ghost sm" id="aiOpenSettings" type="button">Open Settings</button>
+          </div>
+          <div class="ai-row">
+            <input id="aiContext" type="text" maxlength="500" placeholder="Optional context (e.g. 2-week trip in March, busy weekdays)">
+            <button class="ghost sm" id="aiAsk" type="button">Ask</button>
+            <button class="ghost sm hide" id="aiRefresh" type="button" title="Bypass 24h cache">Refresh</button>
+          </div>
+          <div id="aiErr"></div>
+          <div class="ai-out hide" id="aiOut"></div>
+        </div>
+      </section>
     </div>
   </div>
 
   <div class="tabpanel" id="tab-forecast">
+    <div class="controls dim" id="controls">
+      <div class="field">
+        <label>Lessons / day</label>
+        <div class="slidewrap"><input id="lpd" type="range" min="1" max="25" value="5"><span class="lpd" id="lpdv">5</span></div>
+      </div>
+      <div class="field">
+        <label>On level-up</label>
+        <select id="levelup">
+          <option value="default">Default — follow lesson order normally</option>
+          <option value="radicals" selected>Radicals first — prioritize radicals within daily lessons</option>
+          <option value="kanji">Kanji first — do all ungated kanji day 1</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Lesson order</label>
+        <select id="order">
+          <option value="interleave" selected>WaniKani interleave (proportional by available counts)</option>
+          <option value="kanji">Kanji priority (fast levels, vocab debt)</option>
+          <option value="strict">Strict by level (oldest first, no interleave)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Accuracy (kanji)</label>
+        <select id="acc">
+          <option value="4.0" id="accHigh">High (~90%)</option>
+          <option value="4.5" selected id="accTypical">Typical (~85%)</option>
+          <option value="5.5" id="accLow">Low (~75%)</option>
+          <option value="measured" id="accMeasured" disabled>Measured: —</option>
+        </select>
+      </div>
+      <button id="recalc" class="ghost" type="button">Refresh accuracy</button>
+    </div>
     <div class="grid">
       <section>
         <div class="panel">
@@ -538,6 +632,7 @@ const PACE_SETTINGS_KEY="wk_pace_settings_v1";
 const GEMINI_KEY_STORAGE="wk_gemini_key";
 const USER_CTX_STORAGE="wk_user_context_v1";
 let paceWorker=null, paceReqId=0, PACE_STATE=null, AI_STATE=null, aiApplyAdj=true, paceDebounceTimer=null, paceMornHourCustom=false;
+let lastSyncTs=null, lastPaceInput=null, paceShowAllDays=false, paceExpandedDay=null, paceOpenDrawer=null, paceSettingsOpen=false, paceAiOpen=false, paceAiUserHid=false, aiAppliedFp=null;
 let PACE_CFG={targetLevel:20,mornHour:7,mornMaxMin:15,midMaxMin:7,eveMaxMin:7,mode:"multi",respectBudget:true,radBurstOnLevelUp:false,selectedN:null};
 
 function log(msg,cls=""){const l=$("#log");l.innerHTML+=`<div class="${cls||''}">${msg}</div>`;l.scrollTop=l.scrollHeight;}
@@ -873,21 +968,55 @@ function applyCache(cache,token){
   }
   render();
   showCacheBanner(cache.ts);
+  updateHeaderState();
   if(typeof runPaceAnalysis==="function")runPaceAnalysis();
 }
 
+function updateTopBar(ts){
+  const targetTs=ts!=null?ts:lastSyncTs;
+  const syncBtn=$("#topSync"), txt=$("#topSyncTxt");
+  if(!syncBtn||!txt)return;
+  if(!targetTs){
+    syncBtn.classList.remove("stale");
+    txt.textContent="just now";
+    syncBtn.title="Refresh from WaniKani";
+    return;
+  }
+  const stale=Date.now()-targetTs>CACHE_MAX_AGE_MS;
+  syncBtn.classList.toggle("stale",stale);
+  txt.textContent=cacheAgeLabel(targetTs);
+  syncBtn.title=stale?"Cached data is over 24h old — click to refresh":"Last synced "+cacheAgeLabel(targetTs)+" — click to refresh";
+}
+
+function updateHeaderState(){
+  const connected=!!(STATE&&STATE.user);
+  const hasTok=!!(($("#key").value||"").trim()||localStorage.getItem("wk_token"));
+  $("#topActions").classList.toggle("hide",!connected);
+  $("#topLvl").classList.toggle("hide",!connected);
+  if(connected)$("#topLvl").textContent="Level "+STATE.user.level;
+  const panel=$("#settingsPanel");
+  const showPanel=!connected||paceSettingsOpen;
+  panel.classList.toggle("hide",!showPanel);
+  panel.classList.toggle("is-welcome",!connected);
+  $("#settingsTitle").textContent=connected?"Settings":"Connect WaniKani";
+  $("#settingsIntro").classList.toggle("hide",connected);
+  $("#run").textContent=connected?"Sync now":"Connect";
+  $("#settingsAiSec").classList.toggle("hide",!connected);
+  $("#forget").classList.toggle("hide",!hasTok);
+  $("#forget").textContent="Forget saved token";
+  $("#settingsBtn").setAttribute("aria-expanded",String(paceSettingsOpen));
+}
+
+function openSettingsForAiKey(){
+  paceSettingsOpen=true;
+  updateHeaderState();
+  $("#settingsPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("#aiKey").focus();
+}
+
 function showCacheBanner(ts){
-  const stale=Date.now()-ts>CACHE_MAX_AGE_MS;
-  const bar=document.createElement("div");
-  bar.id="cacheBar";
-  bar.style.cssText=`font-family:var(--mono);font-size:11px;color:${stale?"var(--warn2)":"var(--dim)"};
-    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;margin-top:14px;
-    display:flex;align-items:center;gap:10px;flex-wrap:wrap`;
-  bar.innerHTML=`<span>${stale?"⚠ stale":"●"} showing cached results from ${cacheAgeLabel(ts)}${stale?" (over 24h old)":""}</span>`+
-    `<button id="cacheRefresh" class="ghost" type="button" style="margin-left:auto;padding:5px 12px;font-size:12px">Refresh now</button>`;
-  const old=$("#cacheBar");if(old)old.remove();
-  $("header").appendChild(bar);
-  $("#cacheRefresh").onclick=()=>$("#run").click();
+  lastSyncTs=ts;
+  updateTopBar(ts);
 }
 
 function buildDerived(){
@@ -1779,17 +1908,25 @@ try{
 }catch(e){
   console.warn("Cache restore failed, clearing stale cache:",e);
   try{localStorage.removeItem(CACHE_KEY);}catch(e2){}
-  const bar=document.createElement("div");
-  bar.style.cssText=`font-family:var(--mono);font-size:11px;color:var(--warn2);
-    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;margin-top:14px`;
-  bar.textContent=`⚠ couldn't restore your last session (${e.message||"unknown error"}) — please Fetch & project again.`;
-  $("header").appendChild(bar);
+  const div=document.createElement("div");
+  div.className="err";
+  div.textContent=`Couldn't restore your last session (${e.message||"unknown error"}) — please connect again.`;
+  $("#errbox").appendChild(div);
 }
+updateHeaderState();
+$("#settingsBtn").onclick=()=>{
+  paceSettingsOpen=!paceSettingsOpen;
+  updateHeaderState();
+};
+$("#topSync").onclick=()=>$("#run").click();
 $("#forget").onclick=e=>{
   e.preventDefault();
   ["wk_token","wk_cache_v2","wk_cache_v1","wk_ai_cache_v1"].forEach(k=>{try{localStorage.removeItem(k);}catch(_){}});
-  $("#key").value="";$("#forget").textContent="forgotten";
-  const b=$("#cacheBar");if(b)b.remove();
+  STATE=null;PACE_STATE=null;AI_STATE=null;lastPaceInput=null;lastSyncTs=null;aiAppliedFp=null;paceSettingsOpen=false;
+  $("#key").value="";
+  $("#results").classList.add("hide");
+  $("#errbox").innerHTML="";
+  updateHeaderState();
 };
 $("#revTodayHidden").onclick=()=>{
   if(confirm("Are you sure you want to see this?"))
@@ -2089,6 +2226,7 @@ function loadPaceSettings(){
     if(ctx)$("#aiContext").value=ctx;
   }catch(e){console.warn("Pace settings restore failed:",e);}
   syncPaceInputsFromCfg();
+  updateAiKeyUi();
 }
 
 function savePaceSettings(){
@@ -2147,6 +2285,36 @@ function fmtShortIso(iso){
   return new Date(y,m-1,d).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
 }
 
+function fmtDateRange(isoA,isoB){
+  if(!isoA||!isoB)return"—";
+  const [ya,ma,da]=isoA.split("-").map(Number);
+  const [yb,mb,db]=isoB.split("-").map(Number);
+  const dA=new Date(ya,ma-1,da), dB=new Date(yb,mb-1,db);
+  if(ya===yb){
+    return `${dA.toLocaleDateString(undefined,{month:"short",day:"numeric"})} – ${dB.toLocaleDateString(undefined,{month:"short",day:"numeric"})}`;
+  }
+  return `${fmtShortIso(isoA)} – ${fmtShortIso(isoB)}`;
+}
+
+function fmtForecastDay(iso){
+  if(!iso)return"";
+  const [y,m,d]=iso.split("-").map(Number);
+  const wk=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(Date.UTC(y,m-1,d)).getUTCDay()];
+  return `${wk} ${d}`;
+}
+
+function setPaceBadge(text,mode){
+  const b=$("#paceWorkerBadge");
+  if(!b)return;
+  if(!mode||mode==="idle"){
+    b.className="pace-badge hide";
+    b.textContent="";
+    return;
+  }
+  b.textContent=text||"";
+  b.className="pace-badge"+(mode==="busy"?" busy":mode==="error"?" err":"");
+}
+
 function getActiveAiAdjustments(){
   return (AI_STATE&&AI_STATE.data&&aiApplyAdj)?AI_STATE.data.adjustments:null;
 }
@@ -2160,21 +2328,20 @@ function ensurePaceWorker(){
       const m=e.data||{};
       if(m.reqId!==paceReqId)return;
       if(m.type==="progress"){
-        const b=$("#paceWorkerBadge");
-        b.textContent=m.label||`${m.pct}%`;
-        b.className="pace-badge busy";
+        setPaceBadge(m.label||`${m.pct}%`,"busy");
       }else if(m.type==="result"){
         onPaceResult(m.data);
       }else if(m.type==="oneResult"){
         onPaceOneResult(m.N,m.data);
       }else if(m.type==="error"){
-        const b=$("#paceWorkerBadge");
-        b.textContent="error";b.className="pace-badge";
+        setPaceBadge("error","error");
         $("#paceBannerSub").textContent="Pace engine error: "+(m.message||"unknown");
       }
     };
-    paceWorker.onerror=()=>{
+    paceWorker.onerror=(err)=>{
       paceWorker=null;
+      setPaceBadge("error","error");
+      $("#paceBannerSub").textContent="Simulation worker error"+(err&&err.message?": "+err.message:" — try refreshing.");
     };
     return paceWorker;
   }catch(_){
@@ -2190,6 +2357,7 @@ function runPaceAnalysis(){
   syncPaceInputsFromCfg();
 
   const input=PaceEngine.buildEngineInput(buildPaceRawSnapshot());
+  lastPaceInput=input;
   const settings={
     ...PACE_CFG,
     selectedN:PACE_CFG.selectedN||6,
@@ -2197,8 +2365,7 @@ function runPaceAnalysis(){
   };
   const adj=getActiveAiAdjustments();
   const reqId=++paceReqId;
-  const b=$("#paceWorkerBadge");
-  b.textContent="calibrating…";b.className="pace-badge busy";
+  setPaceBadge("Updating…","busy");
 
   const w=ensurePaceWorker();
   if(w){
@@ -2210,7 +2377,7 @@ function runPaceAnalysis(){
         const data=PaceEngine.runFullAnalysis(input,settings,adj,null);
         onPaceResult(data);
       }catch(err){
-        b.textContent="error";b.className="pace-badge";
+        setPaceBadge("error","error");
         $("#paceBannerSub").textContent=err&&err.message?err.message:String(err);
       }
     },10);
@@ -2225,7 +2392,6 @@ function onPaceResult(data){
   if(PACE_CFG.selectedN==null&&data.magicN!=null){
     PACE_CFG.selectedN=data.magicN;
     savePaceSettings();
-    // Re-sync forecast if initial default (6) differed from detected magicN
     if(data.magicN!==6){
       syncPaceInputsFromCfg();
       runPaceAnalysis();
@@ -2233,9 +2399,7 @@ function onPaceResult(data){
     }
   }
   syncPaceInputsFromCfg();
-  const b=$("#paceWorkerBadge");
-  b.textContent=data.already60?"level 60":"calibrated";
-  b.className="pace-badge";
+  setPaceBadge("","idle");
   renderPace();
   maybeLoadCachedAi();
 }
@@ -2247,51 +2411,85 @@ function onPaceOneResult(N,data){
   if(data.aiAdjusted&&PACE_STATE.aiAdjusted){
     PACE_STATE.aiAdjusted.selectedSummary=data.aiAdjusted;
   }
-  const b=$("#paceWorkerBadge");
-  b.textContent="calibrated";b.className="pace-badge";
+  setPaceBadge("","idle");
   renderPaceKpisAndSweep();
+}
+
+function renderPaceBanner(){
+  const d=PACE_STATE;
+  if(!d)return;
+  const gl=d.greenLight;
+  const banner=$("#paceBanner");
+  const cls=gl.status==="ready_lessons"?" good":gl.status==="ready_radicals"?" rad":gl.status==="cleanup_hold"?" warn":gl.status==="vacation"?" vac":"";
+  banner.className="pace-banner"+cls;
+  $("#paceBannerHead").textContent=gl.headline;
+  $("#paceBannerSub").textContent=gl.subline;
+}
+
+function formatForecastNoteTag(note){
+  if(!note)return"";
+  if(note.includes("bump"))return`<span class="ftag bump">Bump</span>`;
+  if(note.includes("Radical"))return`<span class="ftag rad">Radicals</span>`;
+  if(note.includes("hold"))return`<span class="ftag hold">Hold</span>`;
+  return`<span class="ftag">${note}</span>`;
+}
+
+function renderPaceForecast(){
+  const d=PACE_STATE;
+  if(!d)return;
+  if(d.already60){
+    $("#paceForecastWrap").innerHTML=`<div class="empty">You reached Level 60 — review only!</div>`;
+    $("#paceMoreDays").classList.add("hide");
+    return;
+  }
+  $("#paceMoreDays").classList.remove("hide");
+  const allRows=(d.aiAdjusted&&aiApplyAdj&&d.aiAdjusted.forecast14)?d.aiAdjusted.forecast14:d.forecast14;
+  const rows=paceShowAllDays?allRows:allRows.slice(0,7);
+  const mornLbl=String(PACE_CFG.mornHour).padStart(2,"0")+":00";
+  const isSingle=PACE_CFG.mode==="single";
+  $("#paceDaysLbl").textContent=paceShowAllDays?"14":"7";
+  $("#paceMoreDays").textContent=paceShowAllDays?"Show 7 days":"Show 14 days";
+
+  let fHtml=`<table class="ftable"><thead><tr><th>Day</th><th class="num">${mornLbl}</th><th class="num">${isSingle?"Time":"Total"}</th><th class="num">New</th></tr></thead><tbody>`;
+  for(const r of rows){
+    const dayTxt=r.dayOffset===0?"Today":fmtForecastDay(r.dateIso);
+    const tag=formatForecastNoteTag(r.note);
+    const totCell=isSingle?`<span class="fsub">${r.totalMin}m</span>`:`${r.totalDay} <span class="fsub">· ${r.totalMin}m</span>`;
+    const newCell=r.lessons>0?`+${r.lessons}`:`<span class="fsub">—</span>`;
+    const clickAttr=isSingle?"":` data-fday="${r.dayOffset}" title="Tap for Mid / Eve split"`;
+    const rowCls=["frow",r.dayOffset===0?"ftoday":"",isSingle?"":"clickable"].filter(Boolean).join(" ");
+    fHtml+=`<tr class="${rowCls}"${clickAttr}><td>${dayTxt}${tag}</td><td class="num">${r.mornOpen}</td><td class="num">${totCell}</td><td class="num">${newCell}</td></tr>`;
+    if(!isSingle&&paceExpandedDay===r.dayOffset){
+      const eod=r.eodLeft>0?` · ${r.eodLeft} left EOD`:"";
+      const nfo=r.note?` · ${r.note}`:"";
+      fHtml+=`<tr class="fdetail"><td colspan="4">Mid ${r.midOpen} · Eve ${r.eveOpen}${eod}${nfo}</td></tr>`;
+    }
+  }
+  fHtml+=`</tbody></table>`;
+  $("#paceForecastWrap").innerHTML=fHtml;
+  if(!isSingle){
+    $("#paceForecastWrap").querySelectorAll("tr[data-fday]").forEach(tr=>{
+      tr.onclick=()=>{
+        const dOff=+tr.dataset.fday;
+        paceExpandedDay=paceExpandedDay===dOff?null:dOff;
+        renderPaceForecast();
+      };
+    });
+  }
 }
 
 function renderPace(){
   const d=PACE_STATE;
   if(!d)return;
-
-  // 1. Today's Green Light banner
-  const gl=d.greenLight;
-  const banner=$("#paceBanner");
-  banner.className="pace-banner"+(gl.status==="ready_lessons"?" good":gl.status==="ready_radicals"?" rad":gl.status==="cleanup_hold"?" warn":"");
-  $("#paceBannerHead").textContent=gl.headline;
-  $("#paceBannerSub").textContent=gl.subline;
-
+  renderPaceBanner();
+  renderPaceForecast();
   if(d.already60){
-    $("#paceForecastWrap").innerHTML=`<div class="empty">You reached Level 60 — review only!</div>`;
-    $("#paceKpis").innerHTML="";$("#paceSweepWrap").innerHTML="";
+    $("#paceKpis").innerHTML="";
+    $("#paceSweepWrap").innerHTML="";
+    $("#paceAiCmp").classList.add("hide");
     return;
   }
-
-  // 2. 14-day Honest Morning Forecast
-  const rows=(d.aiAdjusted&&aiApplyAdj&&d.aiAdjusted.forecast14)?d.aiAdjusted.forecast14:d.forecast14;
-  $("#paceForecastTag").textContent=`${PACE_CFG.selectedN||d.magicN}/day · ${PACE_CFG.mode==="single"?"1 sweep":"3 sessions"}`;
-  let fHtml="";
-  if(PACE_CFG.mode==="single"){
-    fHtml=`<table class="ptable"><thead><tr><th>Day</th><th>Morning (${String(PACE_CFG.mornHour).padStart(2,"0")}:00)</th><th>~Min</th><th>Lessons</th><th>Note</th></tr></thead><tbody>`;
-    for(const r of rows){
-      const badge=r.note?`<span class="ptag ${r.note.includes("bump")?"bump":r.note.includes("Radical")?"rad":""}">${r.note}</span>`:"–";
-      fHtml+=`<tr><td>${r.dayOffset===0?"<b>Today</b>":r.label}</td><td><b>${r.mornOpen}</b></td><td>${r.totalMin}m</td><td>${r.lessons}</td><td>${badge}</td></tr>`;
-    }
-  }else{
-    fHtml=`<table class="ptable"><thead><tr><th>Day</th><th>${String(PACE_CFG.mornHour).padStart(2,"0")}:00</th><th>Mid</th><th>Eve</th><th>Total</th><th>~Min</th><th>Lessons</th><th>Note</th></tr></thead><tbody>`;
-    for(const r of rows){
-      const badge=r.note?`<span class="ptag ${r.note.includes("bump")?"bump":r.note.includes("Radical")?"rad":""}">${r.note}</span>`:"–";
-      fHtml+=`<tr><td>${r.dayOffset===0?"<b>Today</b>":r.label}</td><td><b>${r.mornOpen}</b></td><td>${r.midOpen}</td><td>${r.eveOpen}</td><td>${r.totalDay}</td><td>${r.totalMin}m</td><td>${r.lessons}</td><td>${badge}</td></tr>`;
-    }
-  }
-  fHtml+=`</tbody></table>`;
-  $("#paceForecastWrap").innerHTML=fHtml;
-
-  // 3. Magic Number, KPIs, Tradeoff table, Validation
   renderPaceKpisAndSweep();
-  renderPaceValidation();
 }
 
 function renderPaceKpisAndSweep(){
@@ -2303,32 +2501,27 @@ function renderPaceKpisAndSweep(){
 
   $("#paceNVal").textContent=`${selN} / day`;
   $("#paceMagicPill").textContent=d.fallbackUsed
-    ?`Best fit: ${d.magicN}/day (budget-limited)`
-    :`Magic: ${d.magicN}/day · Runner-up: ${d.runnerUpN??"—"}`;
-  $("#paceMagicTag").textContent=`Target L${d.targetLevel} · ${Math.round(d.profile.attendance*100)}% attendance`;
+    ?`Best fit: ${d.magicN}/d`
+    :`Recommended: ${d.magicN}`;
 
   const pileCls=s.pileup20Pct<=5?"good":s.pileup20Pct<=10?"gold":"warn";
+  const riskWord=s.pileup20Pct<=5?"Low":s.pileup20Pct<=10?"Moderate":"High";
   const mornCls=s.mornLoadP90<=d.mornItemCap?"good":"warn";
   $("#paceKpis").innerHTML=`
-    <div class="pace-kpi">
-      <div class="v gold">${fmtShortIso(s.targetDates[1])}</div>
-      <div class="k">Level ${d.targetLevel} unlock (P50)</div>
-      <div class="s">Range: ${fmtShortIso(s.targetDates[0])} – ${fmtShortIso(s.targetDates[2])}</div>
+    <div class="pace-metric">
+      <div class="mv gold">${fmtShortIso(s.targetDates[1])}</div>
+      <div class="mk">Level ${d.targetLevel}</div>
+      <div class="ms">${fmtDateRange(s.targetDates[0],s.targetDates[2])}</div>
     </div>
-    <div class="pace-kpi">
-      <div class="v">${fmtShortIso(s.cleanDates[1])}</div>
-      <div class="k">Clean L${d.targetLevel}</div>
-      <div class="s">0 L≤${d.targetLevel-2} left · ~${Math.round(s.unstartedTm1AtTarget[1]||0)} L${d.targetLevel-1} vocab</div>
+    <div class="pace-metric">
+      <div class="mv ${mornCls}">${Math.round(s.mornLoadP50)}–${Math.round(s.mornLoadP90)}</div>
+      <div class="mk">Morning load</div>
+      <div class="ms">~${s.mornRevMinP50.toFixed(0)}–${s.mornRevMinP90.toFixed(0)} min</div>
     </div>
-    <div class="pace-kpi">
-      <div class="v ${mornCls}">${Math.round(s.mornLoadP50)} / ${Math.round(s.mornLoadP90)}</div>
-      <div class="k">Morning load P50 / P90</div>
-      <div class="s">${s.mornRevMinP50.toFixed(0)}–${s.mornRevMinP90.toFixed(0)}m rev · ${Math.round(s.avgRevsPerDay)} revs/d</div>
-    </div>
-    <div class="pace-kpi">
-      <div class="v ${pileCls}">${s.pileup20Pct.toFixed(1)}%</div>
-      <div class="k">Pile-up days (EOD &gt;20)</div>
-      <div class="s">${s.effLpd.toFixed(2)} eff. lessons/d · ${s.dailyMinP50.toFixed(0)}/${s.dailyMinP90.toFixed(0)}m day</div>
+    <div class="pace-metric">
+      <div class="mv ${pileCls}">${s.pileup20Pct.toFixed(1)}%</div>
+      <div class="mk">Pile-up risk</div>
+      <div class="ms">${riskWord} · EOD &gt;20</div>
     </div>`;
 
   // AI-Adjusted comparison strip
@@ -2340,11 +2533,11 @@ function renderPaceKpisAndSweep(){
     cmp.classList.remove("hide");
     cmp.innerHTML="";
     const txt=document.createElement("span");
-    txt.textContent=`AI-Adjusted P50: ${fmtShortIso(ais.targetDates[1])} (${diffLbl} · P10 ${fmtShortIso(ais.targetDates[0])} – P90 ${fmtShortIso(ais.targetDates[2])}) · Pile-up ${ais.pileup20Pct.toFixed(1)}%`;
+    txt.textContent=`With AI adjustments: ${fmtShortIso(ais.targetDates[1])} (${diffLbl}) · Pile-up ${ais.pileup20Pct.toFixed(1)}%`;
     const btn=document.createElement("button");
-    btn.type="button";btn.className="chip"+(aiApplyAdj?" on":"");
-    btn.textContent=aiApplyAdj?"✓ AI adjustments applied":"Apply AI adjustments";
-    btn.onclick=()=>{aiApplyAdj=!aiApplyAdj;runPaceAnalysis();};
+    btn.type="button";btn.className="ghost sm";
+    btn.textContent=aiApplyAdj?"Using AI adjustments":"Apply AI adjustments";
+    btn.onclick=()=>{aiApplyAdj=!aiApplyAdj;aiAppliedFp=null;runPaceAnalysis();};
     cmp.appendChild(txt);cmp.appendChild(btn);
   }else{
     cmp.classList.add("hide");
@@ -2358,7 +2551,7 @@ function renderPaceKpisAndSweep(){
     const star=N===d.magicN?"★ ":"";
     tHtml+=`<tr class="click ${cls}" data-pickn="${N}">
       <td>${star}${N}</td>
-      <td>${fmtShortIso(row.targetDates[1])} <span style="color:var(--faint)">(${fmtShortIso(row.targetDates[0])} – ${fmtShortIso(row.targetDates[2])})</span></td>
+      <td>${fmtShortIso(row.targetDates[1])} <span style="color:var(--faint)">(${fmtDateRange(row.targetDates[0],row.targetDates[2])})</span></td>
       <td>${row.effLpd.toFixed(2)}</td>
       <td>${Math.round(row.mornLoadP50)} / ${Math.round(row.mornLoadP90)}</td>
       <td>${row.pileup20Pct.toFixed(1)}%</td>
@@ -2370,6 +2563,7 @@ function renderPaceKpisAndSweep(){
   $("#paceSweepWrap").querySelectorAll("tr[data-pickn]").forEach(tr=>{
     tr.onclick=()=>selectPaceN(+tr.dataset.pickn);
   });
+  renderPaceValidation();
 }
 
 function selectPaceN(N){
@@ -2377,26 +2571,30 @@ function selectPaceN(N){
   savePaceSettings();
   $("#paceNSlider").value=N;
   $("#paceNVal").textContent=`${N} / day`;
-  if(!PACE_STATE)return;
-  if(PACE_STATE.sweep&&PACE_STATE.sweep[N]&&!getActiveAiAdjustments()){
+  if(!PACE_STATE||PACE_STATE.already60)return;
+  if(PACE_STATE.sweep&&PACE_STATE.sweep[N]){
     PACE_STATE.selectedN=N;
     PACE_STATE.selectedSummary=PACE_STATE.sweep[N];
-    PACE_STATE.greenLight=PaceEngine.computeGreenLight(PACE_STATE.profile,PACE_STATE.magicN,N,PACE_STATE.forecast14,PaceEngine.buildEngineInput(buildPaceRawSnapshot()));
-    // Trigger full re-analysis cleanly for 14-day forecast at N
-    schedulePaceReanalysis();
-  }else{
-    schedulePaceReanalysis();
+    if(!getActiveAiAdjustments()&&lastPaceInput&&typeof PaceEngine.computeGreenLight==="function"){
+      PACE_STATE.greenLight=PaceEngine.computeGreenLight(PACE_STATE.profile,PACE_STATE.magicN,N,PACE_STATE.forecast14,lastPaceInput);
+      renderPaceBanner();
+    }
+    renderPaceKpisAndSweep();
   }
+  schedulePaceReanalysis();
 }
 
 function renderPaceValidation(){
   const d=PACE_STATE;
   if(!d||!d.calibration)return;
+  const selN=PACE_CFG.selectedN||d.magicN;
+  const s=(d.sweep&&d.sweep[selN])?d.sweep[selN]:d.selectedSummary;
   const p=d.profile, v=d.calibration.validation;
   const badge=(ok)=>ok?`<span class="ptag good">PASS</span>`:`<span class="ptag bump">CHECK</span>`;
   const v4Str=(v.v4Ok&&p.v4.summary24h!=null)?`${p.v4.assign24h}/${p.v4.summary24h} exact`:"N/A";
-  $("#paceValBody").innerHTML=`
-    <div>• <b>Detected profile:</b> ${p.secPerRevMean}s/review (${p.secPerRevMin}–${p.secPerRevMax}s) · ${Math.round(p.attendance*100)}% attendance · ${p.histRevsPerActiveDay} revs/active day · peak hours ${p.mornHour}:00 / ${p.midHour}:00 / ${p.eveHour}:00 · ${p.rustyActive} rusty active items</div>
+  const cleanLine=s?`<div>• <b>Clean Level ${d.targetLevel}:</b> ${fmtShortIso(s.cleanDates[1])} (0 L≤${d.targetLevel-2} left · ~${Math.round(s.unstartedTm1AtTarget[1]||0)} L${d.targetLevel-1} vocab remaining)</div>`:"";
+  $("#paceValBody").innerHTML=`${cleanLine}
+    <div>• <b>Detected profile:</b> ${p.secPerRevMean}s/review (${p.secPerRevMin}–${p.secPerRevMax}s) · ${Math.round(p.attendance*100)}% attendance · ${p.histRevsPerActiveDay} revs/active day · Apprentice ${p.apprentice} · peak ${p.mornHour}:00 / ${p.midHour}:00 / ${p.eveHour}:00 · ${p.rustyActive} rusty</div>
     <div>• <b>Calibration:</b> pShift=${(d.calibration.pShift>=0?"+":"")}${(d.calibration.pShift*100).toFixed(1)}%, qRetry=${d.calibration.qRetry}, rustyProb=${d.calibration.rustyProb}</div>
     <div>• <b>V1</b> Time to Guru: <b>${v.medGuruDays.toFixed(2)}d</b> (target 3.4–5.3d) ${badge(v.v1Ok)}</div>
     <div>• <b>V2</b> Stage 5–8 pass (Rad/Kan/Voc): <b>${v.s58Rates.radical.toFixed(1)} / ${v.s58Rates.kanji.toFixed(1)} / ${v.s58Rates.vocab.toFixed(1)}%</b> (targets ${v.s58Targets.radical.toFixed(0)}/${v.s58Targets.kanji.toFixed(0)}/${v.s58Targets.vocab.toFixed(0)}% ±5) ${badge(v.v2Ok)}</div>
@@ -2406,6 +2604,18 @@ function renderPaceValidation(){
 function schedulePaceReanalysis(){
   clearTimeout(paceDebounceTimer);
   paceDebounceTimer=setTimeout(()=>runPaceAnalysis(),180);
+}
+
+function updateAiKeyUi(){
+  const key=($("#aiKey").value||localStorage.getItem(GEMINI_KEY_STORAGE)||"").trim();
+  $("#aiKeyPrompt").classList.toggle("hide",!!key);
+}
+
+function setAiOpen(open){
+  paceAiOpen=open;
+  $("#aiBody").classList.toggle("hide",!open);
+  $("#aiToggle").textContent=open?"Hide":(AI_STATE&&AI_STATE.data?"View":"Ask AI");
+  updateAiKeyUi();
 }
 
 function maybeLoadCachedAi(){
@@ -2421,17 +2631,32 @@ function maybeLoadCachedAi(){
   if(cached){
     AI_STATE={...cached,cached:true};
     renderAiOutput();
+    if(!paceAiUserHid)setAiOpen(true);
+    const adj=(cached.data&&cached.data.adjustments)||{};
+    const hasAdj=(adj.attendance_delta||0)!==0||(adj.accuracy_delta||0)!==0||(adj.extra_break_days||0)!==0;
+    if(hasAdj&&aiApplyAdj&&!PACE_STATE.aiAdjusted&&aiAppliedFp!==fp){
+      aiAppliedFp=fp;
+      runPaceAnalysis();
+    }
   }
 }
 
 function renderAiOutput(){
   const box=$("#aiOut");
-  if(!AI_STATE||!AI_STATE.data){box.classList.add("hide");return;}
+  if(!AI_STATE||!AI_STATE.data){
+    box.classList.add("hide");
+    box.innerHTML="";
+    $("#aiRefresh").classList.add("hide");
+    $("#aiSub").textContent="Second opinion for trips or schedule shifts";
+    $("#aiToggle").textContent=paceAiOpen?"Hide":"Ask AI";
+    return;
+  }
   const res=AI_STATE.data;
   box.classList.remove("hide");
   box.innerHTML="";
-
-  $("#aiTag").textContent=`${AI_STATE.cached?"cached ":"live "}${cacheAgeLabel(AI_STATE.ts)} · ${AI_STATE.model}`;
+  $("#aiRefresh").classList.remove("hide");
+  $("#aiSub").textContent=`${AI_STATE.cached?"Cached":"Live"} ${cacheAgeLabel(AI_STATE.ts)} · ${AI_STATE.model}`;
+  $("#aiToggle").textContent=paceAiOpen?"Hide":"View";
 
   const head=document.createElement("div");
   head.className="ai-headline";
@@ -2444,16 +2669,16 @@ function renderAiOutput(){
   const adj=res.adjustments||{};
   const hasAdj=(adj.attendance_delta||0)!==0||(adj.accuracy_delta||0)!==0||(adj.extra_break_days||0)!==0;
   const adjRow=document.createElement("div");
-  adjRow.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 8px;font-family:var(--mono);font-size:11.5px;color:var(--dim)";
+  adjRow.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 8px;font-family:var(--sans);font-size:12.5px;color:var(--dim)";
   if(hasAdj){
     const pill=document.createElement("button");
-    pill.type="button";pill.className="chip"+(aiApplyAdj?" on":"");
+    pill.type="button";pill.className="ghost sm";
     const parts=[];
     if(adj.attendance_delta)parts.push(`Attendance ${adj.attendance_delta>0?"+":""}${Math.round(adj.attendance_delta*100)}%`);
     if(adj.accuracy_delta)parts.push(`Accuracy ${adj.accuracy_delta>0?"+":""}${Math.round(adj.accuracy_delta*100)}%`);
     if(adj.extra_break_days)parts.push(`+${adj.extra_break_days}d break`);
     pill.textContent=(aiApplyAdj?"✓ ":"")+parts.join(" · ");
-    pill.onclick=()=>{aiApplyAdj=!aiApplyAdj;renderAiOutput();runPaceAnalysis();};
+    pill.onclick=()=>{aiApplyAdj=!aiApplyAdj;aiAppliedFp=null;renderAiOutput();runPaceAnalysis();};
     adjRow.appendChild(pill);
   }
   const rsn=document.createElement("span");rsn.textContent=adj.reason||"";
@@ -2462,7 +2687,7 @@ function renderAiOutput(){
 
   if(res.insights&&res.insights.length){
     const lbl=document.createElement("div");
-    lbl.style.cssText="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:8px";
+    lbl.style.cssText="font-family:var(--sans);font-size:11px;font-weight:600;color:var(--faint);margin-top:10px";
     lbl.textContent="Insights";
     const ul=document.createElement("ul");ul.className="ai-list";
     for(const item of res.insights){const li=document.createElement("li");li.textContent=item;ul.appendChild(li);}
@@ -2470,7 +2695,7 @@ function renderAiOutput(){
   }
   if(res.watchouts&&res.watchouts.length){
     const lbl=document.createElement("div");
-    lbl.style.cssText="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin-top:8px";
+    lbl.style.cssText="font-family:var(--sans);font-size:11px;font-weight:600;color:var(--faint);margin-top:10px";
     lbl.textContent="Watchouts";
     const ul=document.createElement("ul");ul.className="ai-list";
     for(const item of res.watchouts){const li=document.createElement("li");li.textContent=item;ul.appendChild(li);}
@@ -2486,19 +2711,26 @@ function renderAiOutput(){
 async function handleAskAi(force){
   $("#aiErr").innerHTML="";
   if(!STATE||!PACE_STATE){
-    $("#aiErr").innerHTML=`<div class="err">Fetch your WaniKani data first.</div>`;return;
+    const div=document.createElement("div");div.className="err";
+    div.textContent="Connect WaniKani first.";
+    $("#aiErr").appendChild(div);
+    return;
   }
   const key=($("#aiKey").value||localStorage.getItem(GEMINI_KEY_STORAGE)||"").trim();
   if(!key){
-    $("#aiKeyDetails").open=true;
-    $("#aiErr").innerHTML=`<div class="err">Paste your optional Gemini API key below (stored only on this device).</div>`;
-    $("#aiKey").focus();
+    setAiOpen(true);
+    openSettingsForAiKey();
+    const div=document.createElement("div");div.className="err";
+    div.textContent="Add your optional Gemini API key in Settings (stored on this device only).";
+    $("#aiErr").appendChild(div);
     return;
   }
   localStorage.setItem(GEMINI_KEY_STORAGE,key);
   localStorage.setItem(USER_CTX_STORAGE,$("#aiContext").value.trim().slice(0,500));
+  updateAiKeyUi();
 
-  const btn=$("#aiAsk");btn.disabled=true;btn.textContent="Thinking…";
+  const btn=$("#aiAsk"), rbtn=$("#aiRefresh");
+  btn.disabled=true;rbtn.disabled=true;btn.textContent="Thinking…";
   try{
     const inputMeta={
       level:STATE.user.level,
@@ -2515,6 +2747,8 @@ async function handleAskAi(force){
     });
     AI_STATE=res;
     aiApplyAdj=true;
+    aiAppliedFp=res.fingerprint||null;
+    setAiOpen(true);
     renderAiOutput();
     runPaceAnalysis();
   }catch(err){
@@ -2522,20 +2756,43 @@ async function handleAskAi(force){
     div.textContent=err&&err.message?err.message:String(err);
     $("#aiErr").appendChild(div);
   }finally{
-    btn.disabled=false;btn.textContent="Ask AI Advisor";
+    btn.disabled=false;rbtn.disabled=false;btn.textContent="Ask";
   }
 }
 
 // Pace & AI event listeners
 $("#paceNSlider").oninput=()=>{
   const n=+$("#paceNSlider").value;
+  PACE_CFG.selectedN=n;
   $("#paceNVal").textContent=`${n} / day`;
+  if(PACE_STATE&&!PACE_STATE.already60&&PACE_STATE.sweep&&PACE_STATE.sweep[n]){
+    renderPaceKpisAndSweep();
+  }
 };
 $("#paceNSlider").onchange=()=>selectPaceN(+$("#paceNSlider").value);
+$("#paceMagicPill").onclick=()=>{
+  if(PACE_STATE&&PACE_STATE.magicN!=null)selectPaceN(PACE_STATE.magicN);
+};
+$("#paceMoreDays").onclick=()=>{
+  paceShowAllDays=!paceShowAllDays;
+  paceExpandedDay=null;
+  renderPaceForecast();
+};
+document.querySelectorAll("[data-pdrawer]").forEach(btn=>{
+  btn.onclick=()=>{
+    const key=btn.dataset.pdrawer;
+    paceOpenDrawer=paceOpenDrawer===key?null:key;
+    document.querySelectorAll("[data-pdrawer]").forEach(b=>b.classList.toggle("on",b.dataset.pdrawer===paceOpenDrawer));
+    $("#paceDrawerSweep").classList.toggle("hide",paceOpenDrawer!=="sweep");
+    $("#paceDrawerCfg").classList.toggle("hide",paceOpenDrawer!=="cfg");
+    $("#paceDrawerVal").classList.toggle("hide",paceOpenDrawer!=="val");
+  };
+});
 document.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("[data-pmode]").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");
   PACE_CFG.mode=b.dataset.pmode;
+  paceExpandedDay=null;
   savePaceSettings();
   if(STATE&&STATE.subs)runPaceAnalysis();
 });
@@ -2545,17 +2802,33 @@ document.querySelectorAll("[data-pmode]").forEach(b=>b.onclick=()=>{
     if(STATE&&STATE.subs)schedulePaceReanalysis();
   });
 });
+$("#aiToggle").onclick=()=>{
+  const next=!paceAiOpen;
+  paceAiUserHid=!next;
+  setAiOpen(next);
+};
+$("#aiOpenSettings").onclick=openSettingsForAiKey;
 $("#aiAsk").onclick=()=>handleAskAi(false);
+$("#aiRefresh").onclick=()=>handleAskAi(true);
 $("#aiContext").addEventListener("change",()=>{
   try{localStorage.setItem(USER_CTX_STORAGE,$("#aiContext").value.trim().slice(0,500));}catch(_){}
 });
 $("#aiKeyShow").onclick=()=>{const k=$("#aiKey");k.type=k.type==="password"?"text":"password";$("#aiKeyShow").textContent=k.type==="password"?"show":"hide";};
 $("#aiKeySave").onclick=()=>{
   const k=$("#aiKey").value.trim();
-  if(k){localStorage.setItem(GEMINI_KEY_STORAGE,k);$("#aiKeySave").textContent="Saved";setTimeout(()=>$("#aiKeySave").textContent="Save",1200);}
+  if(k){
+    localStorage.setItem(GEMINI_KEY_STORAGE,k);
+    updateAiKeyUi();
+    $("#aiKeySave").textContent="Saved";
+    setTimeout(()=>$("#aiKeySave").textContent="Save",1200);
+  }
 };
 $("#aiKeyForget").onclick=()=>{
-  localStorage.removeItem(GEMINI_KEY_STORAGE);AICoach.clearCached();$("#aiKey").value="";AI_STATE=null;renderAiOutput();
+  localStorage.removeItem(GEMINI_KEY_STORAGE);AICoach.clearCached();$("#aiKey").value="";
+  AI_STATE=null;aiAppliedFp=null;paceAiUserHid=false;
+  updateAiKeyUi();renderAiOutput();
+  if(PACE_STATE&&PACE_STATE.aiAdjusted)runPaceAnalysis();
+  else if(PACE_STATE)renderPace();
 };
 
 document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{
@@ -2563,26 +2836,43 @@ document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{
   b.classList.add("on");
   document.querySelectorAll(".tabpanel").forEach(p=>p.classList.remove("on"));
   $("#tab-"+b.dataset.tab).classList.add("on");
-  $("#controls").classList.toggle("hide",b.dataset.tab!=="forecast");
+  $("#appWrap").classList.toggle("is-narrow",b.dataset.tab!=="forecast");
   if(b.dataset.tab==="study") renderStudy();
 });
 
 $("#run").onclick=async()=>{
   const token=$("#key").value.trim();
-  if(!token){$("#errbox").innerHTML=`<div class="err">Paste your WaniKani API token first.</div>`;return;}
-  $("#run").disabled=true;$("#controls").classList.add("dim");$("#results").classList.add("hide");
-  const oldBar=$("#cacheBar");if(oldBar)oldBar.remove();
+  if(!token){
+    const div=document.createElement("div");div.className="err";div.textContent="Paste your WaniKani API token first.";
+    $("#errbox").innerHTML="";$("#errbox").appendChild(div);
+    return;
+  }
+  const hadState=!!(STATE&&STATE.user);
+  const prevState=hadState?STATE:null;
+  $("#run").disabled=true;$("#topSync").disabled=true;$("#controls").classList.add("dim");$("#errbox").innerHTML="";
+  if(hadState)$("#results").classList.add("is-refreshing");
+  else $("#results").classList.add("hide");
   try{
     await fetchAll(token);
     localStorage.setItem("wk_token",token);
     $("#controls").classList.remove("dim");
-    // auto-measure accuracy on first load
     $("#recalc").click();
+    lastSyncTs=Date.now();
+    paceSettingsOpen=false;
+    updateHeaderState();
+    updateTopBar(lastSyncTs);
     runPaceAnalysis();
-    setTimeout(()=>$("#status").classList.add("hide"),1500);
+    setTimeout(()=>$("#status").classList.add("hide"),1200);
   }catch(e){
-    $("#errbox").innerHTML=`<div class="err">${e.message}</div>`;
-  }finally{$("#run").disabled=false;}
+    if(prevState)STATE=prevState;
+    const div=document.createElement("div");div.className="err";
+    div.textContent=e&&e.message?e.message:String(e);
+    $("#errbox").innerHTML="";$("#errbox").appendChild(div);
+  }finally{
+    $("#run").disabled=false;$("#topSync").disabled=false;
+    $("#results").classList.remove("is-refreshing");
+    if(STATE&&STATE.user)$("#controls").classList.remove("dim");
+  }
 };
 </script>
 </body>
