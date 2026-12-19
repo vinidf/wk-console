@@ -408,28 +408,64 @@
      2. REFERENCE CORE ENGINE (MATCHING WANIKANI PAIRED v1.0.6 CONTRACTS)
      ========================================================================= */
   const ROMAJI_MAP = {
-    kya:'きゃ',kyu:'きゅ',kyo:'きょ',sha:'しゃ',shu:'しゅ',sho:'しょ',
-    sya:'しゃ',syu:'しゅ',syo:'しょ',cha:'ちゃ',chu:'ちゅ',cho:'ちょ',
-    tya:'ちゃ',tyu:'ちゅ',tyo:'ちょ',nya:'にゃ',nyu:'にゅ',nyo:'にょ',
-    hya:'ひゃ',hyu:'ひゅ',hyo:'ひょ',mya:'みゃ',myu:'みゅ',myo:'みょ',
-    rya:'りゃ',ryu:'りゅ',ryo:'りょ',gya:'ぎゃ',gyu:'ぎゅ',gyo:'ぎょ',
-    ja:'じゃ',ju:'じゅ',jo:'じょ',jya:'じゃ',jyu:'じゅ',jyo:'じょ',
-    bya:'びゃ',byu:'びゅ',byo:'びょ',pya:'ぴゃ',pyu:'ぴゅ',pyo:'ぴょ',
-    shi:'し',chi:'ち',tsu:'つ',fu:'ふ',
+    // 4-char
+    chya:'ちゃ',chyi:'ちぃ',chyu:'ちゅ',chye:'ちぇ',chyo:'ちょ',
+    shya:'しゃ',shyi:'しぃ',shyu:'しゅ',shye:'しぇ',shyo:'しょ',
+    ltsu:'っ',xtsu:'っ',
+    // 3-char
+    kya:'きゃ',kyi:'きぃ',kyu:'きゅ',kye:'きぇ',kyo:'きょ',
+    sha:'しゃ',shi:'し',shu:'しゅ',she:'しぇ',sho:'しょ',
+    sya:'しゃ',syi:'しぃ',syu:'しゅ',sye:'しぇ',syo:'しょ',
+    cha:'ちゃ',chi:'ち',chu:'ちゅ',che:'ちぇ',cho:'ちょ',
+    tya:'ちゃ',tyi:'ちぃ',tyu:'ちゅ',tye:'ちぇ',tyo:'ちょ',
+    cya:'ちゃ',cyi:'ちぃ',cyu:'ちゅ',cye:'ちぇ',cyo:'ちょ',
+    tsu:'つ',tsa:'つぁ',tsi:'つぃ',tse:'つぇ',tso:'つぉ',
+    tha:'てゃ',thi:'てぃ',thu:'てゅ',the:'てぇ',tho:'てょ',
+    twa:'とぁ',twi:'とぃ',twu:'とぅ',twe:'とぇ',two:'とぉ',
+    nya:'にゃ',nyi:'にぃ',nyu:'にゅ',nye:'にぇ',nyo:'にょ',
+    hya:'ひゃ',hyi:'ひぃ',hyu:'ひゅ',hye:'ひぇ',hyo:'ひょ',
+    fya:'ふゃ',fyu:'ふゅ',fyo:'ふょ',
+    fwa:'ふぁ',fwi:'ふぃ',fwu:'ふぅ',fwe:'ふぇ',fwo:'ふぉ',
+    mya:'みゃ',myi:'みぃ',myu:'みゅ',mye:'みぇ',myo:'みょ',
+    rya:'りゃ',ryi:'りぃ',ryu:'りゅ',rye:'りぇ',ryo:'りょ',
+    gya:'ぎゃ',gyi:'ぎぃ',gyu:'ぎゅ',gye:'ぎぇ',gyo:'ぎょ',
+    kwa:'くぁ',kwi:'くぃ',kwu:'くぅ',kwe:'くぇ',kwo:'くぉ',
+    gwa:'ぐぁ',gwi:'ぐぃ',gwu:'ぐぅ',gwe:'ぐぇ',gwo:'ぐぉ',
+    zya:'じゃ',zyi:'じぃ',zyu:'じゅ',zye:'じぇ',zyo:'じょ',
+    jya:'じゃ',jyi:'じぃ',jyu:'じゅ',jye:'じぇ',jyo:'じょ',
+    dya:'ぢゃ',dyi:'ぢぃ',dyu:'ぢゅ',dye:'ぢぇ',dyo:'ぢょ',
+    dzu:'づ',
+    dha:'でゃ',dhi:'でぃ',dhu:'でゅ',dhe:'でぇ',dho:'でょ',
+    dwa:'どぁ',dwi:'どぃ',dwu:'どぅ',dwe:'どぇ',dwo:'どぉ',
+    bya:'びゃ',byi:'びぃ',byu:'びゅ',bye:'びぇ',byo:'びょ',
+    pya:'ぴゃ',pyi:'ぴぃ',pyu:'ぴゅ',pye:'ぴぇ',pyo:'ぴょ',
+    vya:'ゔゃ',vyu:'ゔゅ',vyo:'ゔょ',
+    wha:'うぁ',whi:'うぃ',whu:'う',whe:'うぇ',who:'うぉ',
+    lya:'ゃ',lyi:'ぃ',lyu:'ゅ',lye:'ぇ',lyo:'ょ',ltu:'っ',lwa:'ゎ',lka:'ヵ',lke:'ヶ',
+    xya:'ゃ',xyi:'ぃ',xyu:'ゅ',xye:'ぇ',xyo:'ょ',xtu:'っ',xwa:'ゎ',xka:'ヵ',xke:'ヶ',
+    // 2-char
     ka:'か',ki:'き',ku:'く',ke:'け',ko:'こ',
     sa:'さ',si:'し',su:'す',se:'せ',so:'そ',
     ta:'た',ti:'ち',tu:'つ',te:'て',to:'と',
     na:'な',ni:'に',nu:'ぬ',ne:'ね',no:'の',
-    ha:'は',hi:'ひ',hu:'ふ',he:'へ',ho:'ほ',
+    ha:'は',hi:'ひ',hu:'ふ',fu:'ふ',he:'へ',ho:'ほ',
+    fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ',
     ma:'ま',mi:'み',mu:'む',me:'め',mo:'も',
-    ya:'や',yu:'ゆ',yo:'よ',
+    ya:'や',yi:'い',yu:'ゆ',ye:'いぇ',yo:'よ',
     ra:'ら',ri:'り',ru:'る',re:'れ',ro:'ろ',
-    wa:'わ',wo:'を',nn:'ん',
+    wa:'わ',wi:'うぃ',wu:'う',we:'うぇ',wo:'を',
     ga:'が',gi:'ぎ',gu:'ぐ',ge:'げ',go:'ご',
-    za:'ざ',zi:'じ',ji:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+    za:'ざ',zi:'じ',zu:'ず',ze:'ぜ',zo:'ぞ',
+    ja:'じゃ',ji:'じ',ju:'じゅ',je:'じぇ',jo:'じょ',
     da:'だ',di:'ぢ',du:'づ',de:'で',do:'ど',
     ba:'ば',bi:'び',bu:'ぶ',be:'べ',bo:'ぼ',
     pa:'ぱ',pi:'ぴ',pu:'ぷ',pe:'ぺ',po:'ぽ',
+    va:'ゔぁ',vi:'ゔぃ',vu:'ゔ',ve:'ゔぇ',vo:'ゔぉ',
+    qa:'くぁ',qi:'くぃ',qu:'く',qe:'くぇ',qo:'くぉ',
+    la:'ぁ',li:'ぃ',lu:'ぅ',le:'ぇ',lo:'ぉ',
+    xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',
+    nn:'ん',"n'":'ん',xn:'ん',
+    // 1-char
     a:'あ',i:'い',u:'う',e:'え',o:'お','-':'ー'
   };
 
@@ -438,35 +474,33 @@
   }
 
   function romajiToHiragana(raw, finalizeTrailingN) {
-    let s = katakanaToHiragana(String(raw || '').toLowerCase());
+    const s = katakanaToHiragana(String(raw || '')).toLowerCase();
     let out = '';
     let i = 0;
-    const isVowel = c => 'aeiou'.includes(c);
     while (i < s.length) {
       const ch = s[i];
-      if (!/[a-z\-]/.test(ch)) { out += ch; i++; continue; }
-      // Double consonant -> small tsu (except 'nn')
-      if (i + 1 < s.length && ch === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(ch) && ch !== 'n') {
-        out += 'っ';
-        i++;
-        continue;
+      if (!/[a-z\-']/.test(ch)) { out += ch; i++; continue; }
+      if (i + 3 <= s.length && s.slice(i, i + 3) === 'tch') {
+        out += 'っ'; i++; continue;
       }
-      // n before consonant (not y, not vowel, not n)
-      if (ch === 'n' && i + 1 < s.length && !isVowel(s[i + 1]) && s[i + 1] !== 'y' && s[i + 1] !== 'n' && /[a-z]/.test(s[i + 1])) {
-        out += 'ん';
-        i++;
-        continue;
+      if (i + 1 < s.length && ch === s[i + 1] && /[bcdfghjkmpqrstvwz]/.test(ch)) {
+        out += 'っ'; i++; continue;
       }
+      const c4 = s.slice(i, i + 4);
+      if (c4.length === 4 && ROMAJI_MAP[c4]) { out += ROMAJI_MAP[c4]; i += 4; continue; }
       const c3 = s.slice(i, i + 3);
       if (c3.length === 3 && ROMAJI_MAP[c3]) { out += ROMAJI_MAP[c3]; i += 3; continue; }
       const c2 = s.slice(i, i + 2);
       if (c2.length === 2 && ROMAJI_MAP[c2]) { out += ROMAJI_MAP[c2]; i += 2; continue; }
+      if (ch === 'n' && i + 1 < s.length && /[bcdfghjklmpqrstvwxz]/.test(s[i + 1])) {
+        out += 'ん'; i++; continue;
+      }
       if (ROMAJI_MAP[ch]) { out += ROMAJI_MAP[ch]; i++; continue; }
       out += ch;
       i++;
     }
-    if (finalizeTrailingN) {
-      out = out.replace(/n$/i, 'ん');
+    if (finalizeTrailingN && out.endsWith('n')) {
+      out = out.slice(0, -1) + 'ん';
     }
     return out;
   }
@@ -662,6 +696,39 @@
     it('normalizes katakana input to hiragana', () => {
       assert.equal(katakanaToHiragana('ニホン'), 'にほん');
       assert.equal(romajiToHiragana('サキマワリ', true), 'さきまわり');
+    });
+
+    it('handles 4-char sequences (chyu/shyu/chya/shyo/ltsu/xtsu) without splitting into cひゅ', () => {
+      assert.equal(romajiToHiragana('chichyuukai', true), 'ちちゅうかい');
+      assert.equal(romajiToHiragana('chya', true), 'ちゃ');
+      assert.equal(romajiToHiragana('chyu', true), 'ちゅ');
+      assert.equal(romajiToHiragana('chyo', true), 'ちょ');
+      assert.equal(romajiToHiragana('shya', true), 'しゃ');
+      assert.equal(romajiToHiragana('shyu', true), 'しゅ');
+      assert.equal(romajiToHiragana('shyo', true), 'しょ');
+      assert.equal(romajiToHiragana('ltsu', true), 'っ');
+      assert.equal(romajiToHiragana('xtsu', true), 'っ');
+    });
+
+    it('handles tch -> っち/っちゃ/っちょ and extended kana sequences', () => {
+      assert.equal(romajiToHiragana('matcha', true), 'まっちゃ');
+      assert.equal(romajiToHiragana('icchi', true), 'いっち');
+      assert.equal(romajiToHiragana('kocchi', true), 'こっち');
+      assert.equal(romajiToHiragana('fafifefo', true), 'ふぁふぃふぇふぉ');
+      assert.equal(romajiToHiragana('vavivuvevo', true), 'ゔぁゔぃゔゔぇゔぉ');
+      assert.equal(romajiToHiragana('tsatsitsetso', true), 'つぁつぃつぇつぉ');
+      assert.equal(romajiToHiragana('zyadyacya', true), 'じゃぢゃちゃ');
+      assert.equal(romajiToHiragana('lalilulelo', true), 'ぁぃぅぇぉ');
+      assert.equal(romajiToHiragana('lyalyulyo', true), 'ゃゅょ');
+      assert.equal(romajiToHiragana('dzu', true), 'づ');
+    });
+
+    it('keeps mid-word n before existing hiragana and preserves doubled syllables', () => {
+      assert.equal(romajiToHiragana('ちnち', false), 'ちnち');
+      assert.equal(romajiToHiragana('ちnaち', false), 'ちなち');
+      assert.equal(romajiToHiragana('chichi', true), 'ちち');
+      assert.equal(romajiToHiragana('koko', true), 'ここ');
+      assert.equal(romajiToHiragana('ii', true), 'いい');
     });
   });
 
@@ -1050,6 +1117,135 @@
 
       const studyView = doc.getElementById('view-lesson-study');
       assert.ok(studyView && studyView.offsetParent !== null, 'Lesson Study view is visible');
+    });
+
+    it('converts chichyuukai/matcha live, preserves mid-word caret, deduplicates Samsung echo, and locks input without readOnly', async () => {
+      if (!activeE2EDoc) skip('Iframe not loaded');
+      const doc = activeE2EDoc;
+      const win = activeE2EWin;
+
+      // Return to dashboard and start Demo Reviews
+      const studyHome = doc.getElementById('btn-study-home');
+      if (studyHome && studyHome.offsetParent !== null) {
+        studyHome.click();
+        await wait(150);
+      }
+      const startRev = doc.getElementById('btn-start-reviews');
+      if (!startRev) skip('Start Reviews button not found');
+      startRev.click();
+      await wait(180);
+
+      const input = doc.getElementById('answer-input');
+      const form = doc.getElementById('answer-form');
+      assert.ok(input && form, 'Answer form & input exist');
+
+      // Advance paired item to Reading step if currently on Meaning step
+      const qkind = doc.getElementById('qbar-kind');
+      if (qkind && /meaning|name/i.test(qkind.textContent)) {
+        // Test post-submit lock without readOnly first
+        input.value = 'zzzzwronganswer';
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await wait(80);
+        assert.equal(input.readOnly, false, 'Input must stay readOnly=false to avoid mobile keyboard flicker');
+        input.value = 'tampered';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        assert.equal(input.value, 'zzzzwronganswer', 'Locked answer must revert edits when answerState !== idle');
+        // Move to next card and find a reading step
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await wait(100);
+      }
+
+      // Trigger reading step on any kanji/vocab by completing meaning if needed, or skip if radical-only
+      let attempts = 0;
+      const demoMeans = ['sun', 'day', 'big', 'large', 'exit', 'eat', 'to eat', 'thank you', 'thanks', 'person', 'book', 'tree', 'one'];
+      while (qkind && !/reading/i.test(qkind.textContent) && attempts < 12) {
+        attempts++;
+        let advanced = false;
+        for (const dm of demoMeans) {
+          if (/reading/i.test(qkind.textContent)) { advanced = true; break; }
+          input.value = dm;
+          form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          await wait(30);
+          if (form.classList.contains('correct')) {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            await wait(60);
+            advanced = true;
+            break;
+          }
+          if (form.classList.contains('incorrect')) {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            await wait(40);
+          }
+        }
+        if (!advanced) break;
+      }
+
+      if (!qkind || !/reading/i.test(qkind.textContent)) {
+        skip('Could not reach a Reading step automatically');
+      }
+
+      const fireInput = (val, caret, inputType) => {
+        input.value = val;
+        const pos = typeof caret === 'number' ? caret : val.length;
+        try { input.setSelectionRange(pos, pos); } catch (_) {}
+        let ev;
+        try {
+          ev = new InputEvent('input', { bubbles: true, inputType: inputType || 'insertText', isComposing: inputType === 'insertCompositionText' });
+        } catch (_) {
+          ev = new Event('input', { bubbles: true });
+        }
+        input.dispatchEvent(ev);
+      };
+
+      // 1. Live char-by-char chichyuukai -> ちちゅうかい
+      input.value = '';
+      let buf = '';
+      for (const ch of 'chichyuukai') {
+        buf = input.value + ch;
+        fireInput(buf);
+      }
+      assert.equal(input.value, 'ちちゅうかい', 'chichyuukai converts cleanly to ちちゅうかい');
+
+      // 2. matcha -> まっちゃ
+      input.value = '';
+      for (const ch of 'matcha') {
+        fireInput(input.value + ch);
+      }
+      assert.equal(input.value, 'まっちゃ', 'matcha converts cleanly to まっちゃ');
+
+      // 3. Mid-word caret insertion: ち|ち + na -> ちな|ち
+      input.value = 'ちち';
+      fireInput('ちnち', 2);
+      assert.equal(input.value, 'ちnち', 'Mid-word n before hiragana must not turn into ん');
+      fireInput('ちnaち', 3);
+      await wait(20);
+      assert.equal(input.value, 'ちなち', 'Mid-word na converts cleanly inside hiragana');
+      assert.equal(input.selectionEnd, 2, 'Caret stays right after な');
+
+      // 4. Simulated Samsung Keyboard insertCompositionText echo
+      input.value = '';
+      input.dispatchEvent(new Event('compositionstart', { bubbles: true }));
+      fireInput('chi', 3, 'insertCompositionText');
+      assert.equal(input.value, 'ち', 'chi -> ち');
+      fireInput('ちchic', 5, 'insertCompositionText');
+      assert.equal(input.value, 'ちc', 'Samsung echo prefix chi stripped before c');
+      fireInput('ちchich', 6, 'insertCompositionText');
+      assert.equal(input.value, 'ちch', 'Samsung echo prefix chi stripped before ch');
+      fireInput('ちchichu', 7, 'insertCompositionText');
+      assert.equal(input.value, 'ちちゅ', 'Samsung echo prefix chi stripped before chu -> ちゅ');
+      fireInput('ちちゅchichuu', 10, 'insertCompositionText');
+      assert.equal(input.value, 'ちちゅう', 'Samsung echo prefix chichu stripped before u -> う');
+      fireInput('ちちゅうchichuukai', 14, 'insertCompositionText');
+      assert.equal(input.value, 'ちちゅうかい', 'Full Samsung composition sequence produces zero duplication');
+      input.dispatchEvent(new Event('compositionend', { bubbles: true }));
+
+      // Confirm smooth transition CSS rules are present
+      const heroStyle = win.getComputedStyle(doc.getElementById('runner-hero'));
+      assert.ok(heroStyle.transitionProperty.includes('background-color'), 'Hero animates background-color smoothly');
+
+      const homeBtn = doc.getElementById('btn-runner-home');
+      if (homeBtn) homeBtn.click();
+      await wait(120);
     });
   });
 

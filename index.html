@@ -793,6 +793,7 @@
       justify-content: center;
       cursor: pointer;
       opacity: 0.65;
+      transition: opacity 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
     }
 
     .lesson-q-chip.active {
@@ -826,17 +827,50 @@
       background: #f4f4f4;
     }
 
+    @keyframes wk-view-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wk-card-in {
+      from { opacity: 0.25; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wk-slide-next {
+      from { opacity: 0; transform: translateX(16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes wk-slide-prev {
+      from { opacity: 0; transform: translateX(-16px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes wk-drawer-in {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: wk-view-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-enter { animation: wk-card-in 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide-next { animation: wk-slide-next 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide-prev { animation: wk-slide-prev 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
     .runner-hero {
       flex-shrink: 0;
       position: relative;
       color: #ffffff;
-      transition: background 0.2s ease;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.09));
+      transition: background-color 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .runner-hero.radical { background: linear-gradient(180deg, #00aaff, #0093dd); }
-    .runner-hero.kanji { background: linear-gradient(180deg, #f100a1, #dd0093); }
+    .runner-hero.radical { background-color: #009ee6; }
+    .runner-hero.kanji { background-color: #e60099; }
     .runner-hero.vocabulary,
-    .runner-hero.kana_vocabulary { background: linear-gradient(180deg, #a100f1, #8e00d6); }
+    .runner-hero.kana_vocabulary { background-color: #9800e4; }
 
     .runner-utilbar {
       flex-shrink: 0;
@@ -997,6 +1031,7 @@
     .pair-pill-step {
       padding: 1px 7px;
       border-radius: 999px;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
 
     .pair-pill-step.active {
@@ -1025,12 +1060,13 @@
       padding: 9px 12px;
       font-size: 1.08rem;
       border-bottom: 1px solid #dddddd;
-      background: #f4f4f5;
+      background-color: #f4f4f5;
       color: #2e2e2e;
+      transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
     }
 
     .runner-qbar.reading {
-      background: #2e2e2e;
+      background-color: #2e2e2e;
       color: #ffffff;
       border-bottom-color: #1f1f1f;
     }
@@ -1224,6 +1260,10 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
+    .runner-drawer:not(.hidden) {
+      animation: wk-drawer-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     .drawer-head {
       display: flex;
       align-items: center;
@@ -1266,7 +1306,17 @@
     .info-acc-title { font-size: 18px; font-weight: 400; letter-spacing: -0.01em; }
     .info-acc-chev { color: #6b7280; transition: transform 0.2s ease; flex-shrink: 0; }
     .info-acc.collapsed .info-acc-chev { transform: rotate(-90deg); }
-    .info-acc.collapsed .info-acc-body { display: none; }
+    .info-acc-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    }
+    .info-acc.collapsed .info-acc-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
+    .info-acc-inner { overflow: hidden; }
 
     .info-acc-body {
       padding-top: 4px;
@@ -1369,6 +1419,9 @@
       line-height: 1.5;
       color: #334155;
     }
+    .comp-preview:not(.hidden) {
+      animation: wk-drawer-in 0.16s ease both;
+    }
 
     .syn-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .syn-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; color: #1e293b; font-size: 12.5px; font-weight: 700; }
@@ -1384,13 +1437,21 @@
       inset: 0;
       z-index: 9999;
       background: rgba(15, 23, 42, 0.56);
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 12px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
     }
 
-    .modal-overlay.open { display: flex; }
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
 
     .modal-sheet {
       width: 100%;
@@ -1402,7 +1463,11 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .modal-overlay.open .modal-sheet { transform: none; }
 
     .modal-header {
       display: flex;
@@ -1899,7 +1964,7 @@
     <div class="runner-controls">
       <form id="answer-form" autocomplete="off" novalidate>
         <span id="ime-badge" class="ime-badge">Aa</span>
-        <input id="answer-input" type="text" placeholder="Your Response" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false" />
+        <input id="answer-input" type="text" placeholder="Your Response" enterkeyhint="done" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="text" />
         <button id="answer-submit-btn" type="submit" aria-label="Submit Answer">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
@@ -2206,6 +2271,11 @@
     let localNotes = {};
     let debugLogs = [];
     let syncPillTimer = null;
+    const imeState = { composing: false, nativeComposing: false, echoPrefix: '', echoKana: '' };
+    let lockedAnswerValue = '';
+    let lastRenderedSubjectId = null;
+    let currentViewName = null;
+    let draftSaveTimer = null;
 
     function addLog(level, msg) {
       const ts = new Date().toLocaleTimeString();
@@ -2219,9 +2289,22 @@
       safeStorage.set(KEYS.CONFIG, JSON.stringify(appConfig));
     }
 
-    function saveDraft() {
+    function flushDraftSave() {
+      if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
       if (activeDraft && activeDraft.mode === 'review') safeStorage.set(KEYS.DRAFT, JSON.stringify(activeDraft));
       else safeStorage.remove(KEYS.DRAFT);
+    }
+
+    function saveDraft(immediate = false) {
+      if (draftSaveTimer) { clearTimeout(draftSaveTimer); draftSaveTimer = null; }
+      if (immediate) {
+        flushDraftSave();
+      } else {
+        draftSaveTimer = setTimeout(() => {
+          draftSaveTimer = null;
+          flushDraftSave();
+        }, 0);
+      }
     }
 
     function saveOutbox() {
@@ -2466,30 +2549,88 @@
        4. ROMAJI-TO-HIRAGANA IME & GRADING
        ========================================================================= */
     const ROMAJI_MAP = {
-      kya:'きゃ', kyu:'きゅ', kyo:'きょ', sha:'しゃ', shu:'しゅ', sho:'しょ', sya:'しゃ', syu:'しゅ', syo:'しょ',
-      cha:'ちゃ', chu:'ちゅ', cho:'ちょ', tya:'ちゃ', tyu:'ちゅ', tyo:'ちょ', nya:'にゃ', nyu:'にゅ', nyo:'にょ',
-      hya:'ひゃ', hyu:'ひゅ', hyo:'ひょ', mya:'みゃ', myu:'みゅ', myo:'みょ', rya:'りゃ', ryu:'りゅ', ryo:'りょ',
-      gya:'ぎゃ', gyu:'ぎゅ', gyo:'ぎょ', ja:'じゃ', ju:'じゅ', jo:'じょ', jya:'じゃ', jyu:'じゅ', jyo:'じょ',
-      bya:'びゃ', byu:'びゅ', byo:'びょ', pya:'ぴゃ', pyu:'ぴゅ', pyo:'ぴょ',
-      shi:'し', chi:'ち', tsu:'つ', fu:'ふ', ji:'じ',
-      ka:'か', ki:'き', ku:'く', ke:'け', ko:'こ', sa:'さ', si:'し', su:'す', se:'せ', so:'そ',
-      ta:'た', ti:'ち', tu:'つ', te:'て', to:'と', na:'な', ni:'に', nu:'ぬ', ne:'ね', no:'の',
-      ha:'は', hi:'ひ', hu:'ふ', he:'へ', ho:'ほ', ma:'ま', mi:'み', mu:'む', me:'め', mo:'も',
-      ya:'や', yu:'ゆ', yo:'よ', ra:'ら', ri:'り', ru:'る', re:'れ', ro:'ろ', wa:'わ', wo:'を',
-      ga:'が', gi:'ぎ', gu:'ぐ', ge:'げ', go:'ご', za:'ざ', zi:'じ', zu:'ず', ze:'ぜ', zo:'ぞ',
-      da:'だ', di:'ぢ', du:'づ', de:'で', do:'ど', ba:'ば', bi:'び', bu:'ぶ', be:'べ', bo:'ぼ',
+      // 4-char
+      chya:'ちゃ', chyi:'ちぃ', chyu:'ちゅ', chye:'ちぇ', chyo:'ちょ',
+      shya:'しゃ', shyi:'しぃ', shyu:'しゅ', shye:'しぇ', shyo:'しょ',
+      ltsu:'っ', xtsu:'っ',
+      // 3-char
+      kya:'きゃ', kyi:'きぃ', kyu:'きゅ', kye:'きぇ', kyo:'きょ',
+      sha:'しゃ', shi:'し', shu:'しゅ', she:'しぇ', sho:'しょ',
+      sya:'しゃ', syi:'しぃ', syu:'しゅ', sye:'しぇ', syo:'しょ',
+      cha:'ちゃ', chi:'ち', chu:'ちゅ', che:'ちぇ', cho:'ちょ',
+      tya:'ちゃ', tyi:'ちぃ', tyu:'ちゅ', tye:'ちぇ', tyo:'ちょ',
+      cya:'ちゃ', cyi:'ちぃ', cyu:'ちゅ', cye:'ちぇ', cyo:'ちょ',
+      tsu:'つ', tsa:'つぁ', tsi:'つぃ', tse:'つぇ', tso:'つぉ',
+      tha:'てゃ', thi:'てぃ', thu:'てゅ', the:'てぇ', tho:'てょ',
+      twa:'とぁ', twi:'とぃ', twu:'とぅ', twe:'とぇ', two:'とぉ',
+      nya:'にゃ', nyi:'にぃ', nyu:'にゅ', nye:'にぇ', nyo:'にょ',
+      hya:'ひゃ', hyi:'ひぃ', hyu:'ひゅ', hye:'ひぇ', hyo:'ひょ',
+      fya:'ふゃ', fyu:'ふゅ', fyo:'ふょ',
+      fwa:'ふぁ', fwi:'ふぃ', fwu:'ふぅ', fwe:'ふぇ', fwo:'ふぉ',
+      mya:'みゃ', myi:'みぃ', myu:'みゅ', mye:'みぇ', myo:'みょ',
+      rya:'りゃ', ryi:'りぃ', ryu:'りゅ', rye:'りぇ', ryo:'りょ',
+      gya:'ぎゃ', gyi:'ぎぃ', gyu:'ぎゅ', gye:'ぎぇ', gyo:'ぎょ',
+      kwa:'くぁ', kwi:'くぃ', kwu:'くぅ', kwe:'くぇ', kwo:'くぉ',
+      gwa:'ぐぁ', gwi:'ぐぃ', gwu:'ぐぅ', gwe:'ぐぇ', gwo:'ぐぉ',
+      zya:'じゃ', zyi:'じぃ', zyu:'じゅ', zye:'じぇ', zyo:'じょ',
+      jya:'じゃ', jyi:'じぃ', jyu:'じゅ', jye:'じぇ', jyo:'じょ',
+      dya:'ぢゃ', dyi:'ぢぃ', dyu:'ぢゅ', dye:'ぢぇ', dyo:'ぢょ',
+      dzu:'づ',
+      dha:'でゃ', dhi:'でぃ', dhu:'でゅ', dhe:'でぇ', dho:'でょ',
+      dwa:'どぁ', dwi:'どぃ', dwu:'どぅ', dwe:'どぇ', dwo:'どぉ',
+      bya:'びゃ', byi:'びぃ', byu:'びゅ', bye:'びぇ', byo:'びょ',
+      pya:'ぴゃ', pyi:'ぴぃ', pyu:'ぴゅ', pye:'ぴぇ', pyo:'ぴょ',
+      vya:'ゔゃ', vyu:'ゔゅ', vyo:'ゔょ',
+      wha:'うぁ', whi:'うぃ', whu:'う', whe:'うぇ', who:'うぉ',
+      lya:'ゃ', lyi:'ぃ', lyu:'ゅ', lye:'ぇ', lyo:'ょ', ltu:'っ', lwa:'ゎ', lka:'ヵ', lke:'ヶ',
+      xya:'ゃ', xyi:'ぃ', xyu:'ゅ', xye:'ぇ', xyo:'ょ', xtu:'っ', xwa:'ゎ', xka:'ヵ', xke:'ヶ',
+      // 2-char
+      ka:'か', ki:'き', ku:'く', ke:'け', ko:'こ',
+      sa:'さ', si:'し', su:'す', se:'せ', so:'そ',
+      ta:'た', ti:'ち', tu:'つ', te:'て', to:'と',
+      na:'な', ni:'に', nu:'ぬ', ne:'ね', no:'の',
+      ha:'は', hi:'ひ', hu:'ふ', fu:'ふ', he:'へ', ho:'ほ',
+      fa:'ふぁ', fi:'ふぃ', fe:'ふぇ', fo:'ふぉ',
+      ma:'ま', mi:'み', mu:'む', me:'め', mo:'も',
+      ya:'や', yi:'い', yu:'ゆ', ye:'いぇ', yo:'よ',
+      ra:'ら', ri:'り', ru:'る', re:'れ', ro:'ろ',
+      wa:'わ', wi:'うぃ', wu:'う', we:'うぇ', wo:'を',
+      ga:'が', gi:'ぎ', gu:'ぐ', ge:'げ', go:'ご',
+      za:'ざ', zi:'じ', zu:'ず', ze:'ぜ', zo:'ぞ',
+      ja:'じゃ', ji:'じ', ju:'じゅ', je:'じぇ', jo:'じょ',
+      da:'だ', di:'ぢ', du:'づ', de:'で', do:'ど',
+      ba:'ば', bi:'び', bu:'ぶ', be:'べ', bo:'ぼ',
       pa:'ぱ', pi:'ぴ', pu:'ぷ', pe:'ぺ', po:'ぽ',
-      a:'あ', i:'い', u:'う', e:'え', o:'お', nn:'ん', "n'":'ん', '-':'ー'
+      va:'ゔぁ', vi:'ゔぃ', vu:'ゔ', ve:'ゔぇ', vo:'ゔぉ',
+      qa:'くぁ', qi:'くぃ', qu:'く', qe:'くぇ', qo:'くぉ',
+      la:'ぁ', li:'ぃ', lu:'ぅ', le:'ぇ', lo:'ぉ',
+      xa:'ぁ', xi:'ぃ', xu:'ぅ', xe:'ぇ', xo:'ぉ',
+      nn:'ん', "n'":'ん', xn:'ん',
+      // 1-char
+      a:'あ', i:'い', u:'う', e:'え', o:'お', '-':'ー'
     };
+
+    function katakanaToHiragana(str) {
+      return String(str || '').replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    }
 
     function convertRomajiToHiragana(str, flushTrailingN = false) {
       let out = '';
       let i = 0;
-      const s = str.toLowerCase();
+      const s = katakanaToHiragana(String(str || '')).toLowerCase();
       while (i < s.length) {
         const ch = s[i];
-        if (i + 1 < s.length && ch === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(ch)) {
+        if (!/[a-z\-']/.test(ch)) {
+          out += ch; i += 1; continue;
+        }
+        if (i + 3 <= s.length && s.slice(i, i + 3) === 'tch') {
           out += 'っ'; i += 1; continue;
+        }
+        if (i + 1 < s.length && ch === s[i + 1] && /[bcdfghjkmpqrstvwz]/.test(ch)) {
+          out += 'っ'; i += 1; continue;
+        }
+        if (i + 4 <= s.length && ROMAJI_MAP[s.slice(i, i + 4)]) {
+          out += ROMAJI_MAP[s.slice(i, i + 4)]; i += 4; continue;
         }
         if (i + 3 <= s.length && ROMAJI_MAP[s.slice(i, i + 3)]) {
           out += ROMAJI_MAP[s.slice(i, i + 3)]; i += 3; continue;
@@ -2497,21 +2638,122 @@
         if (i + 2 <= s.length && ROMAJI_MAP[s.slice(i, i + 2)]) {
           out += ROMAJI_MAP[s.slice(i, i + 2)]; i += 2; continue;
         }
-        if (ch === 'n' && i + 1 < s.length && !/[aiueoyn']/.test(s[i + 1])) {
+        if (ch === 'n' && i + 1 < s.length && /[bcdfghjklmpqrstvwxz]/.test(s[i + 1])) {
           out += 'ん'; i += 1; continue;
         }
         if (ROMAJI_MAP[ch]) {
           out += ROMAJI_MAP[ch]; i += 1; continue;
         }
-        out += s[i];
+        out += ch;
         i += 1;
       }
       if (flushTrailingN && out.endsWith('n')) out = out.slice(0, -1) + 'ん';
       return out;
     }
 
-    function katakanaToHiragana(str) {
-      return str.replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    function isJapaneseChars(str) {
+      return /[\u3040-\u30ff\u4e00-\u9fff]/.test(str || '');
+    }
+
+    function resetImeState() {
+      imeState.composing = false;
+      imeState.nativeComposing = false;
+      imeState.echoPrefix = '';
+      imeState.echoKana = '';
+      lockedAnswerValue = '';
+    }
+
+    function applyLiveKanaConversion(inp, e, fromNativeEnd) {
+      if (!currentCard || currentCard.step !== 'reading' || answerState !== 'idle') return;
+      if (imeState.nativeComposing) return;
+
+      let val = inp.value;
+      let cursor = typeof inp.selectionEnd === 'number' ? inp.selectionEnd : val.length;
+
+      if (fromNativeEnd) {
+        const norm = katakanaToHiragana(val);
+        if (norm !== val) {
+          inp.value = norm;
+          try { inp.setSelectionRange(cursor, cursor); } catch (_) {}
+        }
+        imeState.echoPrefix = '';
+        imeState.echoKana = '';
+        return;
+      }
+
+      const inputType = (e && e.inputType) || '';
+      if (inputType === 'deleteContentBackward' || inputType === 'deleteContentForward' || inputType === 'insertFromPaste') {
+        imeState.echoPrefix = '';
+        imeState.echoKana = '';
+      }
+
+      const isCompEvent = Boolean((e && (e.isComposing || inputType === 'insertCompositionText')) || imeState.composing);
+      let strippedEcho = false;
+
+      // Guard against Samsung Keyboard / Android stale-buffer echoes on composition updates
+      if ((inputType === 'insertCompositionText' || (e && e.isComposing)) && imeState.echoPrefix) {
+        const beforeEcho = val.slice(0, cursor);
+        const am = beforeEcho.match(/([a-zA-Z'\-]+)$/);
+        if (am) {
+          const asciiRun = am[1];
+          const asciiLow = asciiRun.toLowerCase();
+          const kanaBefore = beforeEcho.slice(0, cursor - asciiRun.length);
+          if (kanaBefore === imeState.echoKana && asciiLow.startsWith(imeState.echoPrefix) && asciiRun.length > imeState.echoPrefix.length) {
+            const stripped = asciiRun.slice(imeState.echoPrefix.length);
+            val = kanaBefore + stripped + val.slice(cursor);
+            cursor = kanaBefore.length + stripped.length;
+            strippedEcho = true;
+          } else if (!asciiLow.startsWith(imeState.echoPrefix)) {
+            imeState.echoPrefix = '';
+            imeState.echoKana = '';
+          }
+        } else {
+          imeState.echoPrefix = '';
+          imeState.echoKana = '';
+        }
+      }
+
+      // WanaKana splitInput pattern: convert only the Latin/katakana run immediately before caret
+      const before = val.slice(0, cursor);
+      const m = before.match(/([a-zA-Z'\-\u30a1-\u30f6]+)$/);
+      if (!m) {
+        if (val !== inp.value) {
+          inp.value = val;
+          try { inp.setSelectionRange(cursor, cursor); } catch (_) {}
+        }
+        return;
+      }
+
+      const seg = m[1];
+      const head = before.slice(0, before.length - seg.length);
+      const tail = val.slice(cursor);
+      const converted = convertRomajiToHiragana(seg, false);
+
+      if (converted !== seg || val !== inp.value) {
+        if (isCompEvent) {
+          const remMatch = converted.match(/([a-zA-Z'\-]+)$/);
+          const remLen = remMatch ? remMatch[1].length : 0;
+          const consumedAscii = seg.slice(0, Math.max(0, seg.length - remLen)).toLowerCase();
+          if (consumedAscii && /^[a-z'\-]+$/.test(consumedAscii)) {
+            imeState.echoPrefix = strippedEcho ? (imeState.echoPrefix + consumedAscii) : consumedAscii;
+            imeState.echoKana = head + (remLen ? converted.slice(0, -remLen) : converted);
+          }
+        } else if (converted !== seg) {
+          imeState.echoPrefix = '';
+          imeState.echoKana = '';
+        }
+
+        const newVal = head + converted + tail;
+        const newCursor = head.length + converted.length;
+        inp.value = newVal;
+        if (tail.length > 0) {
+          setTimeout(() => {
+            try { inp.setSelectionRange(newCursor, newCursor); } catch (_) {}
+          }, 0);
+        } else {
+          try { inp.setSelectionRange(newCursor, newCursor); } catch (_) {}
+        }
+      }
     }
 
     function levenshtein(a, b) {
@@ -2953,7 +3195,23 @@
     /* =========================================================================
        7. VIEWS & DASHBOARD RENDERING
        ========================================================================= */
+    function playAnim(el, cls) {
+      if (!el) return;
+      el.classList.remove('view-enter', 'card-enter', 'slide-next', 'slide-prev');
+      void el.offsetWidth;
+      el.classList.add(cls);
+      el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    }
+
     function showView(name) {
+      if (currentViewName === name) return;
+      const isInitial = currentViewName === null;
+      try {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      } catch (_) {
+        window.scrollTo(0, 0);
+      }
+
       ['view-onboarding', 'view-dashboard', 'view-lesson-study', 'view-runner', 'view-summary'].forEach((id) => {
         const el = $(id);
         if (el) el.classList.add('hidden');
@@ -2963,6 +3221,16 @@
 
       if (name === 'runner' || name === 'lesson-study') document.body.classList.add('in-review');
       else document.body.classList.remove('in-review');
+
+      if (name !== 'runner') {
+        lastRenderedSubjectId = null;
+        resetImeState();
+      }
+
+      if (!isInitial && target) {
+        playAnim(target, 'view-enter');
+      }
+      currentViewName = name;
     }
 
     function getEffectiveLessonBatchCount() {
@@ -3122,7 +3390,7 @@
       renderLessonStudyCard();
     }
 
-    async function renderLessonStudyCard() {
+    async function renderLessonStudyCard(direction = null) {
       if (!studyBatch.length) {
         showView('dashboard');
         renderDashboard();
@@ -3168,25 +3436,37 @@
         selectedCompId: studySelectedCompId,
         onSelectComp: (cid) => {
           studySelectedCompId = studySelectedCompId === cid ? null : cid;
-          renderLessonStudyCard();
         }
       });
 
+      if (direction === 'next' || direction === 'prev') {
+        const animCls = direction === 'next' ? 'slide-next' : 'slide-prev';
+        playAnim(root, animCls);
+        playAnim(charEl, animCls);
+      }
+
       const strip = $('study-chip-strip');
       strip.innerHTML = '';
+      let activeChip = null;
       studyBatch.forEach((it, idx) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = `lesson-q-chip ${it.object} ${idx === studyIndex ? 'active' : ''}`;
         chip.textContent = it.characters || 'IMG';
         chip.onclick = () => {
+          if (idx === studyIndex) return;
+          const dir = idx > studyIndex ? 'next' : 'prev';
           studyIndex = idx;
           studySelectedCompId = null;
-          renderLessonStudyCard();
+          renderLessonStudyCard(dir);
           window.scrollTo(0, 0);
         };
         strip.appendChild(chip);
+        if (idx === studyIndex) activeChip = chip;
       });
+      if (activeChip && typeof activeChip.scrollIntoView === 'function') {
+        try { activeChip.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+      }
 
       $('btn-study-prev').disabled = studyIndex === 0;
       const nextBtn = $('btn-study-next');
@@ -3201,7 +3481,7 @@
       if (appConfig.mode === 'live' && Array.isArray(item.componentSubjectIds) && item.componentSubjectIds.some((cid) => !appData.subjectCatalog[cid])) {
         const loaded = await ensureComponentSubjectsLoaded(item);
         if (loaded && !$('view-lesson-study').classList.contains('hidden')) {
-          renderLessonStudyCard();
+          renderLessonStudyCard(null);
         }
       }
     }
@@ -3479,6 +3759,7 @@
       answerState = 'idle';
       eyeRevealedForStep = false;
       selectedCompId = null;
+      resetImeState();
 
       currentCard = pickNextCard();
       if (!currentCard) {
@@ -3487,6 +3768,8 @@
       }
 
       const { item, step } = currentCard;
+      const isNewItem = lastRenderedSubjectId !== item.subjectId;
+      lastRenderedSubjectId = item.subjectId;
 
       $('runner-hero').className = `runner-hero ${item.object}`;
       $('runner-dry-pill').classList.toggle('hidden', !appConfig.dryRun);
@@ -3507,6 +3790,9 @@
       } else {
         charEl.setAttribute('data-len', getDataLen(item.characters));
         charEl.textContent = item.characters || '?';
+      }
+      if (isNewItem) {
+        playAnim(charEl, 'card-enter');
       }
 
       const pill = $('pair-pill');
@@ -3535,6 +3821,7 @@
       const inp = $('answer-input');
       inp.value = '';
       inp.readOnly = false;
+      inp.setAttribute('lang', step === 'reading' ? 'ja' : 'en');
       inp.placeholder = step === 'reading' ? '答え' : 'Your Response';
       $('ime-badge').textContent = step === 'reading' ? 'あ' : 'Aa';
       $('runner-feedback').textContent = '';
@@ -3546,7 +3833,9 @@
       updateAudioButtonState();
 
       saveDraft();
-      try { inp.focus({ preventScroll: true }); } catch (e) {}
+      if (document.activeElement !== inp) {
+        try { inp.focus({ preventScroll: true }); } catch (e) {}
+      }
     }
 
     function advanceAfterAnswer() {
@@ -3605,7 +3894,7 @@
 
       entry.started = true;
       activeDraft.totalAnswers++;
-      inp.readOnly = true;
+      lockedAnswerValue = inp.value;
       $('btn-tb-info').disabled = false;
 
       if (result.status === 'correct') {
@@ -3701,7 +3990,7 @@
       }
 
       activeDraft = null;
-      saveDraft();
+      saveDraft(true);
       showView('summary');
     }
 
@@ -3730,7 +4019,13 @@
       `;
       head.addEventListener('click', () => sec.classList.toggle('collapsed'));
       bodyEl.className = 'info-acc-body';
-      sec.append(head, bodyEl);
+      const inner = document.createElement('div');
+      inner.className = 'info-acc-inner';
+      inner.appendChild(bodyEl);
+      const wrap = document.createElement('div');
+      wrap.className = 'info-acc-wrap';
+      wrap.appendChild(inner);
+      sec.append(head, wrap);
       return sec;
     }
 
@@ -3778,6 +4073,8 @@
           previewBox.classList.remove('hidden');
         };
 
+        let activeCompId = selCompId;
+        const cardById = new Map();
         item.componentSubjectIds.forEach((cid) => {
           const comp = appData.subjectCatalog[cid];
           if (!comp) return;
@@ -3787,7 +4084,8 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'comp-card';
-          if (selCompId === cid) card.classList.add(isVocabComp ? 'selected' : 'selected-rad');
+          const selCls = isVocabComp ? 'selected' : 'selected-rad';
+          if (activeCompId === cid) card.classList.add(selCls);
 
           const tileContent = comp.characterImage && !comp.characters
             ? `<img src="${escapeHtml(comp.characterImage)}" alt="Radical" />`
@@ -3798,9 +4096,16 @@
             ${isVocabComp && pr ? `<div class="comp-reading">${escapeHtml(pr.reading)}</div>` : ''}
             <div class="comp-meaning">${escapeHtml(pm ? pm.meaning : '')}</div>
           `;
-          card.addEventListener('click', () => onSelectComp(cid));
+          card.addEventListener('click', () => {
+            const nextId = activeCompId === cid ? null : cid;
+            activeCompId = nextId;
+            onSelectComp(cid);
+            cardById.forEach((btn, id) => btn.classList.toggle(selCls, id === nextId));
+            renderPreview(nextId != null ? appData.subjectCatalog[nextId] : null);
+          });
+          cardById.set(cid, card);
           grid.appendChild(card);
-          if (selCompId === cid) renderPreview(comp);
+          if (activeCompId === cid) renderPreview(comp);
         });
 
         compBody.append(grid, previewBox);
@@ -4026,7 +4331,6 @@
         isLoadingComp,
         onSelectComp: (cid) => {
           selectedCompId = selectedCompId === cid ? null : cid;
-          renderItemInfoDrawer(false);
         }
       });
     }
@@ -4172,7 +4476,7 @@
       });
       on('btn-discard-draft', 'click', () => {
         activeDraft = null;
-        saveDraft();
+        saveDraft(true);
         renderDashboard();
       });
       on('btn-toggle-qpreview', 'click', () => {
@@ -4192,7 +4496,7 @@
         if (studyIndex > 0) {
           studyIndex--;
           studySelectedCompId = null;
-          renderLessonStudyCard();
+          renderLessonStudyCard('prev');
           window.scrollTo(0, 0);
         }
       });
@@ -4200,7 +4504,7 @@
         if (studyIndex < studyBatch.length - 1) {
           studyIndex++;
           studySelectedCompId = null;
-          renderLessonStudyCard();
+          renderLessonStudyCard('next');
           window.scrollTo(0, 0);
         } else {
           startLessonQuiz();
@@ -4218,15 +4522,48 @@
       });
 
       on('answer-form', 'submit', handleAnswerSubmit);
+      on('answer-input', 'compositionstart', () => {
+        imeState.composing = true;
+        imeState.nativeComposing = false;
+      });
+      on('answer-input', 'compositionupdate', (e) => {
+        if (isJapaneseChars(e.data)) imeState.nativeComposing = true;
+      });
+      on('answer-input', 'compositionend', (e) => {
+        imeState.composing = false;
+        const wasNative = imeState.nativeComposing;
+        imeState.nativeComposing = false;
+        imeState.echoPrefix = '';
+        imeState.echoKana = '';
+        applyLiveKanaConversion(e.target, e, wasNative);
+      });
+      on('answer-input', 'beforeinput', (e) => {
+        if (answerState !== 'idle' && e.inputType && !e.inputType.startsWith('insertLineBreak')) {
+          e.preventDefault();
+        }
+      });
+      on('answer-input', 'keydown', (e) => {
+        if (answerState !== 'idle') {
+          if (e.key === 'Enter' || e.key === 'Escape') return;
+          if (e.key === 'f' || e.key === 'F' || e.key === 'j' || e.key === 'J') {
+            e.preventDefault();
+            return;
+          }
+          if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) {
+            e.preventDefault();
+          }
+        }
+      });
       on('answer-input', 'input', (e) => {
-        if (!currentCard || currentCard.step !== 'reading' || answerState !== 'idle') return;
-        const val = e.target.value;
-        const conv = convertRomajiToHiragana(val, false);
-        if (conv !== val) e.target.value = conv;
+        if (answerState !== 'idle') {
+          if (e.target.value !== lockedAnswerValue) e.target.value = lockedAnswerValue;
+          return;
+        }
+        applyLiveKanaConversion(e.target, e, false);
       });
 
       const keepHeroVisible = () => {
-        if (!$('view-runner').classList.contains('hidden') && !isAnyDrawerOpen()) {
+        if (!$('view-runner').classList.contains('hidden') && !isAnyDrawerOpen() && window.scrollY > 0) {
           window.scrollTo(0, 0);
         }
       };
@@ -4403,6 +4740,10 @@
           e.preventDefault();
           playCurrentAudio();
         }
+      });
+      window.addEventListener('pagehide', flushDraftSave);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) flushDraftSave();
       });
     }
 
