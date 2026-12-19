@@ -800,6 +800,42 @@
     return slot;
   }
 
+  function syncRhythmFromReviews(store, reviews, now, config) {
+    const todayKey = getLocalDateKey(now);
+    const threshold = normalizeSessionMinItems(config.sessionMinItems);
+    const todayReviews = (Array.isArray(reviews) ? reviews : [])
+      .filter(r => r && r.data && r.data.created_at && getLocalDateKey(new Date(r.data.created_at)) === todayKey)
+      .sort((a, b) => new Date(a.data.created_at).getTime() - new Date(b.data.created_at).getTime());
+
+    let amApi = 0, pmApi = 0, amAt = null, pmAt = null;
+    todayReviews.forEach(r => {
+      const dt = new Date(r.data.created_at);
+      if (getSessionWindow(dt, config.pmCutoffHour) === 'am') {
+        amApi++;
+        if (amApi === threshold + 1) amAt = dt.toISOString();
+      } else {
+        pmApi++;
+        if (pmApi === threshold + 1) pmAt = dt.toISOString();
+      }
+    });
+    if (!store[todayKey]) {
+      store[todayKey] = {
+        am: { count: 0, completed: false, completedAt: null },
+        pm: { count: 0, completed: false, completedAt: null }
+      };
+    }
+    const merge = (slot, apiCount, apiAt) => {
+      slot.count = Math.max(Number(slot.count) || 0, apiCount);
+      slot.completed = slot.count > threshold;
+      if (slot.completed && apiAt && (!slot.completedAt || new Date(apiAt) < new Date(slot.completedAt))) {
+        slot.completedAt = apiAt;
+      }
+    };
+    merge(store[todayKey].am, amApi, amAt);
+    merge(store[todayKey].pm, pmApi, pmAt);
+    return { todayCount: todayReviews.length, amCount: store[todayKey].am.count, pmCount: store[todayKey].pm.count };
+  }
+
   function migrateConfig(raw) {
     const defaults = {
       mode: 'none',
@@ -1276,6 +1312,40 @@
       slot = recordRhythm(store, new Date(2026, 11, 19, 9, 20), cfg);
       assert.equal(slot.count, 12);
       assert.equal(slot.completedAt, t11.toISOString(), 'Original completedAt must be preserved');
+    });
+
+    it('syncs today reviews from API into AM/PM slots idempotently and ignores yesterday', () => {
+      const store = {};
+      const cfg = { pmCutoffHour: '20:00', sessionMinItems: 10 };
+      const now = new Date(2026, 11, 19, 21, 0);
+      const reviews = [];
+      // Yesterday review (ignored)
+      reviews.push({ data: { created_at: new Date(2026, 11, 18, 23, 55).toISOString() } });
+      // 11 AM reviews today
+      let t11Iso = null;
+      for (let i = 1; i <= 11; i++) {
+        const dt = new Date(2026, 11, 19, 8, i);
+        if (i === 11) t11Iso = dt.toISOString();
+        reviews.push({ data: { created_at: dt.toISOString() } });
+      }
+      // 3 PM reviews today
+      for (let i = 1; i <= 3; i++) {
+        reviews.push({ data: { created_at: new Date(2026, 11, 19, 20, i).toISOString() } });
+      }
+
+      const res1 = syncRhythmFromReviews(store, reviews, now, cfg);
+      assert.equal(res1.todayCount, 14);
+      assert.equal(res1.amCount, 11);
+      assert.equal(res1.pmCount, 3);
+      assert.equal(store['2026-12-19'].am.completed, true);
+      assert.equal(store['2026-12-19'].am.completedAt, t11Iso);
+      assert.equal(store['2026-12-19'].pm.completed, false);
+
+      // Re-syncing the same payload is idempotent (no double-counting)
+      const res2 = syncRhythmFromReviews(store, reviews, now, cfg);
+      assert.equal(res2.todayCount, 14);
+      assert.equal(res2.amCount, 11);
+      assert.equal(res2.pmCount, 3);
     });
   });
 

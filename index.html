@@ -3308,8 +3308,9 @@
           mats.forEach((m) => materialMap.set(m.data.subject_id, m.data));
         }
 
-        setSyncStatus('6/6 Computing derived stats...', 'busy');
+        setSyncStatus('6/6 Fetching today\'s reviews & derived stats...', 'busy');
         let accStr = '—';
+        let todayReviewCount = null;
         try {
           const statsResp = await wkFetch('https://api.wanikani.com/v2/review_statistics?percentages_less_than=101', token);
           const list = statsResp.data || [];
@@ -3318,6 +3319,17 @@
             accStr = `${avg}%`;
           }
         } catch (e) {}
+
+        try {
+          const now = new Date();
+          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+          const updatedAfter = encodeURIComponent(startOfToday.toISOString());
+          const recentReviews = await wkFetchAllPages(`https://api.wanikani.com/v2/reviews?updated_after=${updatedAfter}`, token, 5);
+          const synced = syncTodayRhythmFromReviews(recentReviews, now, appConfig);
+          todayReviewCount = synced.todayCount;
+        } catch (e) {
+          addLog('WARN', `Today's reviews fetch skipped: ${e.message}`);
+        }
 
         const subjectCatalog = {};
         subjectMap.forEach((s) => {
@@ -3372,7 +3384,7 @@
           levelKanji,
           srsSpread: spread,
           stats: {
-            today: appData.stats.today || 0,
+            today: todayReviewCount !== null ? Math.max(todayReviewCount, appData.stats.today || 0) : (appData.stats.today || 0),
             accuracy: accStr,
             passed: String(passedTotal),
             days: user.started_at ? String(Math.max(1, Math.floor((Date.now() - new Date(user.started_at).getTime()) / 86400000))) : '—'
@@ -3600,6 +3612,57 @@
       if (done && !slot.completedAt) slot.completedAt = now.toISOString();
       saveRhythm();
       renderAmPmBadges();
+    }
+
+    function syncTodayRhythmFromReviews(reviews, now = new Date(), config = appConfig) {
+      const todayKey = getLocalDateKey(now);
+      const threshold = normalizeSessionMinItems(config.sessionMinItems);
+      const list = Array.isArray(reviews) ? reviews : [];
+      const todayReviews = list
+        .filter((r) => r && r.data && r.data.created_at && getLocalDateKey(new Date(r.data.created_at)) === todayKey)
+        .sort((a, b) => new Date(a.data.created_at).getTime() - new Date(b.data.created_at).getTime());
+
+      let amApiCount = 0;
+      let pmApiCount = 0;
+      let amCompletedAt = null;
+      let pmCompletedAt = null;
+
+      todayReviews.forEach((r) => {
+        const dt = new Date(r.data.created_at);
+        const w = getSessionWindow(dt, config);
+        if (w === 'am') {
+          amApiCount += 1;
+          if (amApiCount === threshold + 1) amCompletedAt = dt.toISOString();
+        } else {
+          pmApiCount += 1;
+          if (pmApiCount === threshold + 1) pmCompletedAt = dt.toISOString();
+        }
+      });
+
+      const day = ensureTodayRhythm(todayKey);
+      const mergeSlot = (slot, apiCount, apiCompletedAt) => {
+        slot.count = Math.max(Number(slot.count) || 0, apiCount);
+        const done = slot.count > threshold;
+        slot.completed = done;
+        if (done) {
+          if (apiCompletedAt && (!slot.completedAt || new Date(apiCompletedAt) < new Date(slot.completedAt))) {
+            slot.completedAt = apiCompletedAt;
+          } else if (!slot.completedAt) {
+            slot.completedAt = now.toISOString();
+          }
+        }
+      };
+
+      mergeSlot(day.am, amApiCount, amCompletedAt);
+      mergeSlot(day.pm, pmApiCount, pmCompletedAt);
+      saveRhythm();
+      renderAmPmBadges();
+
+      return {
+        todayCount: todayReviews.length,
+        amCount: day.am.count,
+        pmCount: day.pm.count
+      };
     }
 
     function formatBadgeSlot(el, label, slot, windowDesc) {
