@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="KaniPlus" />
   <meta name="apple-mobile-web-app-title" content="KaniPlus" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f100a1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-size='38' font-family='sans-serif'%3E%E9%B0%90%3C/text%3E%3C/svg%3E" />
   <title>KaniPlus</title>
   <style>
@@ -188,6 +190,109 @@
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #f59e0b;
+    }
+
+    /* ================= AM/PM SESSION BADGES ================= */
+    .ampm-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .ampm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    .ampm-pill.progress {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+
+    .ampm-pill.done {
+      background: #dcfce7;
+      border-color: #4ade80;
+      color: #166534;
+    }
+
+    .lesson-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lv20-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      min-height: 36px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .toggle-row.is-disabled {
+      opacity: 0.48;
+    }
+
+    .toggle-row.is-disabled button,
+    .toggle-row.is-disabled input {
+      cursor: not-allowed;
+    }
+
+    .ampm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .ampm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ampm-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .ampm-field .text-input {
+      min-height: 40px;
+      font-size: 14px;
+      padding: 8px 10px;
+    }
+
+    .pwa-hint {
+      font-size: 12.5px;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      line-height: 1.45;
     }
 
     /* ================= BUTTONS & INPUTS ================= */
@@ -1683,11 +1788,16 @@
             <span id="nav-version-pill" class="pill pill-neutral">v1.0.6</span>
             <span id="nav-level-pill" class="pill pill-level hidden">Lv. 1</span>
             <span id="nav-dry-pill" class="pill pill-dry hidden">DRY</span>
+            <span id="am-pm-badges" class="ampm-badges hidden" aria-label="Morning and Evening sessions">
+              <button id="badge-session-am" class="ampm-pill" type="button">AM</button>
+              <button id="badge-session-pm" class="ampm-pill" type="button">PM</button>
+            </span>
           </div>
           <div id="nav-subtitle" class="brand-sub">Connect your WaniKani API v2 token</div>
         </div>
       </div>
       <div class="header-actions">
+        <button id="btn-header-install" class="btn btn-sm btn-primary hidden" type="button">Install App</button>
         <button id="btn-header-sync" class="btn btn-sm" type="button" title="Sync with WaniKani">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="23 4 23 10 17 10"></polyline>
@@ -1758,15 +1868,19 @@
           </div>
           <div id="dash-lessons-count" class="hero-count">0</div>
         </div>
-        <button id="btn-dash-lesson-batch" class="lesson-batch-pill" type="button" title="Configure Lesson Batch Size in Settings">
-          <span id="dash-lesson-batch-label">Daily Batch: 6</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
+        <div class="lesson-pill-row">
+          <button id="btn-dash-lesson-batch" class="lesson-batch-pill" type="button" title="Configure Lesson Batch Size in Settings">
+            <span id="dash-lesson-batch-label">Daily Batch: 6</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <span id="dash-lv20-badge" class="lv20-pill hidden">Lv. 20 Balanced</span>
+        </div>
         <div class="hero-cta-row">
           <button id="btn-start-lessons" class="btn-hero-start" type="button">Start Lessons →</button>
+          <button id="btn-start-day1-radicals" class="btn-hero-ghost hidden" type="button">Day-1 Radicals →</button>
         </div>
       </div>
 
@@ -2122,6 +2236,26 @@
 
           <div class="toggle-row">
             <div>
+              <div class="toggle-title">Lv. 20 Balanced Batching</div>
+              <div class="toggle-sub">Prioritizes Day-1 radicals and kanji while applying a soft vocab cap per batch.</div>
+            </div>
+            <input id="chk-lv20-batching" class="switch-inp" type="checkbox" checked />
+          </div>
+
+          <div id="row-lv20-vocab-cap" class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Soft Vocab Cap per Batch</div>
+              <div class="toggle-sub">Maximum vocabulary items targeted per balanced batch (0–20, default 2 for 6-item batch).</div>
+            </div>
+            <div class="batch-stepper-row">
+              <button id="btn-vocab-cap-dec" class="stepper-btn" type="button" aria-label="Decrease Soft Vocab Cap">−</button>
+              <input id="setting-lv20-vocab-cap" class="batch-num-input" type="number" min="0" max="20" inputmode="numeric" value="2" aria-label="Soft Vocab Cap per Batch" />
+              <button id="btn-vocab-cap-inc" class="stepper-btn" type="button" aria-label="Increase Soft Vocab Cap">+</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
               <div class="toggle-title">Auto-Play Audio on Correct Reading</div>
               <div class="toggle-sub">Plays vocabulary audio at maximum volume after a correct reading. Always locked before answering in quizzes.</div>
             </div>
@@ -2129,7 +2263,45 @@
           </div>
         </div>
 
-        <!-- Section 3: Developer & Sync Tools -->
+        <!-- Section 3: Morning & Evening Session Badges -->
+        <div class="modal-sec">
+          <h3 class="modal-sec-title">Morning &amp; Evening Session Badges</h3>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">Show AM / PM Session Badges</div>
+              <div class="toggle-sub">Tracks completed review and lesson quiz items per local calendar day.</div>
+            </div>
+            <input id="chk-show-ampm" class="switch-inp" type="checkbox" checked />
+          </div>
+          <div id="ampm-settings-fields" class="toggle-row stack">
+            <div class="ampm-grid">
+              <div class="ampm-field">
+                <label for="setting-am-time">Morning Window Start</label>
+                <input id="setting-am-time" class="text-input" type="time" value="06:00" />
+              </div>
+              <div class="ampm-field">
+                <label for="setting-pm-time">Evening Window Start</label>
+                <input id="setting-pm-time" class="text-input" type="time" value="20:00" />
+              </div>
+            </div>
+            <div class="ampm-field">
+              <label for="setting-session-threshold">Session Completion Threshold</label>
+              <input id="setting-session-threshold" class="text-input" type="number" min="1" max="200" inputmode="numeric" value="10" />
+              <div id="ampm-threshold-hint" class="toggle-sub">Completed when more than 10 items are finished (11+ items).</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: App Installation (PWA) -->
+        <div class="modal-sec">
+          <h3 class="modal-sec-title">App Installation (PWA)</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button id="btn-modal-install" class="btn btn-sm btn-primary hidden" type="button" style="align-self:flex-start;">Install App</button>
+            <div id="pwa-install-hint" class="pwa-hint">Host over HTTPS or localhost to enable automatic browser install prompts.</div>
+          </div>
+        </div>
+
+        <!-- Section 5: Developer & Sync Tools -->
         <div class="modal-sec">
           <h3 class="modal-sec-title">Developer &amp; Sync Tools</h3>
           <div class="toggle-row">
@@ -2223,7 +2395,8 @@
       CONFIG: 'wk_paired_cfg_v106',
       DRAFT: 'wk_paired_draft_v106',
       OUTBOX: 'wk_paired_outbox_v106',
-      NOTES: 'wk_paired_notes_v106'
+      NOTES: 'wk_paired_notes_v106',
+      RHYTHM: 'wk_paired_rhythm_v106'
     };
 
     /* =========================================================================
@@ -2236,10 +2409,18 @@
       pairedMode: true,
       autoPlayAudio: true,
       wrapCap: 'all',
-      lessonBatchSize: 6 // integer 1..50 or 'all'
+      lessonBatchSize: 6, // integer 1..50 or 'all'
+      lv20BalancedBatching: true,
+      lv20MaxVocabPerBatch: 2,
+      showAmPmBadges: true,
+      amCutoffHour: '06:00',
+      pmCutoffHour: '20:00',
+      sessionMinItems: 10
     };
 
     let lastNumericBatchSize = 6;
+    let rhythmData = {};
+    let deferredInstallPrompt = null;
 
     let appData = {
       user: { username: 'Guest', level: 1 },
@@ -2312,6 +2493,10 @@
       safeStorage.set(KEYS.NOTES, JSON.stringify(localNotes));
     }
 
+    function saveRhythm() {
+      safeStorage.set(KEYS.RHYTHM, JSON.stringify(rhythmData));
+    }
+
     function normalizeLessonBatchSize(val) {
       if (val === 'all') return 'all';
       const n = Math.floor(Number(val));
@@ -2319,17 +2504,47 @@
       return Math.min(50, Math.max(1, n));
     }
 
+    function normalizeLv20VocabCap(val, maxAllowed = 50) {
+      if (val === '' || val == null) return 2;
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n)) return 2;
+      return Math.min(maxAllowed, Math.max(0, n));
+    }
+
+    function normalizeTimeHHMM(val, fallback) {
+      if (typeof val === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(val.trim())) {
+        return val.trim();
+      }
+      return fallback;
+    }
+
+    function normalizeSessionMinItems(val) {
+      if (val === '' || val == null) return 10;
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n) || n < 1) return 10;
+      return Math.min(200, Math.max(1, n));
+    }
+
     function loadPersistedState() {
       try {
         const rawCfg = safeStorage.get(KEYS.CONFIG) || safeStorage.get('wk_paired_cfg_v105') || safeStorage.get('wk_paired_cfg_v104');
         if (rawCfg) {
           const parsed = JSON.parse(rawCfg);
-          appConfig = { ...appConfig, ...parsed };
+          if (parsed && typeof parsed === 'object') {
+            appConfig = { ...appConfig, ...parsed };
+          }
         }
         const validCaps = ['10', '25', '50', 'all'];
         if (!validCaps.includes(String(appConfig.wrapCap))) appConfig.wrapCap = 'all';
         appConfig.lessonBatchSize = normalizeLessonBatchSize(appConfig.lessonBatchSize);
         if (typeof appConfig.lessonBatchSize === 'number') lastNumericBatchSize = appConfig.lessonBatchSize;
+
+        appConfig.lv20BalancedBatching = typeof appConfig.lv20BalancedBatching === 'boolean' ? appConfig.lv20BalancedBatching : true;
+        appConfig.lv20MaxVocabPerBatch = normalizeLv20VocabCap(appConfig.lv20MaxVocabPerBatch, 50);
+        appConfig.showAmPmBadges = typeof appConfig.showAmPmBadges === 'boolean' ? appConfig.showAmPmBadges : true;
+        appConfig.amCutoffHour = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
+        appConfig.pmCutoffHour = normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00');
+        appConfig.sessionMinItems = normalizeSessionMinItems(appConfig.sessionMinItems);
 
         const rawDraft = safeStorage.get(KEYS.DRAFT);
         if (rawDraft) activeDraft = JSON.parse(rawDraft);
@@ -2339,6 +2554,14 @@
 
         const rawNotes = safeStorage.get(KEYS.NOTES) || safeStorage.get('wk_paired_notes_v105') || safeStorage.get('wk_paired_notes_v104');
         if (rawNotes) localNotes = JSON.parse(rawNotes);
+
+        const rawRhythm = safeStorage.get(KEYS.RHYTHM);
+        if (rawRhythm) {
+          const parsedRhythm = JSON.parse(rawRhythm);
+          if (parsedRhythm && typeof parsedRhythm === 'object' && !Array.isArray(parsedRhythm)) {
+            rhythmData = parsedRhythm;
+          }
+        }
       } catch (e) {
         addLog('WARN', 'Failed to parse saved state; using defaults.');
       }
@@ -3189,7 +3412,311 @@
     }
 
     /* =========================================================================
-       7. VIEWS & DASHBOARD RENDERING
+       7. LV. 20 LESSON BATCHING, AM/PM RHYTHM & PWA HELPERS
+       ========================================================================= */
+    function compareLessonAssignments(a, b) {
+      const la = a.level != null ? a.level : 999;
+      const lb = b.level != null ? b.level : 999;
+      if (la !== lb) return la - lb;
+      const oa = OBJECT_ORDER[a.object] != null ? OBJECT_ORDER[a.object] : 9;
+      const ob = OBJECT_ORDER[b.object] != null ? OBJECT_ORDER[b.object] : 9;
+      if (oa !== ob) return oa - ob;
+      const pa = a.lessonPosition != null ? a.lessonPosition : (a.subjectId || 0);
+      const pb = b.lessonPosition != null ? b.lessonPosition : (b.subjectId || 0);
+      if (pa !== pb) return pa - pb;
+      return (a.subjectId || 0) - (b.subjectId || 0);
+    }
+
+    function partitionLessonAssignments(assignments, userLevel) {
+      const sorted = [...assignments].sort(compareLessonAssignments);
+      const allRadicals = sorted.filter((it) => it.object === 'radical');
+      const level = Number(userLevel) || 1;
+      let day1Radicals = allRadicals.filter((it) => (it.level || 1) <= level);
+      if (!day1Radicals.length && allRadicals.length) {
+        const earliestLvl = allRadicals[0].level || 1;
+        day1Radicals = allRadicals.filter((it) => (it.level || 1) === earliestLvl);
+      }
+      const day1Set = new Set(day1Radicals.map((it) => it.assignmentId));
+      const otherRadicals = allRadicals.filter((it) => !day1Set.has(it.assignmentId));
+      const kanjiPool = sorted.filter((it) => it.object === 'kanji');
+      const vocabPool = sorted.filter((it) => it.object === 'vocabulary' || it.object === 'kana_vocabulary');
+      return { day1Radicals, otherRadicals, kanjiPool, vocabPool };
+    }
+
+    function selectLessonBatch(assignments, config = appConfig, userLevel = 1, opts = {}) {
+      if (!Array.isArray(assignments) || !assignments.length) return [];
+      const isAll = config.lessonBatchSize === 'all';
+      const batchLimit = isAll
+        ? assignments.length
+        : Math.min(assignments.length, normalizeLessonBatchSize(config.lessonBatchSize));
+
+      if (!config.lv20BalancedBatching) {
+        return assignments.slice(0, batchLimit);
+      }
+
+      const { day1Radicals, otherRadicals, kanjiPool, vocabPool } = partitionLessonAssignments(assignments, userLevel);
+      const seenAssign = new Set();
+      const seenSubj = new Set();
+      const canAdd = (item) => {
+        if (!item) return false;
+        if (item.assignmentId != null && seenAssign.has(item.assignmentId)) return false;
+        if (item.subjectId != null && seenSubj.has(item.subjectId)) return false;
+        return true;
+      };
+      const markAdded = (item) => {
+        if (item.assignmentId != null) seenAssign.add(item.assignmentId);
+        if (item.subjectId != null) seenSubj.add(item.subjectId);
+      };
+
+      const pickedRadicals = [];
+      const pickedKanji = [];
+      const pickedOtherRadicals = [];
+      const pickedVocab = [];
+
+      const pushUnique = (target, item) => {
+        if (!canAdd(item)) return false;
+        markAdded(item);
+        target.push(item);
+        return true;
+      };
+
+      const radicalCap = (isAll || opts.day1RadicalPush) ? day1Radicals.length : batchLimit;
+      for (const r of day1Radicals) {
+        if (pickedRadicals.length >= radicalCap) break;
+        pushUnique(pickedRadicals, r);
+      }
+
+      if (opts.day1RadicalPush && pickedRadicals.length > 0) {
+        return pickedRadicals;
+      }
+
+      const totalCount = () => pickedRadicals.length + pickedKanji.length + pickedOtherRadicals.length + pickedVocab.length;
+      if (isAll) {
+        kanjiPool.forEach((k) => pushUnique(pickedKanji, k));
+        otherRadicals.forEach((r) => pushUnique(pickedOtherRadicals, r));
+        vocabPool.forEach((v) => pushUnique(pickedVocab, v));
+        return [...pickedRadicals, ...pickedKanji, ...pickedOtherRadicals, ...pickedVocab];
+      }
+
+      const remaining = Math.max(0, batchLimit - pickedRadicals.length);
+      if (remaining === 0) return pickedRadicals;
+
+      const availableKanji = kanjiPool.filter(canAdd);
+      const availableOtherRads = otherRadicals.filter(canAdd);
+      const availableVocab = vocabPool.filter(canAdd);
+      const vocabCap = Math.min(normalizeLv20VocabCap(config.lv20MaxVocabPerBatch, 50), batchLimit);
+
+      let desiredVocab = 0;
+      if (!availableKanji.length) {
+        desiredVocab = remaining;
+      } else if (vocabCap === 0) {
+        desiredVocab = 0;
+      } else if (remaining > vocabCap || vocabCap >= batchLimit) {
+        desiredVocab = Math.min(vocabCap, availableVocab.length, remaining);
+      } else {
+        desiredVocab = Math.min(vocabCap, availableVocab.length, Math.floor(remaining / 2));
+      }
+
+      const kanjiTarget = Math.max(0, remaining - desiredVocab);
+      for (const k of availableKanji) {
+        if (pickedKanji.length >= kanjiTarget) break;
+        pushUnique(pickedKanji, k);
+      }
+      for (const v of availableVocab) {
+        if (pickedVocab.length >= desiredVocab) break;
+        pushUnique(pickedVocab, v);
+      }
+
+      // No-starvation / no-deadlock spillover
+      for (const k of availableKanji) {
+        if (totalCount() >= batchLimit) break;
+        pushUnique(pickedKanji, k);
+      }
+      for (const r of availableOtherRads) {
+        if (totalCount() >= batchLimit) break;
+        pushUnique(pickedOtherRadicals, r);
+      }
+      for (const v of availableVocab) {
+        if (totalCount() >= batchLimit) break;
+        pushUnique(pickedVocab, v);
+      }
+
+      return [...pickedRadicals, ...pickedKanji, ...pickedOtherRadicals, ...pickedVocab];
+    }
+
+    function getLessonBatchSummary(batch) {
+      let r = 0, k = 0, v = 0;
+      batch.forEach((it) => {
+        if (it.object === 'radical') r++;
+        else if (it.object === 'kanji') k++;
+        else v++;
+      });
+      const parts = [];
+      if (r) parts.push(`${r}R`);
+      if (k) parts.push(`${k}K`);
+      if (v) parts.push(`${v}V`);
+      return parts.join(' ');
+    }
+
+    function getLocalDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseTimeToMinutes(hhmm, fallback = '06:00') {
+      const clean = normalizeTimeHHMM(hhmm, fallback);
+      const [h, m] = clean.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getSessionWindow(d = new Date(), config = appConfig) {
+      const pmMin = parseTimeToMinutes(config.pmCutoffHour, '20:00');
+      const nowMin = d.getHours() * 60 + d.getMinutes();
+      return nowMin >= pmMin ? 'pm' : 'am';
+    }
+
+    function ensureTodayRhythm(dateKey = getLocalDateKey()) {
+      if (!rhythmData[dateKey] || typeof rhythmData[dateKey] !== 'object') {
+        rhythmData[dateKey] = {
+          am: { count: 0, completed: false, completedAt: null },
+          pm: { count: 0, completed: false, completedAt: null }
+        };
+      }
+      if (!rhythmData[dateKey].am) rhythmData[dateKey].am = { count: 0, completed: false, completedAt: null };
+      if (!rhythmData[dateKey].pm) rhythmData[dateKey].pm = { count: 0, completed: false, completedAt: null };
+      return rhythmData[dateKey];
+    }
+
+    function recordRhythmCompletion(now = new Date()) {
+      const dateKey = getLocalDateKey(now);
+      const win = getSessionWindow(now, appConfig);
+      const day = ensureTodayRhythm(dateKey);
+      const slot = day[win];
+      slot.count = (Number(slot.count) || 0) + 1;
+      const done = slot.count > normalizeSessionMinItems(appConfig.sessionMinItems);
+      slot.completed = done;
+      if (done && !slot.completedAt) slot.completedAt = now.toISOString();
+      saveRhythm();
+      renderAmPmBadges();
+    }
+
+    function formatBadgeSlot(el, label, slot, windowDesc) {
+      if (!el) return;
+      const threshold = normalizeSessionMinItems(appConfig.sessionMinItems);
+      const needed = threshold + 1;
+      const count = Number(slot && slot.count) || 0;
+      const completed = count > threshold;
+      el.classList.remove('done', 'progress');
+      if (completed) {
+        const ts = slot && slot.completedAt
+          ? new Date(slot.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : '';
+        el.classList.add('done');
+        el.textContent = `✓ ${label}`;
+        el.title = `${label} (${windowDesc}) completed${ts ? ' at ' + ts : ''} — ${count} items`;
+      } else if (count > 0) {
+        el.classList.add('progress');
+        el.textContent = `${label} ${count}/${needed}`;
+        el.title = `${label} (${windowDesc}): ${count}/${needed} items completed (needs > ${threshold})`;
+      } else {
+        el.textContent = label;
+        el.title = `${label} (${windowDesc}): 0/${needed} items completed (needs > ${threshold})`;
+      }
+    }
+
+    function renderAmPmBadges() {
+      const wrap = $('am-pm-badges');
+      if (!wrap) return;
+      const visible = Boolean(appConfig.showAmPmBadges) && appConfig.mode !== 'none';
+      wrap.classList.toggle('hidden', !visible);
+      if (!visible) return;
+      const day = ensureTodayRhythm(getLocalDateKey());
+      formatBadgeSlot($('badge-session-am'), 'AM', day.am, `before ${appConfig.pmCutoffHour}`);
+      formatBadgeSlot($('badge-session-pm'), 'PM', day.pm, `${appConfig.pmCutoffHour}+`);
+    }
+
+    function isStandaloneMode() {
+      try {
+        return Boolean(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true
+        );
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isPwaEligibleOrigin() {
+      try {
+        const proto = window.location.protocol;
+        const host = window.location.hostname;
+        return proto === 'https:' || host === 'localhost' || host === '127.0.0.1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isIosSafari() {
+      const ua = window.navigator.userAgent || '';
+      return /iP(hone|ad|od)/i.test(ua) && /WebKit/i.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/i.test(ua);
+    }
+
+    function updateInstallUi() {
+      const headerBtn = $('btn-header-install');
+      const modalBtn = $('btn-modal-install');
+      const hint = $('pwa-install-hint');
+      const standalone = isStandaloneMode();
+      const canPrompt = Boolean(deferredInstallPrompt) && !standalone;
+
+      if (headerBtn) headerBtn.classList.toggle('hidden', !canPrompt);
+      if (modalBtn) modalBtn.classList.toggle('hidden', !canPrompt);
+
+      if (!hint) return;
+      if (standalone) {
+        hint.textContent = 'Running as an installed standalone app.';
+      } else if (canPrompt) {
+        hint.textContent = 'Ready to install. Tap "Install App" to add KaniPlus to your home screen.';
+      } else if (window.location.protocol === 'file:' || window.location.protocol === 'content:') {
+        hint.textContent = 'Automatic install prompts require HTTPS or localhost hosting (not available on file:// URLs).';
+      } else if (isIosSafari()) {
+        hint.textContent = 'On iOS Safari, tap Share → Add to Home Screen to install.';
+      } else if (!isPwaEligibleOrigin()) {
+        hint.textContent = 'Host over HTTPS or localhost to enable automatic browser install prompts.';
+      } else {
+        hint.textContent = 'Use your browser menu ("Install app" / "Add to Home Screen") if no prompt appears automatically.';
+      }
+    }
+
+    async function triggerInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      try {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+      } catch (e) {
+        addLog('WARN', `Install prompt dismissed or unavailable: ${e.message}`);
+      } finally {
+        deferredInstallPrompt = null;
+        updateInstallUi();
+      }
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator) || !isPwaEligibleOrigin()) return;
+      try {
+        navigator.serviceWorker.register('./sw.js').then(() => {
+          addLog('INFO', 'Service worker registered (wk-paired-v106).');
+        }).catch((err) => {
+          addLog('WARN', `Service worker registration skipped: ${err && err.message ? err.message : err}`);
+        });
+      } catch (e) {
+        // Guarded for file:// / restricted WebViews
+      }
+    }
+
+    /* =========================================================================
+       8. VIEWS & DASHBOARD RENDERING
        ========================================================================= */
     function playAnim(el, cls) {
       if (!el) return;
@@ -3230,10 +3757,7 @@
     }
 
     function getEffectiveLessonBatchCount() {
-      const avail = appData.lessonAssignments.length;
-      if (avail === 0) return 0;
-      if (appConfig.lessonBatchSize === 'all') return avail;
-      return Math.min(Number(appConfig.lessonBatchSize) || 6, avail);
+      return selectLessonBatch(appData.lessonAssignments, appConfig, appData.user.level).length;
     }
 
     function syncLessonBatchControls() {
@@ -3250,12 +3774,51 @@
       document.querySelectorAll('#batch-quick-chips .batch-chip').forEach((chip) => {
         chip.classList.toggle('active', chip.dataset.val === activeStr);
       });
+
+      const lv20Chk = $('chk-lv20-batching');
+      const lv20On = Boolean(appConfig.lv20BalancedBatching);
+      if (lv20Chk) lv20Chk.checked = lv20On;
+      const capRow = $('row-lv20-vocab-cap');
+      if (capRow) capRow.classList.toggle('is-disabled', !lv20On);
+      const capInp = $('setting-lv20-vocab-cap');
+      if (capInp) {
+        capInp.value = String(normalizeLv20VocabCap(appConfig.lv20MaxVocabPerBatch, 20));
+        capInp.disabled = !lv20On;
+      }
+      ['btn-vocab-cap-dec', 'btn-vocab-cap-inc'].forEach((id) => {
+        const b = $(id);
+        if (b) b.disabled = !lv20On;
+      });
+    }
+
+    function syncAmPmControls() {
+      const onAmPm = Boolean(appConfig.showAmPmBadges);
+      const chk = $('chk-show-ampm');
+      if (chk) chk.checked = onAmPm;
+      const fields = $('ampm-settings-fields');
+      if (fields) fields.classList.toggle('is-disabled', !onAmPm);
+      const amInp = $('setting-am-time');
+      const pmInp = $('setting-pm-time');
+      const thInp = $('setting-session-threshold');
+      if (amInp) { amInp.value = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'); amInp.disabled = !onAmPm; }
+      if (pmInp) { pmInp.value = normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'); pmInp.disabled = !onAmPm; }
+      const thVal = normalizeSessionMinItems(appConfig.sessionMinItems);
+      if (thInp) { thInp.value = String(thVal); thInp.disabled = !onAmPm; }
+      const thHint = $('ampm-threshold-hint');
+      if (thHint) thHint.textContent = `Completed when more than ${thVal} items are finished (${thVal + 1}+ items).`;
     }
 
     function setLessonBatchSize(val) {
       const norm = normalizeLessonBatchSize(val);
       appConfig.lessonBatchSize = norm;
       if (typeof norm === 'number') lastNumericBatchSize = norm;
+      saveConfig();
+      syncLessonBatchControls();
+      renderDashboard();
+    }
+
+    function setLv20VocabCap(val) {
+      appConfig.lv20MaxVocabPerBatch = normalizeLv20VocabCap(val, 20);
       saveConfig();
       syncLessonBatchControls();
       renderDashboard();
@@ -3290,11 +3853,22 @@
 
       // Clean Lessons Card
       const availLessons = appData.lessonAssignments.length;
-      const batchCount = getEffectiveLessonBatchCount();
+      const plannedBatch = selectLessonBatch(appData.lessonAssignments, appConfig, appData.user.level);
+      const batchCount = plannedBatch.length;
       $('dash-lessons-count').textContent = String(availLessons);
       $('dash-lesson-batch-label').textContent = appConfig.lessonBatchSize === 'all'
         ? 'Daily Batch: All'
         : `Daily Batch: ${appConfig.lessonBatchSize}`;
+
+      const lv20Badge = $('dash-lv20-badge');
+      if (lv20Badge) {
+        const showLv20 = Boolean(appConfig.lv20BalancedBatching);
+        lv20Badge.classList.toggle('hidden', !showLv20);
+        if (showLv20) {
+          const comp = getLessonBatchSummary(plannedBatch);
+          lv20Badge.textContent = comp ? `Lv. 20 Balanced · ${comp}` : 'Lv. 20 Balanced';
+        }
+      }
 
       const startLessonsBtn = $('btn-start-lessons');
       if (startLessonsBtn) {
@@ -3307,6 +3881,17 @@
           startLessonsBtn.textContent = `Start Lessons (${batchCount} of ${availLessons}) →`;
         }
       }
+
+      const day1Btn = $('btn-start-day1-radicals');
+      if (day1Btn) {
+        const { day1Radicals } = partitionLessonAssignments(appData.lessonAssignments, appData.user.level);
+        const numericLimit = typeof appConfig.lessonBatchSize === 'number' ? appConfig.lessonBatchSize : Infinity;
+        const showDay1 = Boolean(appConfig.lv20BalancedBatching) && appConfig.lessonBatchSize !== 'all' && day1Radicals.length > numericLimit;
+        day1Btn.classList.toggle('hidden', !showDay1);
+        if (showDay1) day1Btn.textContent = `Day-1 Radicals (${day1Radicals.length}) →`;
+      }
+
+      renderAmPmBadges();
 
       // Reviews Card
       $('dash-due-count').textContent = String(appData.dueItems.length);
@@ -3373,10 +3958,10 @@
     /* =========================================================================
        8. LESSON STUDY PHASE
        ========================================================================= */
-    function startLessonBatch() {
-      const count = getEffectiveLessonBatchCount();
-      if (!count) return;
-      studyBatch = appData.lessonAssignments.slice(0, count);
+    function startLessonBatch(opts = {}) {
+      const batch = selectLessonBatch(appData.lessonAssignments, appConfig, appData.user.level, opts);
+      if (!batch.length) return;
+      studyBatch = batch;
       studyIndex = 0;
       studySelectedCompId = null;
       showView('lesson-study');
@@ -3615,6 +4200,7 @@
     async function submitCompletedEntry(entry) {
       if (entry.submitted) return;
       entry.submitted = true;
+      recordRhythmCompletion();
       const item = entry.item;
 
       if (activeDraft.mode === 'lesson') {
@@ -4339,6 +4925,8 @@
       $('chk-autoplay-audio').checked = Boolean(appConfig.autoPlayAudio);
       $('chk-dry-run').checked = Boolean(appConfig.dryRun);
       syncLessonBatchControls();
+      syncAmPmControls();
+      updateInstallUi();
       renderOutboxUI();
       m.classList.add('open');
     }
@@ -4458,8 +5046,21 @@
         });
       });
 
-      on('btn-start-lessons', 'click', startLessonBatch);
+      on('btn-start-lessons', 'click', () => startLessonBatch());
+      on('btn-start-day1-radicals', 'click', () => startLessonBatch({ day1RadicalPush: true }));
       on('btn-start-reviews', 'click', startNewReviewSession);
+
+      // Header AM/PM badge tap feedback (useful on touch devices)
+      ['badge-session-am', 'badge-session-pm'].forEach((id) => {
+        on(id, 'click', () => {
+          const el = $(id);
+          if (el && el.title) showToast(el.title);
+        });
+      });
+
+      // PWA Install buttons
+      on('btn-header-install', 'click', triggerInstallPrompt);
+      on('btn-modal-install', 'click', triggerInstallPrompt);
       on('btn-reset-demo', 'click', enterDemoMode);
       on('btn-resume-session', 'click', () => {
         if (activeDraft && activeDraft.queue.length) {
@@ -4629,7 +5230,7 @@
       on('btn-close-kana', 'click', closeAllDrawers);
 
       // Summary
-      on('btn-summary-next-lessons', 'click', startLessonBatch);
+      on('btn-summary-next-lessons', 'click', () => startLessonBatch());
       on('btn-summary-home', 'click', () => {
         showView('dashboard');
         renderDashboard();
@@ -4679,6 +5280,49 @@
       });
       document.querySelectorAll('#batch-quick-chips .batch-chip').forEach((chip) => {
         chip.addEventListener('click', () => setLessonBatchSize(chip.dataset.val));
+      });
+
+      // Lv. 20 Balanced Batching Controls
+      on('chk-lv20-batching', 'change', (e) => {
+        appConfig.lv20BalancedBatching = Boolean(e.target.checked);
+        saveConfig();
+        syncLessonBatchControls();
+        renderDashboard();
+      });
+      on('btn-vocab-cap-dec', 'click', () => {
+        setLv20VocabCap(Math.max(0, normalizeLv20VocabCap(appConfig.lv20MaxVocabPerBatch, 20) - 1));
+      });
+      on('btn-vocab-cap-inc', 'click', () => {
+        setLv20VocabCap(Math.min(20, normalizeLv20VocabCap(appConfig.lv20MaxVocabPerBatch, 20) + 1));
+      });
+      on('setting-lv20-vocab-cap', 'change', (e) => {
+        setLv20VocabCap(e.target.value);
+      });
+
+      // AM / PM Session Badges Controls
+      on('chk-show-ampm', 'change', (e) => {
+        appConfig.showAmPmBadges = Boolean(e.target.checked);
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
+      });
+      on('setting-am-time', 'change', (e) => {
+        appConfig.amCutoffHour = normalizeTimeHHMM(e.target.value, '06:00');
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
+      });
+      on('setting-pm-time', 'change', (e) => {
+        appConfig.pmCutoffHour = normalizeTimeHHMM(e.target.value, '20:00');
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
+      });
+      on('setting-session-threshold', 'change', (e) => {
+        appConfig.sessionMinItems = normalizeSessionMinItems(e.target.value);
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
       });
 
       on('chk-autoplay-audio', 'change', (e) => {
@@ -4745,6 +5389,19 @@
         loadPersistedState();
         bindEvents();
         addLog('INFO', 'KaniPlus v1.0.6 initialized.');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          updateInstallUi();
+        });
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          updateInstallUi();
+          showToast('KaniPlus installed!');
+        });
+        registerServiceWorker();
+        updateInstallUi();
 
         if (appConfig.mode === 'live' && appConfig.token) {
           showView('dashboard');

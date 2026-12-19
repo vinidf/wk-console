@@ -663,6 +663,181 @@
     return queue.filter(entry => dueSet.has(entry.assignmentId));
   }
 
+  const OBJECT_ORDER = { radical: 0, kanji: 1, vocabulary: 2, kana_vocabulary: 3 };
+
+  function normalizeLv20VocabCap(val, maxAllowed = 50) {
+    if (val === '' || val == null) return 2;
+    const n = Math.floor(Number(val));
+    if (!Number.isFinite(n)) return 2;
+    return Math.min(maxAllowed, Math.max(0, n));
+  }
+
+  function normalizeTimeHHMM(val, fallback) {
+    if (typeof val === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(val.trim())) {
+      return val.trim();
+    }
+    return fallback;
+  }
+
+  function normalizeSessionMinItems(val) {
+    if (val === '' || val == null) return 10;
+    const n = Math.floor(Number(val));
+    if (!Number.isFinite(n) || n < 1) return 10;
+    return Math.min(200, Math.max(1, n));
+  }
+
+  function compareLessonAssignments(a, b) {
+    const la = a.level != null ? a.level : 999;
+    const lb = b.level != null ? b.level : 999;
+    if (la !== lb) return la - lb;
+    const oa = OBJECT_ORDER[a.object] != null ? OBJECT_ORDER[a.object] : 9;
+    const ob = OBJECT_ORDER[b.object] != null ? OBJECT_ORDER[b.object] : 9;
+    if (oa !== ob) return oa - ob;
+    const pa = a.lessonPosition != null ? a.lessonPosition : (a.subjectId || 0);
+    const pb = b.lessonPosition != null ? b.lessonPosition : (b.subjectId || 0);
+    if (pa !== pb) return pa - pb;
+    return (a.subjectId || 0) - (b.subjectId || 0);
+  }
+
+  function selectLessonBatch(assignments, config, userLevel, opts = {}) {
+    if (!Array.isArray(assignments) || !assignments.length) return [];
+    const isAll = config.lessonBatchSize === 'all';
+    const batchLimit = isAll ? assignments.length : Math.min(assignments.length, validateLessonBatchSize(config.lessonBatchSize));
+    if (!config.lv20BalancedBatching) {
+      return assignments.slice(0, batchLimit);
+    }
+    const sorted = [...assignments].sort(compareLessonAssignments);
+    const allRadicals = sorted.filter(it => it.object === 'radical');
+    const level = Number(userLevel) || 1;
+    let day1Radicals = allRadicals.filter(it => (it.level || 1) <= level);
+    if (!day1Radicals.length && allRadicals.length) {
+      const earliest = allRadicals[0].level || 1;
+      day1Radicals = allRadicals.filter(it => (it.level || 1) === earliest);
+    }
+    const day1Set = new Set(day1Radicals.map(it => it.assignmentId));
+    const otherRadicals = allRadicals.filter(it => !day1Set.has(it.assignmentId));
+    const kanjiPool = sorted.filter(it => it.object === 'kanji');
+    const vocabPool = sorted.filter(it => it.object === 'vocabulary' || it.object === 'kana_vocabulary');
+
+    const seenAssign = new Set();
+    const seenSubj = new Set();
+    const canAdd = (item) => {
+      if (!item) return false;
+      if (item.assignmentId != null && seenAssign.has(item.assignmentId)) return false;
+      if (item.subjectId != null && seenSubj.has(item.subjectId)) return false;
+      return true;
+    };
+    const pushUnique = (target, item) => {
+      if (!canAdd(item)) return false;
+      if (item.assignmentId != null) seenAssign.add(item.assignmentId);
+      if (item.subjectId != null) seenSubj.add(item.subjectId);
+      target.push(item);
+      return true;
+    };
+
+    const pickedRadicals = [];
+    const pickedKanji = [];
+    const pickedOtherRadicals = [];
+    const pickedVocab = [];
+    const radCap = (isAll || opts.day1RadicalPush) ? day1Radicals.length : batchLimit;
+    for (const r of day1Radicals) {
+      if (pickedRadicals.length >= radCap) break;
+      pushUnique(pickedRadicals, r);
+    }
+    if (opts.day1RadicalPush && pickedRadicals.length > 0) return pickedRadicals;
+    if (isAll) {
+      kanjiPool.forEach(k => pushUnique(pickedKanji, k));
+      otherRadicals.forEach(r => pushUnique(pickedOtherRadicals, r));
+      vocabPool.forEach(v => pushUnique(pickedVocab, v));
+      return [...pickedRadicals, ...pickedKanji, ...pickedOtherRadicals, ...pickedVocab];
+    }
+    const remaining = Math.max(0, batchLimit - pickedRadicals.length);
+    if (remaining === 0) return pickedRadicals;
+    const availK = kanjiPool.filter(canAdd);
+    const availOtherR = otherRadicals.filter(canAdd);
+    const availV = vocabPool.filter(canAdd);
+    const vocabCap = Math.min(normalizeLv20VocabCap(config.lv20MaxVocabPerBatch, 50), batchLimit);
+    let desiredVocab = 0;
+    if (!availK.length) desiredVocab = remaining;
+    else if (vocabCap === 0) desiredVocab = 0;
+    else if (remaining > vocabCap || vocabCap >= batchLimit) desiredVocab = Math.min(vocabCap, availV.length, remaining);
+    else desiredVocab = Math.min(vocabCap, availV.length, Math.floor(remaining / 2));
+
+    const kanjiTarget = Math.max(0, remaining - desiredVocab);
+    for (const k of availK) { if (pickedKanji.length >= kanjiTarget) break; pushUnique(pickedKanji, k); }
+    for (const v of availV) { if (pickedVocab.length >= desiredVocab) break; pushUnique(pickedVocab, v); }
+    const total = () => pickedRadicals.length + pickedKanji.length + pickedOtherRadicals.length + pickedVocab.length;
+    for (const k of availK) { if (total() >= batchLimit) break; pushUnique(pickedKanji, k); }
+    for (const r of availOtherR) { if (total() >= batchLimit) break; pushUnique(pickedOtherRadicals, r); }
+    for (const v of availV) { if (total() >= batchLimit) break; pushUnique(pickedVocab, v); }
+    return [...pickedRadicals, ...pickedKanji, ...pickedOtherRadicals, ...pickedVocab];
+  }
+
+  function getLocalDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getSessionWindow(d, pmCutoffHour) {
+    const clean = normalizeTimeHHMM(pmCutoffHour, '20:00');
+    const [h, m] = clean.split(':').map(Number);
+    return (d.getHours() * 60 + d.getMinutes()) >= (h * 60 + m) ? 'pm' : 'am';
+  }
+
+  function recordRhythm(store, now, config) {
+    const key = getLocalDateKey(now);
+    const win = getSessionWindow(now, config.pmCutoffHour);
+    if (!store[key]) {
+      store[key] = {
+        am: { count: 0, completed: false, completedAt: null },
+        pm: { count: 0, completed: false, completedAt: null }
+      };
+    }
+    const slot = store[key][win];
+    slot.count += 1;
+    const done = slot.count > normalizeSessionMinItems(config.sessionMinItems);
+    slot.completed = done;
+    if (done && !slot.completedAt) slot.completedAt = now.toISOString();
+    return slot;
+  }
+
+  function migrateConfig(raw) {
+    const defaults = {
+      mode: 'none',
+      token: '',
+      dryRun: false,
+      pairedMode: true,
+      autoPlayAudio: true,
+      wrapCap: 'all',
+      lessonBatchSize: 6,
+      lv20BalancedBatching: true,
+      lv20MaxVocabPerBatch: 2,
+      showAmPmBadges: true,
+      amCutoffHour: '06:00',
+      pmCutoffHour: '20:00',
+      sessionMinItems: 10
+    };
+    const merged = raw && typeof raw === 'object' ? { ...defaults, ...raw } : { ...defaults };
+    merged.lessonBatchSize = validateLessonBatchSize(merged.lessonBatchSize);
+    merged.lv20BalancedBatching = typeof merged.lv20BalancedBatching === 'boolean' ? merged.lv20BalancedBatching : true;
+    merged.lv20MaxVocabPerBatch = normalizeLv20VocabCap(merged.lv20MaxVocabPerBatch, 50);
+    merged.showAmPmBadges = typeof merged.showAmPmBadges === 'boolean' ? merged.showAmPmBadges : true;
+    merged.amCutoffHour = normalizeTimeHHMM(merged.amCutoffHour, '06:00');
+    merged.pmCutoffHour = normalizeTimeHHMM(merged.pmCutoffHour, '20:00');
+    merged.sessionMinItems = normalizeSessionMinItems(merged.sessionMinItems);
+    return merged;
+  }
+
+  function isPwaEligibleOrigin(proto, host) {
+    return proto === 'https:' || host === 'localhost' || host === '127.0.0.1';
+  }
+
+  function shouldSwBypass(urlStr, method, hasAuthHeader, origin) {
+    if (method !== 'GET' || hasAuthHeader) return true;
+    const u = new URL(urlStr);
+    if (u.hostname === 'api.wanikani.com') return true;
+    return u.origin !== origin;
+  }
+
   /* =========================================================================
      3. UNIT & ACCEPTANCE TEST SUITES
      ========================================================================= */
@@ -981,6 +1156,149 @@
     });
   });
 
+  registerSuite(unitSuites, '7. Lv. 20 Balanced Lesson Batching', (it) => {
+    const mk = (id, object, level, pos) => ({
+      assignmentId: id,
+      subjectId: 1000 + id,
+      object,
+      level,
+      lessonPosition: pos
+    });
+
+    it('returns empty array for 0 lessons', () => {
+      const out = selectLessonBatch([], { lv20BalancedBatching: true, lessonBatchSize: 6, lv20MaxVocabPerBatch: 2 }, 4);
+      assert.deepEqual(out, []);
+    });
+
+    it('preserves exact legacy slice when lv20BalancedBatching is false', () => {
+      const items = [
+        mk(1, 'vocabulary', 4, 1),
+        mk(2, 'kanji', 4, 2),
+        mk(3, 'radical', 4, 3),
+        mk(4, 'kanji', 4, 4)
+      ];
+      const out = selectLessonBatch(items, { lv20BalancedBatching: false, lessonBatchSize: 2, lv20MaxVocabPerBatch: 0 }, 4);
+      assert.deepEqual(out.map(x => x.assignmentId), [1, 2]);
+    });
+
+    it('balances Demo 8-item mix into 2R + 2K + 2V for batch=6, vocabCap=2', () => {
+      const demo = [
+        mk(1, 'radical', 4, 1), mk(2, 'radical', 4, 2),
+        mk(3, 'kanji', 4, 3), mk(4, 'kanji', 4, 4), mk(5, 'kanji', 4, 5),
+        mk(6, 'vocabulary', 4, 6), mk(7, 'vocabulary', 4, 7), mk(8, 'vocabulary', 4, 8)
+      ];
+      const out = selectLessonBatch(demo, { lv20BalancedBatching: true, lessonBatchSize: 6, lv20MaxVocabPerBatch: 2 }, 4);
+      assert.equal(out.length, 6);
+      assert.equal(out.filter(x => x.object === 'radical').length, 2);
+      assert.equal(out.filter(x => x.object === 'kanji').length, 2);
+      assert.equal(out.filter(x => x.object === 'vocabulary').length, 2);
+    });
+
+    it('puts Day-1 radicals first and supports day1RadicalPush for all radicals', () => {
+      const items = [
+        mk(1, 'radical', 5, 1), mk(2, 'radical', 5, 2), mk(3, 'radical', 5, 3), mk(4, 'radical', 5, 4),
+        mk(5, 'radical', 5, 5), mk(6, 'radical', 5, 6), mk(7, 'radical', 5, 7), mk(8, 'radical', 5, 8),
+        mk(9, 'kanji', 5, 9), mk(10, 'vocabulary', 5, 10)
+      ];
+      const capped = selectLessonBatch(items, { lv20BalancedBatching: true, lessonBatchSize: 6, lv20MaxVocabPerBatch: 2 }, 5);
+      assert.equal(capped.length, 6);
+      assert.ok(capped.every(x => x.object === 'radical'), 'Default batch fills up to batchLimit with Day-1 radicals');
+
+      const pushed = selectLessonBatch(items, { lv20BalancedBatching: true, lessonBatchSize: 6, lv20MaxVocabPerBatch: 2 }, 5, { day1RadicalPush: true });
+      assert.equal(pushed.length, 8);
+      assert.ok(pushed.every(x => x.object === 'radical'), 'Day-1 push includes all 8 radicals');
+    });
+
+    it('fills from vocab when kanji pool is empty and fills from kanji when vocabCap=0 (no starvation/deadlock)', () => {
+      const onlyVocab = [mk(1, 'vocabulary', 4, 1), mk(2, 'kana_vocabulary', 4, 2), mk(3, 'vocabulary', 4, 3)];
+      const vOut = selectLessonBatch(onlyVocab, { lv20BalancedBatching: true, lessonBatchSize: 3, lv20MaxVocabPerBatch: 1 }, 4);
+      assert.equal(vOut.length, 3);
+
+      const noVocab = [mk(1, 'kanji', 4, 1), mk(2, 'kanji', 4, 2), mk(3, 'vocabulary', 4, 3)];
+      const kOut = selectLessonBatch(noVocab, { lv20BalancedBatching: true, lessonBatchSize: 2, lv20MaxVocabPerBatch: 0 }, 4);
+      assert.deepEqual(kOut.map(x => x.assignmentId), [1, 2]);
+    });
+
+    it('deduplicates duplicate assignmentId / subjectId entries and falls back to earliest radical level', () => {
+      const items = [
+        mk(1, 'radical', 6, 1),
+        { assignmentId: 1, subjectId: 1001, object: 'radical', level: 6, lessonPosition: 1 },
+        mk(2, 'kanji', 6, 2)
+      ];
+      const out = selectLessonBatch(items, { lv20BalancedBatching: true, lessonBatchSize: 6, lv20MaxVocabPerBatch: 2 }, 5);
+      assert.deepEqual(out.map(x => x.assignmentId), [1, 2]);
+    });
+  });
+
+  registerSuite(unitSuites, '8. AM/PM Session Badges & Config Migration', (it) => {
+    it('migrates legacy wk_paired_cfg_v106 without new keys safely', () => {
+      const cfg = migrateConfig({ mode: 'demo', lessonBatchSize: 6, wrapCap: 'all' });
+      assert.equal(cfg.lv20BalancedBatching, true);
+      assert.equal(cfg.lv20MaxVocabPerBatch, 2);
+      assert.equal(cfg.showAmPmBadges, true);
+      assert.equal(cfg.amCutoffHour, '06:00');
+      assert.equal(cfg.pmCutoffHour, '20:00');
+      assert.equal(cfg.sessionMinItems, 10);
+    });
+
+    it('validates HH:MM times, clamps vocab cap 0..50, and clamps threshold 1..200', () => {
+      assert.equal(normalizeTimeHHMM('07:30', '06:00'), '07:30');
+      assert.equal(normalizeTimeHHMM('25:99', '06:00'), '06:00');
+      assert.equal(normalizeLv20VocabCap(0, 50), 0);
+      assert.equal(normalizeLv20VocabCap(99, 50), 50);
+      assert.equal(normalizeSessionMinItems(0), 10);
+      assert.equal(normalizeSessionMinItems(999), 200);
+    });
+
+    it('assigns local calendar window boundaries correctly (19:59 am vs 20:00 pm)', () => {
+      assert.equal(getSessionWindow(new Date(2026, 11, 19, 19, 59), '20:00'), 'am');
+      assert.equal(getSessionWindow(new Date(2026, 11, 19, 20, 0), '20:00'), 'pm');
+      assert.equal(getLocalDateKey(new Date(2026, 0, 5, 8, 0)), '2026-01-05');
+    });
+
+    it('completes strictly when count > sessionMinItems (10 false, 11 true, preserves completedAt)', () => {
+      const store = {};
+      const cfg = { pmCutoffHour: '20:00', sessionMinItems: 10 };
+      let slot;
+      for (let i = 1; i <= 10; i++) {
+        slot = recordRhythm(store, new Date(2026, 11, 19, 9, i), cfg);
+      }
+      assert.equal(slot.count, 10);
+      assert.equal(slot.completed, false);
+      assert.equal(slot.completedAt, null);
+
+      const t11 = new Date(2026, 11, 19, 9, 11);
+      slot = recordRhythm(store, t11, cfg);
+      assert.equal(slot.count, 11);
+      assert.equal(slot.completed, true);
+      assert.equal(slot.completedAt, t11.toISOString());
+
+      slot = recordRhythm(store, new Date(2026, 11, 19, 9, 20), cfg);
+      assert.equal(slot.count, 12);
+      assert.equal(slot.completedAt, t11.toISOString(), 'Original completedAt must be preserved');
+    });
+  });
+
+  registerSuite(unitSuites, '9. PWA Origin Guard & Service Worker Caching Rules', (it) => {
+    it('enables SW registration only on https:, localhost, or 127.0.0.1 (blocks file://)', () => {
+      assert.equal(isPwaEligibleOrigin('file:', ''), false);
+      assert.equal(isPwaEligibleOrigin('content:', ''), false);
+      assert.equal(isPwaEligibleOrigin('http:', 'example.com'), false);
+      assert.equal(isPwaEligibleOrigin('http:', 'localhost'), true);
+      assert.equal(isPwaEligibleOrigin('http:', '127.0.0.1'), true);
+      assert.equal(isPwaEligibleOrigin('https:', 'vinidf.github.io'), true);
+    });
+
+    it('never caches api.wanikani.com, Authorization requests, cross-origin, or non-GET', () => {
+      const origin = 'https://vinidf.github.io';
+      assert.equal(shouldSwBypass('https://api.wanikani.com/v2/user', 'GET', false, origin), true);
+      assert.equal(shouldSwBypass('https://vinidf.github.io/wk-console/', 'GET', true, origin), true);
+      assert.equal(shouldSwBypass('https://vinidf.github.io/wk-console/', 'POST', false, origin), true);
+      assert.equal(shouldSwBypass('https://other.example/file.js', 'GET', false, origin), true);
+      assert.equal(shouldSwBypass('https://vinidf.github.io/wk-console/index.html', 'GET', false, origin), false);
+    });
+  });
+
   /* =========================================================================
      4. LIVE APP IFRAME E2E TEST SUITE
      ========================================================================= */
@@ -1016,7 +1334,7 @@
     return new Promise(r => setTimeout(r, ms));
   }
 
-  registerSuite(e2eSuites, '7. Live App Iframe E2E Verification', (it) => {
+  registerSuite(e2eSuites, '10. Live App Iframe E2E Verification', (it) => {
     it('loads target HTML app with zero raw CSS leaks in visible text', async () => {
       const url = document.getElementById('e2e-url').value.trim() || './index.html';
       const { doc, win } = await loadTargetIframe(url);
@@ -1246,6 +1564,53 @@
       const homeBtn = doc.getElementById('btn-runner-home');
       if (homeBtn) homeBtn.click();
       await wait(120);
+    });
+
+    it('verifies PWA manifest link, Lv. 20 batching toggle/cap dimming, and AM/PM session badge controls', async () => {
+      if (!activeE2EDoc) skip('Iframe not loaded');
+      const doc = activeE2EDoc;
+
+      const manifestLink = doc.querySelector('link[rel="manifest"]');
+      assert.ok(manifestLink && manifestLink.getAttribute('href').includes('manifest.webmanifest'), 'Manifest link present');
+
+      const badges = doc.getElementById('am-pm-badges');
+      assert.ok(badges && !badges.classList.contains('hidden'), 'AM/PM badges visible by default in Demo mode');
+
+      const lv20Badge = doc.getElementById('dash-lv20-badge');
+      assert.ok(lv20Badge && !lv20Badge.classList.contains('hidden'), 'Lv. 20 Balanced badge visible by default');
+
+      const settingsBtn = doc.getElementById('btn-header-settings');
+      assert.ok(settingsBtn, 'Settings button found');
+      settingsBtn.click();
+      await wait(120);
+
+      const chkLv20 = doc.getElementById('chk-lv20-batching');
+      const capInp = doc.getElementById('setting-lv20-vocab-cap');
+      const chkAmPm = doc.getElementById('chk-show-ampm');
+      const amInp = doc.getElementById('setting-am-time');
+      const pmInp = doc.getElementById('setting-pm-time');
+      const thInp = doc.getElementById('setting-session-threshold');
+      assert.ok(chkLv20 && capInp && chkAmPm && amInp && pmInp && thInp, 'All new Settings controls exist');
+
+      // Disable Lv. 20 batching and verify vocab cap disables
+      chkLv20.checked = false;
+      chkLv20.dispatchEvent(new Event('change', { bubbles: true }));
+      assert.equal(capInp.disabled, true, 'Vocab cap must disable when Lv. 20 batching is OFF');
+      chkLv20.checked = true;
+      chkLv20.dispatchEvent(new Event('change', { bubbles: true }));
+      assert.equal(capInp.disabled, false, 'Vocab cap re-enables when Lv. 20 batching is ON');
+
+      // Toggle AM/PM badges off and back on
+      chkAmPm.checked = false;
+      chkAmPm.dispatchEvent(new Event('change', { bubbles: true }));
+      assert.ok(badges.classList.contains('hidden'), '#am-pm-badges hides when chk-show-ampm is OFF');
+      chkAmPm.checked = true;
+      chkAmPm.dispatchEvent(new Event('change', { bubbles: true }));
+      assert.ok(!badges.classList.contains('hidden'), '#am-pm-badges shows when chk-show-ampm is ON');
+
+      const closeBtn = doc.getElementById('btn-close-modal');
+      if (closeBtn) closeBtn.click();
+      await wait(100);
     });
   });
 
