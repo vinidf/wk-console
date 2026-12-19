@@ -217,16 +217,19 @@
       line-height: 1.3;
     }
 
-    .ampm-pill.progress {
-      background: #e0f2fe;
-      border-color: #7dd3fc;
-      color: #0369a1;
-    }
-
     .ampm-pill.done {
       background: #dcfce7;
       border-color: #4ade80;
       color: #166534;
+    }
+
+    @keyframes wk-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .btn.is-syncing svg {
+      animation: wk-spin 0.85s linear infinite;
     }
 
     .lesson-pill-row {
@@ -2421,6 +2424,7 @@
     let lastNumericBatchSize = 6;
     let rhythmData = {};
     let deferredInstallPrompt = null;
+    let isSyncing = false;
 
     let appData = {
       user: { username: 'Guest', level: 1 },
@@ -3230,12 +3234,25 @@
       }
     }
 
-    async function syncLiveWaniKani(tokenInput) {
+    function setHeaderSyncBusy(busy) {
+      const btn = $('btn-header-sync');
+      if (!btn) return;
+      btn.disabled = busy;
+      btn.classList.toggle('is-syncing', busy);
+      const lbl = btn.querySelector('span');
+      if (lbl) lbl.textContent = busy ? 'Syncing...' : 'Sync';
+    }
+
+    async function syncLiveWaniKani(tokenInput, opts = {}) {
+      if (isSyncing) return false;
       const token = (tokenInput || appConfig.token || '').trim();
       if (!token) {
         setSyncStatus('Please enter a WaniKani API v2 token.', 'err');
+        if (opts.fromHeader) showToast('Connect your WaniKani API token first.');
         return false;
       }
+      isSyncing = true;
+      setHeaderSyncBusy(true);
       try {
         setSyncStatus('1/6 Validating token via /v2/user...', 'busy');
         const userResp = await wkFetch('https://api.wanikani.com/v2/user', token);
@@ -3399,14 +3416,23 @@
         }
 
         setSyncStatus(`Synced ${hydratedDue.length} reviews & ${hydratedLessons.length} lessons for ${user.username} (Lv. ${user.level}).`, 'ok');
-        addLog('INFO', `Live sync complete: ${hydratedDue.length} due reviews, ${hydratedLessons.length} lessons.`);
+        addLog('INFO', `Live sync complete: ${hydratedDue.length} due reviews, ${hydratedLessons.length} lessons, ${appData.stats.today} today.`);
         showView('dashboard');
         renderDashboard();
+        if (opts.fromHeader) {
+          showToast(`Synced · ${hydratedDue.length} due · ${hydratedLessons.length} lessons · ${appData.stats.today} today`);
+        }
         return true;
       } catch (err) {
         setSyncStatus(`Sync failed: ${err.message}`, 'err');
         addLog('ERROR', `Sync failed: ${err.message}`);
+        if (opts.fromHeader) {
+          showToast(`Sync failed: ${err.message}`);
+        }
         return false;
+      } finally {
+        isSyncing = false;
+        setHeaderSyncBusy(false);
       }
     }
 
@@ -3671,21 +3697,16 @@
       const needed = threshold + 1;
       const count = Number(slot && slot.count) || 0;
       const completed = count > threshold;
-      el.classList.remove('done', 'progress');
+      el.classList.remove('done');
+      el.textContent = label;
       if (completed) {
         const ts = slot && slot.completedAt
           ? new Date(slot.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : '';
         el.classList.add('done');
-        el.textContent = `✓ ${label}`;
         el.title = `${label} (${windowDesc}) completed${ts ? ' at ' + ts : ''} — ${count} items`;
-      } else if (count > 0) {
-        el.classList.add('progress');
-        el.textContent = `${label} ${count}/${needed}`;
-        el.title = `${label} (${windowDesc}): ${count}/${needed} items completed (needs > ${threshold})`;
       } else {
-        el.textContent = label;
-        el.title = `${label} (${windowDesc}): 0/${needed} items completed (needs > ${threshold})`;
+        el.title = `${label} (${windowDesc}): ${count}/${needed} items completed (needs > ${threshold})`;
       }
     }
 
@@ -5083,8 +5104,12 @@
       // Header
       on('btn-header-settings', 'click', openSettingsModal);
       on('btn-header-sync', 'click', () => {
-        if (appConfig.mode === 'live' && appConfig.token) syncLiveWaniKani(appConfig.token);
-        else openSettingsModal();
+        if (appConfig.token && appConfig.token.trim()) {
+          syncLiveWaniKani(appConfig.token, { fromHeader: true });
+        } else {
+          openSettingsModal();
+          showToast('Connect your WaniKani API token to sync.');
+        }
       });
 
       // Onboarding
