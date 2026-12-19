@@ -1792,12 +1792,6 @@
       </div>
     </div>
 
-    <!-- Next Review Hour Strip -->
-    <div class="card" style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:13px;font-weight:700;color:var(--wk-muted);">Next Review Hour</span>
-      <span id="dash-next-review" style="font-size:14px;font-weight:800;">—</span>
-    </div>
-
     <!-- Level Progress -->
     <div class="card">
       <div class="card-head">
@@ -3316,9 +3310,6 @@
       $('dash-due-count').textContent = String(appData.dueItems.length);
       $('dash-rev-title').textContent = appConfig.pairedMode ? 'Paired Reviews' : 'Standard Reviews';
       $('dash-rev-mode').textContent = appConfig.pairedMode ? 'Paired: Meaning → Reading' : 'Standard: Shuffled Pool';
-      $('dash-next-review').textContent = appData.nextReviewAt
-        ? new Date(appData.nextReviewAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : 'None scheduled';
 
       const startBtn = $('btn-start-reviews');
       if (startBtn) {
