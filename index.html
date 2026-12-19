@@ -1841,7 +1841,7 @@
       <button id="btn-onboard-connect" class="btn btn-primary" style="width:100%;" type="button">Connect &amp; Sync Live Data</button>
       <div id="onboard-status" class="sync-status-line hidden"></div>
       <div class="privacy-note">
-        <strong>Privacy &amp; Permissions:</strong> Your token stays strictly in this browser's local storage and is only sent to <code>api.wanikani.com</code>. Enable <strong>reviews:create</strong> and <strong>assignments:start</strong> on WaniKani (Settings → API Tokens) to submit live reviews and start lessons.
+        <strong>Privacy &amp; Permissions:</strong> Your token stays strictly in this browser's local storage and is sent to <code>api.wanikani.com</code> (and to your configured Stats Endpoint, if enabled, to compute Study Stats &amp; AM/PM badges). Enable <strong>reviews:create</strong> and <strong>assignments:start</strong> on WaniKani (Settings → API Tokens) to submit live reviews and start lessons.
       </div>
       <button id="btn-onboard-demo" class="btn" style="width:100%;" type="button">Try Interactive Demo Sandbox</button>
     </section>
@@ -1954,7 +1954,7 @@
     <div class="card">
       <div class="card-head">
         <h3 class="card-title">Study Stats</h3>
-        <span class="tag-source tag-derived">Derived / Approx</span>
+        <span id="stats-source-tag" class="tag-source tag-derived">Derived / Approx</span>
       </div>
       <div class="stats-grid">
         <div class="stat-box"><div id="stat-today" class="stat-val">0</div><div class="stat-lbl">Reviews Today</div></div>
@@ -2196,6 +2196,10 @@
           <div style="font-size:12px;color:#64748b;margin-bottom:8px;">
             Required token permissions for live sync: <code>reviews:create</code> (Reviews) and <code>assignments:start</code> (Lessons).
           </div>
+          <div class="ampm-field" style="margin-bottom:10px;">
+            <label for="setting-stats-endpoint">Study Stats &amp; AM/PM Endpoint URL</label>
+            <input id="setting-stats-endpoint" class="text-input" type="url" placeholder="https://.../api/kaniplus/stats (leave empty for local-only)" autocomplete="off" />
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button id="btn-modal-connect" class="btn btn-sm btn-primary" type="button">Connect &amp; Sync Live Data</button>
             <button id="btn-modal-reconcile" class="btn btn-sm btn-blue" type="button">Reconcile / Reload Server</button>
@@ -2402,6 +2406,8 @@
       RHYTHM: 'wk_paired_rhythm_v106'
     };
 
+    const DEFAULT_STATS_ENDPOINT_URL = 'https://func-expcat-de4c10.azurewebsites.net/api/kaniplus/stats';
+
     /* =========================================================================
        2. APPLICATION STATE
        ========================================================================= */
@@ -2418,7 +2424,8 @@
       showAmPmBadges: true,
       amCutoffHour: '06:00',
       pmCutoffHour: '20:00',
-      sessionMinItems: 10
+      sessionMinItems: 10,
+      statsEndpointUrl: DEFAULT_STATS_ENDPOINT_URL
     };
 
     let lastNumericBatchSize = 6;
@@ -2435,7 +2442,8 @@
       levelRadicals: [],
       levelKanji: [],
       srsSpread: { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 },
-      stats: { today: 0, accuracy: '—', passed: '—', days: '—' }
+      stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
+      statsSource: 'derived'
     };
 
     let activeDraft = null;
@@ -2549,6 +2557,9 @@
         appConfig.amCutoffHour = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
         appConfig.pmCutoffHour = normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00');
         appConfig.sessionMinItems = normalizeSessionMinItems(appConfig.sessionMinItems);
+        appConfig.statsEndpointUrl = typeof appConfig.statsEndpointUrl === 'string'
+          ? appConfig.statsEndpointUrl.trim()
+          : DEFAULT_STATS_ENDPOINT_URL;
 
         const rawDraft = safeStorage.get(KEYS.DRAFT);
         if (rawDraft) activeDraft = JSON.parse(rawDraft);
@@ -3325,27 +3336,21 @@
           mats.forEach((m) => materialMap.set(m.data.subject_id, m.data));
         }
 
-        setSyncStatus('6/6 Fetching today\'s reviews & derived stats...', 'busy');
+        setSyncStatus('6/6 Computing study stats & AM/PM sessions...', 'busy');
         let accStr = '—';
-        let todayReviewCount = null;
-        try {
-          const statsResp = await wkFetch('https://api.wanikani.com/v2/review_statistics?percentages_less_than=101', token);
-          const list = statsResp.data || [];
-          if (list.length) {
-            const avg = Math.round(list.reduce((s, r) => s + (r.data.percentage_correct || 0), 0) / list.length);
-            accStr = `${avg}%`;
-          }
-        } catch (e) {}
-
-        try {
-          const now = new Date();
-          const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-          const updatedAfter = encodeURIComponent(startOfToday.toISOString());
-          const recentReviews = await wkFetchAllPages(`https://api.wanikani.com/v2/reviews?updated_after=${updatedAfter}`, token, 5);
-          const synced = syncTodayRhythmFromReviews(recentReviews, now, appConfig);
-          todayReviewCount = synced.todayCount;
-        } catch (e) {
-          addLog('WARN', `Today's reviews fetch skipped: ${e.message}`);
+        let endpointPayload = null;
+        if (appConfig.statsEndpointUrl) {
+          endpointPayload = await fetchEndpointStats(token);
+        }
+        if (!endpointPayload) {
+          try {
+            const statsResp = await wkFetch('https://api.wanikani.com/v2/review_statistics?percentages_less_than=101', token);
+            const list = statsResp.data || [];
+            if (list.length) {
+              const avg = Math.round(list.reduce((s, r) => s + (r.data.percentage_correct || 0), 0) / list.length);
+              accStr = `${avg}%`;
+            }
+          } catch (e) {}
         }
 
         const subjectCatalog = {};
@@ -3401,12 +3406,17 @@
           levelKanji,
           srsSpread: spread,
           stats: {
-            today: todayReviewCount !== null ? Math.max(todayReviewCount, appData.stats.today || 0) : (appData.stats.today || 0),
+            today: appData.stats.today || 0,
             accuracy: accStr,
             passed: String(passedTotal),
             days: user.started_at ? String(Math.max(1, Math.floor((Date.now() - new Date(user.started_at).getTime()) / 86400000))) : '—'
-          }
+          },
+          statsSource: 'derived'
         };
+
+        if (endpointPayload) {
+          applyEndpointStatsPayload(endpointPayload);
+        }
 
         if (activeDraft && activeDraft.mode === 'review' && Array.isArray(activeDraft.queue)) {
           const dueSet = new Set(hydratedDue.map((d) => d.assignmentId));
@@ -3640,55 +3650,78 @@
       renderAmPmBadges();
     }
 
-    function syncTodayRhythmFromReviews(reviews, now = new Date(), config = appConfig) {
-      const todayKey = getLocalDateKey(now);
-      const threshold = normalizeSessionMinItems(config.sessionMinItems);
-      const list = Array.isArray(reviews) ? reviews : [];
-      const todayReviews = list
-        .filter((r) => r && r.data && r.data.created_at && getLocalDateKey(new Date(r.data.created_at)) === todayKey)
-        .sort((a, b) => new Date(a.data.created_at).getTime() - new Date(b.data.created_at).getTime());
-
-      let amApiCount = 0;
-      let pmApiCount = 0;
-      let amCompletedAt = null;
-      let pmCompletedAt = null;
-
-      todayReviews.forEach((r) => {
-        const dt = new Date(r.data.created_at);
-        const w = getSessionWindow(dt, config);
-        if (w === 'am') {
-          amApiCount += 1;
-          if (amApiCount === threshold + 1) amCompletedAt = dt.toISOString();
-        } else {
-          pmApiCount += 1;
-          if (pmApiCount === threshold + 1) pmCompletedAt = dt.toISOString();
-        }
-      });
-
-      const day = ensureTodayRhythm(todayKey);
-      const mergeSlot = (slot, apiCount, apiCompletedAt) => {
-        slot.count = Math.max(Number(slot.count) || 0, apiCount);
-        const done = slot.count > threshold;
-        slot.completed = done;
-        if (done) {
-          if (apiCompletedAt && (!slot.completedAt || new Date(apiCompletedAt) < new Date(slot.completedAt))) {
-            slot.completedAt = apiCompletedAt;
-          } else if (!slot.completedAt) {
-            slot.completedAt = now.toISOString();
-          }
-        }
-      };
-
-      mergeSlot(day.am, amApiCount, amCompletedAt);
-      mergeSlot(day.pm, pmApiCount, pmCompletedAt);
-      saveRhythm();
+    function applyEndpointStatsPayload(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      if (payload.stats && typeof payload.stats === 'object') {
+        const s = payload.stats;
+        if (typeof s.today === 'number' && Number.isFinite(s.today)) appData.stats.today = s.today;
+        if (typeof s.accuracy === 'string' && s.accuracy) appData.stats.accuracy = s.accuracy;
+        if (s.passed != null && s.passed !== '') appData.stats.passed = String(s.passed);
+        if (s.days != null && s.days !== '') appData.stats.days = String(s.days);
+      }
+      if (payload.amPm && typeof payload.amPm === 'object') {
+        const dateKey = payload.amPm.date || payload.date || getLocalDateKey();
+        const day = ensureTodayRhythm(dateKey);
+        const applySlot = (target, src) => {
+          if (!src || typeof src !== 'object') return;
+          const cnt = Number(src.count) || 0;
+          target.count = cnt;
+          target.completed = Boolean(src.completed);
+          target.completedAt = src.completedAt || null;
+        };
+        applySlot(day.am, payload.amPm.am);
+        applySlot(day.pm, payload.amPm.pm);
+        saveRhythm();
+      }
+      appData.statsSource = 'endpoint';
       renderAmPmBadges();
+      return true;
+    }
 
-      return {
-        todayCount: todayReviews.length,
-        amCount: day.am.count,
-        pmCount: day.pm.count
-      };
+    async function fetchEndpointStats(token) {
+      const url = (appConfig.statsEndpointUrl || '').trim();
+      if (!url || !token) return null;
+      try {
+        let tzName = 'UTC';
+        try {
+          tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+        } catch (e) {}
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            tz: tzName,
+            tzOffsetMinutes: -new Date().getTimezoneOffset(),
+            amCutoffHour: normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'),
+            pmCutoffHour: normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'),
+            sessionMinItems: normalizeSessionMinItems(appConfig.sessionMinItems)
+          })
+        });
+        if (!resp.ok) {
+          let detail = '';
+          try { const j = await resp.json(); detail = j.error || ''; } catch (e) {}
+          addLog('WARN', `Stats endpoint HTTP ${resp.status}${detail ? ': ' + detail : ''}`);
+          return null;
+        }
+        const data = await resp.json();
+        addLog('INFO', `Stats endpoint synced (${data.stats ? data.stats.today : 0} reviews today).`);
+        return data;
+      } catch (err) {
+        addLog('WARN', `Stats endpoint unreachable (using local fallback): ${err.message}`);
+        return null;
+      }
+    }
+
+    async function refreshEndpointStatsQuiet() {
+      if (appConfig.mode !== 'live' || appConfig.dryRun || !appConfig.token || !appConfig.statsEndpointUrl) return;
+      const payload = await fetchEndpointStats(appConfig.token);
+      if (payload) {
+        applyEndpointStatsPayload(payload);
+        renderDashboard();
+      }
     }
 
     function formatBadgeSlot(el, label, slot, windowDesc) {
@@ -4020,6 +4053,12 @@
       $('stat-acc').textContent = appData.stats.accuracy;
       $('stat-passed').textContent = appData.stats.passed;
       $('stat-days').textContent = appData.stats.days;
+      const srcTag = $('stats-source-tag');
+      if (srcTag) {
+        const fromEp = appData.statsSource === 'endpoint';
+        srcTag.textContent = fromEp ? 'Endpoint' : 'Derived / Approx';
+        srcTag.classList.toggle('tag-derived', !fromEp);
+      }
 
       // Queue Preview
       const qList = $('q-preview-list');
@@ -4655,6 +4694,7 @@
       activeDraft = null;
       saveDraft(true);
       showView('summary');
+      refreshEndpointStatsQuiet();
     }
 
     /* =========================================================================
@@ -5005,6 +5045,8 @@
       const m = $('settings-modal');
       if (!m) return;
       $('modal-token').value = appConfig.token || '';
+      const epInp = $('setting-stats-endpoint');
+      if (epInp) epInp.value = appConfig.statsEndpointUrl || '';
       $('chk-paired-mode').checked = Boolean(appConfig.pairedMode);
       $('chk-autoplay-audio').checked = Boolean(appConfig.autoPlayAudio);
       $('chk-dry-run').checked = Boolean(appConfig.dryRun);
@@ -5338,6 +5380,11 @@
       on('btn-modal-connect', 'click', () => syncLiveWaniKani($('modal-token').value));
       on('btn-modal-reconcile', 'click', () => syncLiveWaniKani($('modal-token').value || appConfig.token));
       on('btn-modal-demo', 'click', () => { closeSettingsModal(); enterDemoMode(); });
+      on('setting-stats-endpoint', 'change', (e) => {
+        appConfig.statsEndpointUrl = (e.target.value || '').trim();
+        saveConfig();
+        if (appConfig.statsEndpointUrl) refreshEndpointStatsQuiet();
+      });
 
       on('chk-paired-mode', 'change', (e) => {
         appConfig.pairedMode = e.target.checked;
@@ -5399,18 +5446,21 @@
         saveConfig();
         syncAmPmControls();
         renderAmPmBadges();
+        refreshEndpointStatsQuiet();
       });
       on('setting-pm-time', 'change', (e) => {
         appConfig.pmCutoffHour = normalizeTimeHHMM(e.target.value, '20:00');
         saveConfig();
         syncAmPmControls();
         renderAmPmBadges();
+        refreshEndpointStatsQuiet();
       });
       on('setting-session-threshold', 'change', (e) => {
         appConfig.sessionMinItems = normalizeSessionMinItems(e.target.value);
         saveConfig();
         syncAmPmControls();
         renderAmPmBadges();
+        refreshEndpointStatsQuiet();
       });
 
       on('chk-autoplay-audio', 'change', (e) => {

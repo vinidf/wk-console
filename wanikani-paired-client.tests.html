@@ -850,7 +850,8 @@
       showAmPmBadges: true,
       amCutoffHour: '06:00',
       pmCutoffHour: '20:00',
-      sessionMinItems: 10
+      sessionMinItems: 10,
+      statsEndpointUrl: 'https://func-expcat-de4c10.azurewebsites.net/api/kaniplus/stats'
     };
     const merged = raw && typeof raw === 'object' ? { ...defaults, ...raw } : { ...defaults };
     merged.lessonBatchSize = validateLessonBatchSize(merged.lessonBatchSize);
@@ -860,7 +861,39 @@
     merged.amCutoffHour = normalizeTimeHHMM(merged.amCutoffHour, '06:00');
     merged.pmCutoffHour = normalizeTimeHHMM(merged.pmCutoffHour, '20:00');
     merged.sessionMinItems = normalizeSessionMinItems(merged.sessionMinItems);
+    merged.statsEndpointUrl = typeof merged.statsEndpointUrl === 'string'
+      ? merged.statsEndpointUrl.trim()
+      : defaults.statsEndpointUrl;
     return merged;
+  }
+
+  function applyEndpointPayload(state, payload) {
+    if (!payload || typeof payload !== 'object') return false;
+    if (payload.stats) {
+      state.stats = {
+        today: typeof payload.stats.today === 'number' ? payload.stats.today : state.stats.today,
+        accuracy: payload.stats.accuracy || state.stats.accuracy,
+        passed: payload.stats.passed != null ? String(payload.stats.passed) : state.stats.passed,
+        days: payload.stats.days != null ? String(payload.stats.days) : state.stats.days
+      };
+    }
+    if (payload.amPm) {
+      const k = payload.amPm.date || payload.date;
+      state.rhythm[k] = {
+        am: {
+          count: Number(payload.amPm.am.count) || 0,
+          completed: Boolean(payload.amPm.am.completed),
+          completedAt: payload.amPm.am.completedAt || null
+        },
+        pm: {
+          count: Number(payload.amPm.pm.count) || 0,
+          completed: Boolean(payload.amPm.pm.completed),
+          completedAt: payload.amPm.pm.completedAt || null
+        }
+      };
+    }
+    state.statsSource = 'endpoint';
+    return true;
   }
 
   function isPwaEligibleOrigin(proto, host) {
@@ -1275,6 +1308,30 @@
       assert.equal(cfg.amCutoffHour, '06:00');
       assert.equal(cfg.pmCutoffHour, '20:00');
       assert.equal(cfg.sessionMinItems, 10);
+      assert.includes(cfg.statsEndpointUrl, '/api/kaniplus/stats');
+    });
+
+    it('applies authoritative Study Stats & AM/PM payload from backend endpoint', () => {
+      const state = {
+        stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
+        rhythm: {},
+        statsSource: 'derived'
+      };
+      const ok = applyEndpointPayload(state, {
+        date: '2026-12-19',
+        stats: { today: 18, accuracy: '93%', passed: '341', days: '34' },
+        amPm: {
+          date: '2026-12-19',
+          am: { count: 12, completed: true, completedAt: '2026-12-19T11:22:00Z' },
+          pm: { count: 6, completed: false, completedAt: null }
+        }
+      });
+      assert.equal(ok, true);
+      assert.equal(state.statsSource, 'endpoint');
+      assert.equal(state.stats.today, 18);
+      assert.equal(state.stats.accuracy, '93%');
+      assert.equal(state.rhythm['2026-12-19'].am.completed, true);
+      assert.equal(state.rhythm['2026-12-19'].pm.completed, false);
     });
 
     it('validates HH:MM times, clamps vocab cap 0..50, and clamps threshold 1..200', () => {
