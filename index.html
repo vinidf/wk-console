@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f100a1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="KaniPlus" />
+  <meta name="apple-mobile-web-app-title" content="KaniPlus" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f100a1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-size='38' font-family='sans-serif'%3E%E9%B0%90%3C/text%3E%3C/svg%3E" />
-  <title>WaniKani Paired — Review Client</title>
+  <title>KaniPlus</title>
   <style>
     :root {
       color-scheme: light;
@@ -1677,7 +1679,7 @@
         <div class="brand-logo" aria-hidden="true">鰐</div>
         <div class="brand-text">
           <div class="brand-title-row">
-            <span class="brand-title">WaniKani Paired</span>
+            <span class="brand-title">KaniPlus</span>
             <span id="nav-version-pill" class="pill pill-neutral">v1.0.6</span>
             <span id="nav-level-pill" class="pill pill-level hidden">Lv. 1</span>
             <span id="nav-dry-pill" class="pill pill-dry hidden">DRY</span>
@@ -1855,7 +1857,7 @@
     </div>
 
     <footer class="app-footer">
-      WaniKani Paired v1.0.6 · Unofficial API v2 Client · Local-only storage
+      KaniPlus v1.0.6 · Unofficial WaniKani API v2 Client · Local-only storage
     </footer>
   </section>
 
@@ -4742,7 +4744,7 @@
       try {
         loadPersistedState();
         bindEvents();
-        addLog('INFO', 'WaniKani Paired v1.0.6 initialized.');
+        addLog('INFO', 'KaniPlus v1.0.6 initialized.');
 
         if (appConfig.mode === 'live' && appConfig.token) {
           showView('dashboard');
