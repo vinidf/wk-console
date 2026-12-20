@@ -34,6 +34,8 @@ def check_html_and_contracts():
         "setting-session-threshold", "setting-stats-endpoint",
         "card-correct-reviews", "cr-gauge-svg", "cr-pct", "cr-zone-pill",
         "cr-prev-pct", "setting-ctx-audio-engine",
+        "cr-sub-text", "setting-cal-past7", "setting-cal-prev7",
+        "btn-cal-apply", "btn-cal-clear",
     ]
     for dom_id in required_ids:
         if f'id="{dom_id}"' not in html:

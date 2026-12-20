@@ -167,5 +167,72 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
     await expect(page.locator('#cr-zone-pill')).toHaveText("You're outside The Learning Zone!");
     await expect(page.locator('#cr-zone-pill')).not.toHaveClass(/in-zone/);
     await expect(page.locator('#cr-gauge-svg .cr-seg.filled')).toHaveCount(15);
+
+    // 3. Ramp-up window (< 7 days, uncalibrated) + calibration apply flow
+    let lastCalBody = null;
+    await page.unroute('**/api/kaniplus/stats');
+    await page.route('**/api/kaniplus/stats', async (route) => {
+      const reqBody = route.request().postDataJSON() || {};
+      if (reqBody.calibrateCorrectReviews) {
+        lastCalBody = reqBody.calibrateCorrectReviews;
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            stats: { today: 47, accuracy: '72%', passed: '1219', days: '398' },
+            correctReviews: {
+              past7DaysPct: 72.46,
+              previousPeriodPct: 74.89,
+              exact: false,
+              calibrated: true,
+              trackedDays: 1,
+              trackedSince: '2026-12-20',
+              fullWindow: false,
+              past7DaysReviews: 15,
+              learningZoneMin: 85,
+              learningZoneMax: 95
+            },
+            source: 'endpoint'
+          })
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stats: { today: 47, accuracy: '64%', passed: '1219', days: '398' },
+          correctReviews: {
+            past7DaysPct: 63.83,
+            previousPeriodPct: null,
+            exact: true,
+            calibrated: false,
+            trackedDays: 1,
+            trackedSince: '2026-12-20',
+            fullWindow: false,
+            past7DaysReviews: 15,
+            learningZoneMin: 85,
+            learningZoneMax: 95
+          },
+          source: 'endpoint'
+        })
+      });
+    });
+
+    await page.reload();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(page.locator('#cr-sub-text')).toHaveText('Since Dec 20 (1/7d · 15 rev)');
+    await expect(page.locator('#cr-prev-pct')).toHaveText('— (needs 7d)');
+    await expect(page.locator('#cr-approx-tag')).toHaveClass(/hidden/);
+
+    await page.locator('#btn-header-settings').click();
+    await page.locator('#setting-cal-past7').fill('72.46');
+    await page.locator('#setting-cal-prev7').fill('74.89');
+    await page.locator('#btn-cal-apply').click();
+    await page.waitForFunction(() => document.getElementById('cr-pct').textContent === '72.46%');
+    expect(lastCalBody).toEqual({ past7DaysPct: 72.46, previousPeriodPct: 74.89, estimated7dAnswers: 2000 });
+    await expect(page.locator('#cr-sub-text')).toHaveText('Past 7 Days');
+    await expect(page.locator('#cr-approx-tag')).toHaveText('Calibrated');
+    await expect(page.locator('#cr-prev-pct')).toHaveText('74.89%');
   });
 });

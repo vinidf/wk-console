@@ -2043,7 +2043,7 @@
           <div class="cr-title">Correct Reviews</div>
           <div id="cr-pct" class="cr-pct">—</div>
           <div class="cr-sub-row">
-            <span class="cr-sub">Past 7 Days</span>
+            <span id="cr-sub-text" class="cr-sub">Past 7 Days</span>
             <span id="cr-approx-tag" class="tag-source tag-derived hidden">Approx</span>
           </div>
         </div>
@@ -2345,6 +2345,17 @@
             <label for="setting-stats-endpoint">Study Stats &amp; AM/PM Endpoint URL</label>
             <input id="setting-stats-endpoint" class="text-input" type="url" placeholder="https://.../api/kaniplus/stats (leave empty for local-only)" autocomplete="off" />
           </div>
+          <div class="ampm-field" style="margin-bottom:10px;">
+            <label for="setting-cal-past7">Correct Reviews Baseline Calibration (decays over 7 days)</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input id="setting-cal-past7" class="text-input" type="number" step="0.01" min="0" max="100" inputmode="decimal" placeholder="Past 7d % (e.g. 72.46)" style="flex:1 1 130px;" />
+              <input id="setting-cal-prev7" class="text-input" type="number" step="0.01" min="0" max="100" inputmode="decimal" placeholder="Prev % (optional)" style="flex:1 1 120px;" />
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <button id="btn-cal-apply" class="btn btn-sm btn-primary" type="button">Apply Calibration</button>
+              <button id="btn-cal-clear" class="btn btn-sm" type="button">Clear</button>
+            </div>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button id="btn-modal-connect" class="btn btn-sm btn-primary" type="button">Connect &amp; Sync Live Data</button>
             <button id="btn-modal-reconcile" class="btn btn-sm btn-blue" type="button">Reconcile / Reload Server</button>
@@ -2602,7 +2613,19 @@
       levelKanji: [],
       srsSpread: { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 },
       stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
-      correctReviews: { past7DaysPct: null, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 },
+      correctReviews: {
+        past7DaysPct: null,
+        previousPeriodPct: null,
+        exact: false,
+        calibrated: false,
+        calibratedAt: null,
+        trackedDays: null,
+        trackedSince: null,
+        fullWindow: true,
+        past7DaysReviews: 0,
+        learningZoneMin: 85,
+        learningZoneMax: 95
+      },
       statsSource: 'derived'
     };
 
@@ -2967,7 +2990,19 @@
           '水': { subjectId: 102, srsStage: 3 },
           '曜': { subjectId: 308, srsStage: 3 }
         },
-        correctReviews: { past7DaysPct: 87.5, previousPeriodPct: 74.89, exact: true, learningZoneMin: 85, learningZoneMax: 95 },
+        correctReviews: {
+          past7DaysPct: 87.5,
+          previousPeriodPct: 74.89,
+          exact: true,
+          calibrated: false,
+          calibratedAt: null,
+          trackedDays: 7,
+          trackedSince: null,
+          fullWindow: true,
+          past7DaysReviews: 120,
+          learningZoneMin: 85,
+          learningZoneMax: 95
+        },
         stats: { today: 18, accuracy: '88%', passed: '341', days: '34' }
       };
     }
@@ -4195,6 +4230,12 @@
           past7DaysPct: typeof cr.past7DaysPct === 'number' && Number.isFinite(cr.past7DaysPct) ? cr.past7DaysPct : null,
           previousPeriodPct: typeof cr.previousPeriodPct === 'number' && Number.isFinite(cr.previousPeriodPct) ? cr.previousPeriodPct : null,
           exact: Boolean(cr.exact),
+          calibrated: Boolean(cr.calibrated),
+          calibratedAt: cr.calibratedAt || null,
+          trackedDays: typeof cr.trackedDays === 'number' && Number.isFinite(cr.trackedDays) ? cr.trackedDays : null,
+          trackedSince: typeof cr.trackedSince === 'string' ? cr.trackedSince : null,
+          fullWindow: cr.fullWindow !== false,
+          past7DaysReviews: typeof cr.past7DaysReviews === 'number' && Number.isFinite(cr.past7DaysReviews) ? cr.past7DaysReviews : 0,
           learningZoneMin: typeof cr.learningZoneMin === 'number' ? cr.learningZoneMin : 85,
           learningZoneMax: typeof cr.learningZoneMax === 'number' ? cr.learningZoneMax : 95
         };
@@ -4205,6 +4246,12 @@
             past7DaysPct: Number(m[1]),
             previousPeriodPct: null,
             exact: false,
+            calibrated: false,
+            calibratedAt: null,
+            trackedDays: null,
+            trackedSince: null,
+            fullWindow: true,
+            past7DaysReviews: 0,
             learningZoneMin: 85,
             learningZoneMax: 95
           };
@@ -4229,7 +4276,7 @@
       return true;
     }
 
-    async function fetchEndpointStats(token) {
+    async function fetchEndpointStats(token, extraBody = null) {
       const url = (appConfig.statsEndpointUrl || '').trim();
       if (!url || !token) return null;
       try {
@@ -4237,19 +4284,21 @@
         try {
           tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
         } catch (e) {}
+        const reqBody = {
+          tz: tzName,
+          tzOffsetMinutes: -new Date().getTimezoneOffset(),
+          amCutoffHour: normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'),
+          pmCutoffHour: normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'),
+          sessionMinItems: normalizeSessionMinItems(appConfig.sessionMinItems)
+        };
+        if (extraBody && typeof extraBody === 'object') Object.assign(reqBody, extraBody);
         const resp = await fetch(url, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            tz: tzName,
-            tzOffsetMinutes: -new Date().getTimezoneOffset(),
-            amCutoffHour: normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'),
-            pmCutoffHour: normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'),
-            sessionMinItems: normalizeSessionMinItems(appConfig.sessionMinItems)
-          })
+          body: JSON.stringify(reqBody)
         });
         if (!resp.ok) {
           let detail = '';
@@ -4495,9 +4544,21 @@
       renderDashboard();
     }
 
+    function formatShortMonthDay(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '';
+      const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return isoDate;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mo = Number(m[2]);
+      const day = Number(m[3]);
+      if (mo < 1 || mo > 12 || day < 1 || day > 31) return isoDate;
+      return `${months[mo - 1]} ${day}`;
+    }
+
     function renderCorrectReviewsCard() {
       const svg = $('cr-gauge-svg');
       const pctEl = $('cr-pct');
+      const subEl = $('cr-sub-text');
       const pillEl = $('cr-zone-pill');
       const approxEl = $('cr-approx-tag');
       const prevEl = $('cr-prev-pct');
@@ -4547,9 +4608,40 @@
       paths += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="#166534">${zoneMin}–${zoneMax}%</text>`;
       svg.innerHTML = paths;
 
+      const isRampUp = cr.fullWindow === false && typeof cr.trackedDays === 'number' && cr.trackedDays < 7;
       pctEl.textContent = pct != null ? `${pct.toFixed(2)}%` : '—';
-      prevEl.textContent = prevPct != null ? `${prevPct.toFixed(2)}%` : '—';
-      if (approxEl) approxEl.classList.toggle('hidden', pct == null || Boolean(cr.exact));
+
+      if (prevPct != null) {
+        prevEl.textContent = `${prevPct.toFixed(2)}%`;
+      } else if (isRampUp) {
+        prevEl.textContent = '— (needs 7d)';
+      } else {
+        prevEl.textContent = '—';
+      }
+
+      if (subEl) {
+        if (cr.calibrated) {
+          subEl.textContent = 'Past 7 Days';
+        } else if (isRampUp) {
+          const sinceLbl = cr.trackedSince ? formatShortMonthDay(cr.trackedSince) : 'start';
+          const revPart = cr.past7DaysReviews ? ` · ${cr.past7DaysReviews} rev` : '';
+          subEl.textContent = `Since ${sinceLbl} (${cr.trackedDays}/7d${revPart})`;
+        } else {
+          subEl.textContent = 'Past 7 Days';
+        }
+      }
+
+      if (approxEl) {
+        if (cr.calibrated) {
+          approxEl.textContent = 'Calibrated';
+          approxEl.classList.remove('hidden');
+        } else if (pct != null && !cr.exact) {
+          approxEl.textContent = 'Approx';
+          approxEl.classList.remove('hidden');
+        } else {
+          approxEl.classList.add('hidden');
+        }
+      }
 
       if (pct == null) {
         pillEl.textContent = 'No 7-day data yet';
@@ -6190,6 +6282,52 @@
       on('chk-autoplay-audio', 'change', (e) => {
         appConfig.autoPlayAudio = e.target.checked;
         saveConfig();
+      });
+      on('btn-cal-apply', 'click', async () => {
+        const p7Raw = ($('setting-cal-past7').value || '').trim();
+        const prevRaw = ($('setting-cal-prev7').value || '').trim();
+        const p7 = Number(p7Raw);
+        if (!p7Raw || !Number.isFinite(p7) || p7 < 0 || p7 > 100) {
+          showToast('Enter a valid Past 7d % between 0 and 100.');
+          return;
+        }
+        const payloadObj = { past7DaysPct: p7, estimated7dAnswers: 2000 };
+        if (prevRaw !== '') {
+          const pv = Number(prevRaw);
+          if (!Number.isFinite(pv) || pv < 0 || pv > 100) {
+            showToast('Enter a valid Previous Period % between 0 and 100.');
+            return;
+          }
+          payloadObj.previousPeriodPct = pv;
+        }
+        if (!appConfig.token || !appConfig.statsEndpointUrl) {
+          showToast('Connect a live token and stats endpoint first.');
+          return;
+        }
+        const resp = await fetchEndpointStats(appConfig.token, { calibrateCorrectReviews: payloadObj });
+        if (resp) {
+          applyEndpointStatsPayload(resp);
+          renderDashboard();
+          showToast('Correct Reviews calibrated.');
+        } else {
+          showToast('Calibration failed — check endpoint/token.');
+        }
+      });
+      on('btn-cal-clear', 'click', async () => {
+        if (!appConfig.token || !appConfig.statsEndpointUrl) {
+          showToast('Connect a live token and stats endpoint first.');
+          return;
+        }
+        const resp = await fetchEndpointStats(appConfig.token, { calibrateCorrectReviews: { clear: true } });
+        if (resp) {
+          applyEndpointStatsPayload(resp);
+          renderDashboard();
+          $('setting-cal-past7').value = '';
+          $('setting-cal-prev7').value = '';
+          showToast('Calibration cleared.');
+        } else {
+          showToast('Failed to clear calibration.');
+        }
       });
       on('setting-ctx-audio-engine', 'change', (e) => {
         appConfig.contextAudioEngine = e.target.value === 'browser' ? 'browser' : 'google';
