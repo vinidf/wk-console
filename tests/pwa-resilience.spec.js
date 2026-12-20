@@ -33,7 +33,8 @@ test.describe('PWA Installability, Service Worker, Config Migration & file:// Re
       localStorage.setItem('wk_paired_cfg_v106', JSON.stringify({
         mode: 'demo',
         pairedMode: true,
-        lessonBatchSize: 6
+        lessonBatchSize: 6,
+        wrapCap: '10'
       }));
     });
 
@@ -46,6 +47,7 @@ test.describe('PWA Installability, Service Worker, Config Migration & file:// Re
     expect(cfg.amCutoffHour).toBe('06:00');
     expect(cfg.pmCutoffHour).toBe('20:00');
     expect(cfg.sessionMinItems).toBe(10);
+    expect(cfg.wrapCap).toBe('all');
     expect(errors).toEqual([]);
   });
 

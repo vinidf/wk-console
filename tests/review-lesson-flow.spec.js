@@ -63,4 +63,37 @@ test.describe('Paired Review Flow, Draft Persistence & Lv. 20 Lesson Batching', 
     expect(res.vocabOnlyLen).toBe(3);
     expect(res.day1Objects).toEqual(['radical', 'radical']);
   });
+
+  test('Review session cap defaults to All on load, reload, and after starting a session', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    const capAll = page.locator('#cap-grid .cap-btn[data-cap="all"]');
+    const cap10 = page.locator('#cap-grid .cap-btn[data-cap="10"]');
+    const cap25 = page.locator('#cap-grid .cap-btn[data-cap="25"]');
+
+    await expect(capAll).toHaveClass(/active/);
+
+    await cap10.click();
+    await expect(cap10).toHaveClass(/active/);
+    const storedAfterClick = await page.evaluate(() => JSON.parse(localStorage.getItem('wk_paired_cfg_v106') || '{}').wrapCap);
+    expect(storedAfterClick).toBeUndefined();
+
+    await page.locator('#btn-start-reviews').click();
+    await page.locator('#view-runner').waitFor({ state: 'visible' });
+    await page.locator('#btn-runner-home').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    await expect(capAll).toHaveClass(/active/);
+    const capAfterStart = await page.evaluate(() => window.__KANIPLUS_TEST__.getState().appConfig.wrapCap);
+    expect(capAfterStart).toBe('all');
+
+    await cap25.click();
+    await expect(cap25).toHaveClass(/active/);
+    await page.reload();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(capAll).toHaveClass(/active/);
+  });
 });

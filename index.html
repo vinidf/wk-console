@@ -2481,7 +2481,8 @@
     }
 
     function saveConfig() {
-      safeStorage.set(KEYS.CONFIG, JSON.stringify(appConfig));
+      const { wrapCap, ...persistedConfig } = appConfig;
+      safeStorage.set(KEYS.CONFIG, JSON.stringify(persistedConfig));
     }
 
     function flushDraftSave() {
@@ -2552,8 +2553,7 @@
             appConfig = { ...appConfig, ...parsed };
           }
         }
-        const validCaps = ['10', '25', '50', 'all'];
-        if (!validCaps.includes(String(appConfig.wrapCap))) appConfig.wrapCap = 'all';
+        appConfig.wrapCap = 'all';
         appConfig.lessonBatchSize = normalizeLessonBatchSize(appConfig.lessonBatchSize);
         if (typeof appConfig.lessonBatchSize === 'number') lastNumericBatchSize = appConfig.lessonBatchSize;
 
@@ -3568,6 +3568,7 @@
     function enterDemoMode() {
       appConfig.mode = 'demo';
       appConfig.dryRun = true;
+      appConfig.wrapCap = 'all';
       saveConfig();
       appData = buildDemoData();
       activeDraft = null;
@@ -4351,6 +4352,7 @@
       if (!appData.dueItems.length) return;
       const cap = appConfig.wrapCap === 'all' ? appData.dueItems.length : Math.min(Number(appConfig.wrapCap) || appData.dueItems.length, appData.dueItems.length);
       const selected = shuffleArray(appData.dueItems).slice(0, cap);
+      appConfig.wrapCap = 'all';
 
       activeDraft = {
         mode: 'review',
@@ -5340,7 +5342,6 @@
       document.querySelectorAll('#cap-grid .cap-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           appConfig.wrapCap = btn.dataset.cap || 'all';
-          saveConfig();
           renderDashboard();
         });
       });
