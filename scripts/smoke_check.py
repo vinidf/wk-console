@@ -32,6 +32,8 @@ def check_html_and_contracts():
         "btn-info-toggle-all", "chk-lv20-batching", "setting-lv20-vocab-cap",
         "chk-show-ampm", "setting-am-time", "setting-pm-time",
         "setting-session-threshold", "setting-stats-endpoint",
+        "card-correct-reviews", "cr-gauge-svg", "cr-pct", "cr-zone-pill",
+        "cr-prev-pct", "setting-ctx-audio-engine",
     ]
     for dom_id in required_ids:
         if f'id="{dom_id}"' not in html:
@@ -48,6 +50,11 @@ def check_html_and_contracts():
         "aria-live=\"polite\"",
         "manifest.webmanifest",
         "wk_paired_rhythm_v106",
+        'name="referrer" content="no-referrer"',
+        "renderHighlightedContextSentence",
+        "playContextSentenceAudio",
+        "renderCorrectReviewsCard",
+        "wk_paired_kanji_cache_v1",
     ]
     for tok in required_tokens:
         if tok not in html:

@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="application-name" content="KaniPlus" />
   <meta name="apple-mobile-web-app-title" content="KaniPlus" />
+  <meta name="referrer" content="no-referrer" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f100a1'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-size='38' font-family='sans-serif'%3E%E9%B0%90%3C/text%3E%3C/svg%3E" />
@@ -1476,8 +1477,126 @@
     }
 
     .context-list { display: flex; flex-direction: column; gap: 14px; }
-    .context-ja { font-family: var(--font-jp); font-size: 15.5px; line-height: 1.55; color: #222222; margin-bottom: 2px; }
+    .context-ja { font-family: var(--font-jp); font-size: 15.5px; line-height: 1.65; color: #222222; margin-bottom: 2px; }
     .context-en { font-size: 14.5px; line-height: 1.5; color: #4b5563; }
+    .ctx-kanji.known { color: #f100a1; font-weight: 500; }
+    .ctx-kanji.unknown { color: #8c8c8c; }
+    .ctx-audio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin-left: 6px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #111827;
+      cursor: pointer;
+      transition: transform 120ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .ctx-audio-btn:hover:not(:disabled) {
+      background: #eef2f6;
+      border-color: #cbd5e1;
+    }
+    .ctx-audio-btn:active:not(:disabled) { transform: scale(0.94); }
+    .ctx-audio-btn.playing {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+    .ctx-audio-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    /* WaniKani-style Correct Reviews Card */
+    .correct-rev-card .cr-top {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .cr-gauge-col {
+      flex: 0 0 184px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cr-gauge-svg {
+      width: 184px;
+      height: 102px;
+      display: block;
+    }
+    .cr-zone-pill {
+      margin-top: 4px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+      background: #e5e7eb;
+      color: #374151;
+      max-width: 190px;
+    }
+    .cr-zone-pill.in-zone {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .cr-metric-col {
+      flex: 1 1 160px;
+      min-width: 140px;
+    }
+    .cr-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    .cr-pct {
+      font-size: 40px;
+      font-weight: 800;
+      color: #1f2937;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+    .cr-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .cr-sub {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .cr-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      text-align: center;
+      font-size: 14px;
+      color: #475569;
+    }
+    .cr-footer strong {
+      color: #1f2937;
+      font-weight: 800;
+    }
+    @media (max-width: 440px) {
+      .correct-rev-card .cr-top {
+        gap: 14px;
+        flex-wrap: nowrap;
+      }
+      .cr-gauge-col { flex: 0 0 150px; }
+      .cr-gauge-svg { width: 150px; height: 84px; }
+      .cr-zone-pill { font-size: 11px; padding: 5px 8px; }
+      .cr-pct { font-size: 32px; }
+      .cr-title { font-size: 14px; }
+    }
 
     .comp-grid { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -1913,6 +2032,27 @@
       </div>
     </div>
 
+    <!-- Correct Reviews (WaniKani-style Past 7 Days + Learning Zone) -->
+    <div id="card-correct-reviews" class="card correct-rev-card">
+      <div class="cr-top">
+        <div class="cr-gauge-col">
+          <svg id="cr-gauge-svg" class="cr-gauge-svg" viewBox="0 0 220 122" role="img" aria-label="Correct Reviews Gauge"></svg>
+          <div id="cr-zone-pill" class="cr-zone-pill">No 7-day data yet</div>
+        </div>
+        <div class="cr-metric-col">
+          <div class="cr-title">Correct Reviews</div>
+          <div id="cr-pct" class="cr-pct">—</div>
+          <div class="cr-sub-row">
+            <span class="cr-sub">Past 7 Days</span>
+            <span id="cr-approx-tag" class="tag-source tag-derived hidden">Approx</span>
+          </div>
+        </div>
+      </div>
+      <div class="cr-footer">
+        <span>Previous Period: <strong id="cr-prev-pct">—</strong></span>
+      </div>
+    </div>
+
     <!-- Level Progress -->
     <div class="card">
       <div class="card-head">
@@ -2273,6 +2413,17 @@
             </div>
             <input id="chk-autoplay-audio" class="switch-inp" type="checkbox" checked />
           </div>
+
+          <div class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Context Sentence Audio</div>
+              <div class="toggle-sub">Choose TTS engine for inline context sentence speaker buttons. Google TTS automatically falls back to browser speech if offline.</div>
+            </div>
+            <select id="setting-ctx-audio-engine" class="text-input" style="max-width:260px;" aria-label="Context Sentence Audio Engine">
+              <option value="google">Google TTS (Auto-Fallback)</option>
+              <option value="browser">Browser Speech (ja-JP)</option>
+            </select>
+          </div>
         </div>
 
         <!-- Section 3: Morning & Evening Session Badges -->
@@ -2408,7 +2559,8 @@
       DRAFT: 'wk_paired_draft_v106',
       OUTBOX: 'wk_paired_outbox_v106',
       NOTES: 'wk_paired_notes_v106',
-      RHYTHM: 'wk_paired_rhythm_v106'
+      RHYTHM: 'wk_paired_rhythm_v106',
+      KANJI_CACHE: 'wk_paired_kanji_cache_v1'
     };
 
     const DEFAULT_STATS_ENDPOINT_URL = 'https://func-expcat-de4c10.azurewebsites.net/api/kaniplus/stats';
@@ -2422,6 +2574,7 @@
       dryRun: false,
       pairedMode: true,
       autoPlayAudio: true,
+      contextAudioEngine: 'google', // 'google' | 'browser'
       wrapCap: 'all',
       lessonBatchSize: 6, // integer 1..50 or 'all'
       lv20BalancedBatching: true,
@@ -2444,10 +2597,12 @@
       dueItems: [],
       lessonAssignments: [],
       subjectCatalog: {},
+      knownKanjiMap: {},
       levelRadicals: [],
       levelKanji: [],
       srsSpread: { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 },
       stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
+      correctReviews: { past7DaysPct: null, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 },
       statsSource: 'derived'
     };
 
@@ -2512,6 +2667,23 @@
       safeStorage.set(KEYS.NOTES, JSON.stringify(localNotes));
     }
 
+    function loadKanjiCache() {
+      try {
+        const raw = safeStorage.get(KEYS.KANJI_CACHE);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveKanjiCache(cache) {
+      try {
+        safeStorage.set(KEYS.KANJI_CACHE, JSON.stringify(cache || {}));
+      } catch (e) {}
+    }
+
     function saveRhythm() {
       safeStorage.set(KEYS.RHYTHM, JSON.stringify(rhythmData));
     }
@@ -2554,6 +2726,7 @@
           }
         }
         appConfig.wrapCap = 'all';
+        appConfig.contextAudioEngine = appConfig.contextAudioEngine === 'browser' ? 'browser' : 'google';
         appConfig.lessonBatchSize = normalizeLessonBatchSize(appConfig.lessonBatchSize);
         if (typeof appConfig.lessonBatchSize === 'number') lastNumericBatchSize = appConfig.lessonBatchSize;
 
@@ -2781,7 +2954,21 @@
           { characters: '糸', passed: false }
         ],
         srsSpread: { apprentice: 42, guru: 118, master: 64, enlightened: 39, burned: 120 },
-        stats: { today: 18, accuracy: '91%', passed: '341', days: '34' }
+        knownKanjiMap: {
+          '大': { subjectId: 301, srsStage: 6 },
+          '人': { subjectId: 302, srsStage: 6 },
+          '日': { subjectId: 303, srsStage: 6 },
+          '本': { subjectId: 304, srsStage: 6 },
+          '出': { subjectId: 305, srsStage: 6 },
+          '来': { subjectId: 306, srsStage: 6 },
+          '上': { subjectId: 307, srsStage: 6 },
+          '花': { subjectId: 309, srsStage: 6 },
+          '電': { subjectId: 310, srsStage: 6 },
+          '水': { subjectId: 102, srsStage: 3 },
+          '曜': { subjectId: 308, srsStage: 3 }
+        },
+        correctReviews: { past7DaysPct: 87.5, previousPeriodPct: 74.89, exact: true, learningZoneMin: 85, learningZoneMax: 95 },
+        stats: { today: 18, accuracy: '88%', passed: '341', days: '34' }
       };
     }
 
@@ -3168,6 +3355,169 @@
        ========================================================================= */
     let audioCtx = null;
     let activeAudioEl = null;
+    let activeContextAudioBtn = null;
+    let activeContextAudioToken = 0;
+
+    function stopContextSentenceAudio() {
+      activeContextAudioToken++;
+      if (activeAudioEl) {
+        try { activeAudioEl.pause(); } catch (e) {}
+        activeAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      if (activeContextAudioBtn) {
+        activeContextAudioBtn.classList.remove('playing');
+        activeContextAudioBtn = null;
+      }
+    }
+
+    function splitJapaneseTtsChunks(text, maxLen = 170) {
+      const clean = String(text || '').trim();
+      if (!clean) return [];
+      if (clean.length <= maxLen) return [clean];
+      const parts = clean.split(/([。！？!?、,]+)/).reduce((acc, part, idx) => {
+        if (idx % 2 === 0) {
+          if (part) acc.push(part);
+        } else if (acc.length) {
+          acc[acc.length - 1] += part;
+        }
+        return acc;
+      }, []);
+      const chunks = [];
+      let cur = '';
+      parts.forEach((p) => {
+        if (!p) return;
+        if (p.length > maxLen) {
+          if (cur) { chunks.push(cur); cur = ''; }
+          for (let i = 0; i < p.length; i += maxLen) chunks.push(p.slice(i, i + maxLen));
+          return;
+        }
+        if (cur && cur.length + p.length > maxLen) {
+          chunks.push(cur);
+          cur = p;
+        } else {
+          cur += p;
+        }
+      });
+      if (cur) chunks.push(cur);
+      return chunks;
+    }
+
+    function speakJapaneseBrowser(text, onDone) {
+      const done = typeof onDone === 'function' ? onDone : () => {};
+      if (!('speechSynthesis' in window)) {
+        done();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(String(text || ''));
+        u.lang = 'ja-JP';
+        u.volume = 1.0;
+        u.rate = 0.95;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const jpVoice = voices.find((v) => /ja/i.test(v.lang) && /google|samsung|nanami|keita|kyoko|otoya/i.test(v.name))
+          || voices.find((v) => /ja/i.test(v.lang));
+        if (jpVoice) u.voice = jpVoice;
+        u.onend = done;
+        u.onerror = done;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        done();
+      }
+    }
+
+    function playContextSentenceAudio(text, btnEl = null) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      if (btnEl && activeContextAudioBtn === btnEl) {
+        stopContextSentenceAudio();
+        return;
+      }
+      stopContextSentenceAudio();
+      const token = activeContextAudioToken;
+      activeContextAudioBtn = btnEl;
+      if (btnEl) btnEl.classList.add('playing');
+
+      const finish = () => {
+        if (token !== activeContextAudioToken) return;
+        if (btnEl) btnEl.classList.remove('playing');
+        if (activeContextAudioBtn === btnEl) activeContextAudioBtn = null;
+      };
+
+      if (appConfig.contextAudioEngine === 'browser') {
+        speakJapaneseBrowser(clean, finish);
+        return;
+      }
+
+      const chunks = splitJapaneseTtsChunks(clean, 170);
+      if (!chunks.length) {
+        finish();
+        return;
+      }
+
+      const playChunk = (idx) => {
+        if (token !== activeContextAudioToken) return;
+        if (idx >= chunks.length) {
+          finish();
+          return;
+        }
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(chunks[idx])}`;
+        try {
+          const el = new Audio(url);
+          el.volume = 1.0;
+          activeAudioEl = el;
+          let fellBack = false;
+          const fallback = () => {
+            if (fellBack || token !== activeContextAudioToken) return;
+            fellBack = true;
+            activeAudioEl = null;
+            speakJapaneseBrowser(chunks.slice(idx).join(''), finish);
+          };
+          el.onended = () => {
+            if (token !== activeContextAudioToken) return;
+            activeAudioEl = null;
+            playChunk(idx + 1);
+          };
+          el.onerror = fallback;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(fallback);
+        } catch (e) {
+          speakJapaneseBrowser(chunks.slice(idx).join(''), finish);
+        }
+      };
+
+      playChunk(0);
+    }
+
+    function renderHighlightedContextSentence(jaText, knownKanjiMap = {}) {
+      const frag = document.createDocumentFragment();
+      const str = String(jaText || '');
+      const kanjiRe = /[\u3400-\u4dbf\u4e00-\u9faf]/;
+      let buf = '';
+      const flushBuf = () => {
+        if (!buf) return;
+        frag.appendChild(document.createTextNode(buf));
+        buf = '';
+      };
+      for (const ch of str) {
+        if (kanjiRe.test(ch)) {
+          flushBuf();
+          const span = document.createElement('span');
+          const info = knownKanjiMap && knownKanjiMap[ch];
+          const isKnown = Boolean(info && Number(info.srsStage) >= 5);
+          span.className = `ctx-kanji ${isKnown ? 'known' : 'unknown'}`;
+          span.textContent = ch;
+          frag.appendChild(span);
+        } else {
+          buf += ch;
+        }
+      }
+      flushBuf();
+      return frag;
+    }
 
     function canPlayAudioForCurrentStep() {
       if (!currentCard) return false;
@@ -3194,6 +3544,7 @@
 
     function playAudioForItem(item, highlightBtn = null) {
       if (!item) return;
+      stopContextSentenceAudio();
       if (highlightBtn) highlightBtn.classList.add('playing');
       const done = () => { if (highlightBtn) highlightBtn.classList.remove('playing'); };
 
@@ -3456,18 +3807,75 @@
         }
 
         setSyncStatus('6/6 Computing study stats & AM/PM sessions...', 'busy');
+        const kanjiCache = loadKanjiCache();
+        let kanjiCacheChanged = false;
+        subjectMap.forEach((s) => {
+          if (s && s.object === 'kanji' && s.data && s.data.characters && kanjiCache[s.id] !== s.data.characters) {
+            kanjiCache[s.id] = s.data.characters;
+            kanjiCacheChanged = true;
+          }
+        });
+        const startedKanjiAssigns = startedAssigns.filter((a) => a && a.data && a.data.subject_type === 'kanji' && !a.data.hidden);
+        const missingKanjiIds = [...new Set(
+          startedKanjiAssigns
+            .map((a) => a.data.subject_id)
+            .filter((sid) => !kanjiCache[sid])
+        )];
+        if (missingKanjiIds.length) {
+          for (let i = 0; i < missingKanjiIds.length; i += 200) {
+            const chunk = missingKanjiIds.slice(i, i + 200).join(',');
+            const subs = await wkFetchAllPages(`https://api.wanikani.com/v2/subjects?types=kanji&ids=${chunk}`, token, 3).catch(() => []);
+            subs.forEach((s) => {
+              if (s && s.id && s.data && s.data.characters) {
+                kanjiCache[s.id] = s.data.characters;
+                kanjiCacheChanged = true;
+              }
+            });
+          }
+        }
+        if (kanjiCacheChanged) saveKanjiCache(kanjiCache);
+        const knownKanjiMap = {};
+        startedKanjiAssigns.forEach((a) => {
+          const sid = a.data.subject_id;
+          const ch = kanjiCache[sid];
+          if (ch) {
+            knownKanjiMap[ch] = { subjectId: sid, srsStage: Number(a.data.srs_stage) || 0 };
+          }
+        });
+
         let accStr = '—';
+        let fallbackCorrectReviews = { past7DaysPct: null, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 };
         let endpointPayload = null;
         if (appConfig.statsEndpointUrl) {
           endpointPayload = await fetchEndpointStats(token);
         }
         if (!endpointPayload) {
           try {
-            const statsResp = await wkFetch('https://api.wanikani.com/v2/review_statistics?percentages_less_than=101', token);
-            const list = statsResp.data || [];
-            if (list.length) {
-              const avg = Math.round(list.reduce((s, r) => s + (r.data.percentage_correct || 0), 0) / list.length);
-              accStr = `${avg}%`;
+            const cutoff7Iso = encodeURIComponent(new Date(Date.now() - 7 * 86400 * 1000).toISOString());
+            const recentStats = await wkFetchAllPages(`https://api.wanikani.com/v2/review_statistics?updated_after=${cutoff7Iso}`, token, 5);
+            let sumC = 0;
+            let sumTotal = 0;
+            recentStats.forEach((r) => {
+              const d = r && r.data;
+              if (!d || d.hidden) return;
+              const c = (Number(d.meaning_correct) || 0) + (Number(d.reading_correct) || 0);
+              const inc = (Number(d.meaning_incorrect) || 0) + (Number(d.reading_incorrect) || 0);
+              sumC += c;
+              sumTotal += c + inc;
+            });
+            if (sumTotal > 0) {
+              const pct = Math.round((sumC / sumTotal) * 10000) / 100;
+              accStr = `${Math.round(pct)}%`;
+              fallbackCorrectReviews = { past7DaysPct: pct, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 };
+            } else {
+              const statsResp = await wkFetch('https://api.wanikani.com/v2/review_statistics?percentages_less_than=101', token);
+              const list = statsResp.data || [];
+              if (list.length) {
+                const avg = list.reduce((s, r) => s + (r.data.percentage_correct || 0), 0) / list.length;
+                const pct = Math.round(avg * 100) / 100;
+                accStr = `${Math.round(pct)}%`;
+                fallbackCorrectReviews = { past7DaysPct: pct, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 };
+              }
             }
           } catch (e) {}
         }
@@ -3521,6 +3929,7 @@
           dueItems: hydratedDue,
           lessonAssignments: hydratedLessons,
           subjectCatalog,
+          knownKanjiMap,
           levelRadicals,
           levelKanji,
           srsSpread: spread,
@@ -3530,6 +3939,7 @@
             passed: String(passedTotal),
             days: user.started_at ? String(Math.max(1, Math.floor((Date.now() - new Date(user.started_at).getTime()) / 86400000))) : '—'
           },
+          correctReviews: fallbackCorrectReviews,
           statsSource: 'derived'
         };
 
@@ -3779,6 +4189,27 @@
         if (s.passed != null && s.passed !== '') appData.stats.passed = String(s.passed);
         if (s.days != null && s.days !== '') appData.stats.days = String(s.days);
       }
+      if (payload.correctReviews && typeof payload.correctReviews === 'object') {
+        const cr = payload.correctReviews;
+        appData.correctReviews = {
+          past7DaysPct: typeof cr.past7DaysPct === 'number' && Number.isFinite(cr.past7DaysPct) ? cr.past7DaysPct : null,
+          previousPeriodPct: typeof cr.previousPeriodPct === 'number' && Number.isFinite(cr.previousPeriodPct) ? cr.previousPeriodPct : null,
+          exact: Boolean(cr.exact),
+          learningZoneMin: typeof cr.learningZoneMin === 'number' ? cr.learningZoneMin : 85,
+          learningZoneMax: typeof cr.learningZoneMax === 'number' ? cr.learningZoneMax : 95
+        };
+      } else if (payload.stats && typeof payload.stats.accuracy === 'string') {
+        const m = payload.stats.accuracy.match(/(\d+(?:\.\d+)?)/);
+        if (m) {
+          appData.correctReviews = {
+            past7DaysPct: Number(m[1]),
+            previousPeriodPct: null,
+            exact: false,
+            learningZoneMin: 85,
+            learningZoneMax: 95
+          };
+        }
+      }
       if (payload.amPm && typeof payload.amPm === 'object') {
         const dateKey = payload.amPm.date || payload.date || getLocalDateKey();
         const day = ensureTodayRhythm(dateKey);
@@ -3986,6 +4417,9 @@
         lastRenderedSubjectId = null;
         resetImeState();
       }
+      if (name !== 'runner' && name !== 'lesson-study') {
+        stopContextSentenceAudio();
+      }
 
       if (!isInitial && target) {
         playAnim(target, 'view-enter');
@@ -4059,6 +4493,74 @@
       saveConfig();
       syncLessonBatchControls();
       renderDashboard();
+    }
+
+    function renderCorrectReviewsCard() {
+      const svg = $('cr-gauge-svg');
+      const pctEl = $('cr-pct');
+      const pillEl = $('cr-zone-pill');
+      const approxEl = $('cr-approx-tag');
+      const prevEl = $('cr-prev-pct');
+      if (!svg || !pctEl || !pillEl || !prevEl) return;
+
+      const cr = appData.correctReviews || {};
+      const pct = typeof cr.past7DaysPct === 'number' && Number.isFinite(cr.past7DaysPct) ? cr.past7DaysPct : null;
+      const prevPct = typeof cr.previousPeriodPct === 'number' && Number.isFinite(cr.previousPeriodPct) ? cr.previousPeriodPct : null;
+      const zoneMin = typeof cr.learningZoneMin === 'number' ? cr.learningZoneMin : 85;
+      const zoneMax = typeof cr.learningZoneMax === 'number' ? cr.learningZoneMax : 95;
+      const filledCount = pct == null ? 0 : Math.min(20, Math.max(0, Math.round(pct / 5)));
+
+      const cx = 110;
+      const cy = 108;
+      const rOuter = 94;
+      const rInner = 64;
+      const totalSegs = 20;
+      const gapDeg = 1.6;
+      const segSpan = 180 / totalSegs;
+      const rad = (deg) => (deg * Math.PI) / 180;
+      const pt = (r, deg) => [cx + r * Math.cos(rad(deg)), cy - r * Math.sin(rad(deg))];
+
+      let paths = '';
+      for (let i = 0; i < totalSegs; i++) {
+        const a0 = 180 - i * segSpan - gapDeg / 2;
+        const a1 = 180 - (i + 1) * segSpan + gapDeg / 2;
+        const [x1, y1] = pt(rOuter, a0);
+        const [x2, y2] = pt(rOuter, a1);
+        const [x3, y3] = pt(rInner, a1);
+        const [x4, y4] = pt(rInner, a0);
+        const isZone = i === 17 || i === 18;
+        const isFilled = i < filledCount;
+        let fill = '#e2e8f0';
+        let stroke = 'none';
+        let sw = '0';
+        if (isFilled) {
+          fill = '#43a047';
+          if (isZone) { stroke = '#15803d'; sw = '1.2'; }
+        } else if (isZone) {
+          fill = '#ffffff';
+          stroke = '#43a047';
+          sw = '1.8';
+        }
+        paths += `<path class="cr-seg${isFilled ? ' filled' : ''}${isZone ? ' zone' : ''}" data-seg="${i}" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rOuter} ${rOuter} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L ${x3.toFixed(1)} ${y3.toFixed(1)} A ${rInner} ${rInner} 0 0 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      }
+      paths += `<text x="${cx}" y="${cy - 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Target</text>`;
+      paths += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="13" font-weight="800" fill="#166534">${zoneMin}–${zoneMax}%</text>`;
+      svg.innerHTML = paths;
+
+      pctEl.textContent = pct != null ? `${pct.toFixed(2)}%` : '—';
+      prevEl.textContent = prevPct != null ? `${prevPct.toFixed(2)}%` : '—';
+      if (approxEl) approxEl.classList.toggle('hidden', pct == null || Boolean(cr.exact));
+
+      if (pct == null) {
+        pillEl.textContent = 'No 7-day data yet';
+        pillEl.classList.remove('in-zone');
+      } else if (pct >= zoneMin && pct <= zoneMax) {
+        pillEl.textContent = "You're in The Learning Zone!";
+        pillEl.classList.add('in-zone');
+      } else {
+        pillEl.textContent = "You're outside The Learning Zone!";
+        pillEl.classList.remove('in-zone');
+      }
     }
 
     function renderDashboard() {
@@ -4167,6 +4669,9 @@
       $('srs-master').textContent = appData.srsSpread.master;
       $('srs-enlightened').textContent = appData.srsSpread.enlightened;
       $('srs-burned').textContent = appData.srsSpread.burned;
+
+      // Correct Reviews Card (WaniKani-style)
+      renderCorrectReviewsCard();
 
       // Study Stats
       $('stat-today').textContent = appData.stats.today;
@@ -4427,6 +4932,10 @@
     function applyLocalReviewUpdate(item, newStage) {
       appData.dueItems = appData.dueItems.filter((d) => d.assignmentId !== item.assignmentId);
       appData.stats.today = (appData.stats.today || 0) + 1;
+      if (item.object === 'kanji' && item.characters) {
+        if (!appData.knownKanjiMap || typeof appData.knownKanjiMap !== 'object') appData.knownKanjiMap = {};
+        appData.knownKanjiMap[item.characters] = { subjectId: item.subjectId, srsStage: newStage };
+      }
       const bucket = (st) => st <= 4 ? 'apprentice' : st <= 6 ? 'guru' : st === 7 ? 'master' : st === 8 ? 'enlightened' : 'burned';
       const oldB = bucket(item.srsStage || 1);
       const newB = bucket(newStage);
@@ -5169,9 +5678,33 @@
         subh.textContent = 'Context Sentences';
         const list = document.createElement('div');
         list.className = 'context-list';
+        const canPlayCtxAudio = isLessonStudy ? true : canPlayAudioForCurrentStep();
         item.contextSentences.forEach((pair) => {
           const p = document.createElement('div');
-          p.innerHTML = `<div class="context-ja">${escapeHtml(pair.ja || '')}</div><div class="context-en">${escapeHtml(pair.en || '')}</div>`;
+          const jaDiv = document.createElement('div');
+          jaDiv.className = 'context-ja';
+          const jaText = pair.ja || '';
+          jaDiv.appendChild(renderHighlightedContextSentence(jaText, appData.knownKanjiMap));
+
+          const audBtn = document.createElement('button');
+          audBtn.type = 'button';
+          audBtn.className = 'ctx-audio-btn';
+          audBtn.setAttribute('aria-label', 'Play context sentence audio');
+          audBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"></path></svg>`;
+          if (!canPlayCtxAudio) {
+            audBtn.disabled = true;
+            audBtn.title = 'Audio unlocks after the Reading step';
+          } else {
+            audBtn.title = 'Play sentence audio';
+            audBtn.addEventListener('click', () => playContextSentenceAudio(jaText, audBtn));
+          }
+          jaDiv.appendChild(audBtn);
+
+          const enDiv = document.createElement('div');
+          enDiv.className = 'context-en';
+          enDiv.textContent = pair.en || '';
+
+          p.append(jaDiv, enDiv);
           list.appendChild(p);
         });
         ctxBody.append(subh, list);
@@ -5220,6 +5753,8 @@
       if (epInp) epInp.value = appConfig.statsEndpointUrl || '';
       $('chk-paired-mode').checked = Boolean(appConfig.pairedMode);
       $('chk-autoplay-audio').checked = Boolean(appConfig.autoPlayAudio);
+      const ctxEngineSel = $('setting-ctx-audio-engine');
+      if (ctxEngineSel) ctxEngineSel.value = appConfig.contextAudioEngine === 'browser' ? 'browser' : 'google';
       $('chk-dry-run').checked = Boolean(appConfig.dryRun);
       syncLessonBatchControls();
       syncAmPmControls();
@@ -5656,6 +6191,10 @@
         appConfig.autoPlayAudio = e.target.checked;
         saveConfig();
       });
+      on('setting-ctx-audio-engine', 'change', (e) => {
+        appConfig.contextAudioEngine = e.target.value === 'browser' ? 'browser' : 'google';
+        saveConfig();
+      });
       on('chk-dry-run', 'change', (e) => {
         appConfig.dryRun = e.target.checked;
         saveConfig();
@@ -5760,8 +6299,13 @@
       getSessionWindow,
       recordRhythmCompletion,
       getDefaultInfoCollapsedMap,
+      renderHighlightedContextSentence,
+      splitJapaneseTtsChunks,
+      renderCorrectReviewsCard,
       getState: () => ({
         appConfig: { ...appConfig },
+        knownKanjiMap: { ...(appData.knownKanjiMap || {}) },
+        correctReviews: { ...(appData.correctReviews || {}) },
         imeState: { ...imeState },
         answerState,
         eyeRevealedForStep,

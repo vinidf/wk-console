@@ -96,4 +96,57 @@ test.describe('Paired Review Flow, Draft Persistence & Lv. 20 Lesson Batching', 
     await page.locator('#view-dashboard').waitFor({ state: 'visible' });
     await expect(capAll).toHaveClass(/active/);
   });
+
+  test('Context sentences highlight Guru+ kanji, dim unknown kanji, add inline audio with anti-spoiler lock, and persist engine', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    // Unit-check highlight helper directly (Guru+ pink vs Apprentice/unknown gray vs kana plain)
+    const fragInfo = await page.evaluate(() => {
+      const frag = window.__KANIPLUS_TEST__.renderHighlightedContextSentence('大人と水曜', {
+        '大': { subjectId: 301, srsStage: 6 },
+        '人': { subjectId: 302, srsStage: 5 },
+        '水': { subjectId: 102, srsStage: 3 }
+      });
+      const div = document.createElement('div');
+      div.appendChild(frag);
+      return {
+        known: Array.from(div.querySelectorAll('.ctx-kanji.known')).map((el) => el.textContent),
+        unknown: Array.from(div.querySelectorAll('.ctx-kanji.unknown')).map((el) => el.textContent),
+        text: div.textContent
+      };
+    });
+    expect(fragInfo.known).toEqual(['大', '人']);
+    expect(fragInfo.unknown).toEqual(['水', '曜']);
+    expect(fragInfo.text).toBe('大人と水曜');
+
+    // Chunk splitter sanity check
+    const chunks = await page.evaluate(() => window.__KANIPLUS_TEST__.splitJapaneseTtsChunks('あ'.repeat(40) + '。' + 'い'.repeat(40) + '。', 50));
+    expect(chunks.length).toBe(2);
+
+    // Settings audio engine persists across reload
+    await page.locator('#btn-header-settings').click();
+    await page.locator('#setting-ctx-audio-engine').selectOption('browser');
+    await page.locator('#btn-close-modal').click();
+    await page.reload();
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    const savedEngine = await page.evaluate(() => window.__KANIPLUS_TEST__.getState().appConfig.contextAudioEngine);
+    expect(savedEngine).toBe('browser');
+
+    // In Review Step 1 (Meaning) for vocab with context sentences, inline audio btn is disabled (anti-spoiler)
+    await page.locator('#btn-start-reviews').click();
+    await page.locator('#view-runner').waitFor({ state: 'visible' });
+    const hasVocabWithCtx = await page.evaluate(() => {
+      const s = window.__KANIPLUS_TEST__.getState();
+      return Boolean(s.currentCard && s.currentCard.item.contextSentences && s.currentCard.item.contextSentences.length);
+    });
+    if (hasVocabWithCtx) {
+      await page.locator('#btn-tb-info').click();
+      await page.locator('#info-accordion-root .info-acc').first().waitFor({ state: 'visible' });
+      const ctxBtn = page.locator('#info-accordion-root .ctx-audio-btn').first();
+      await expect(ctxBtn).toBeDisabled();
+    }
+  });
 });

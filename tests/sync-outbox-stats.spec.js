@@ -116,4 +116,56 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
     await page.waitForFunction(() => window.__KANIPLUS_TEST__.getState().outbox.length === 0);
     expect(postedReviews.length).toBeGreaterThanOrEqual(2);
   });
+
+  test('renders WaniKani-style Correct Reviews card in demo mode and from endpoint payload', async ({ page }) => {
+    // 1. Demo mode (87.50%, inside 85-95% Learning Zone, previous period 74.89%)
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    await expect(page.locator('#cr-gauge-svg .cr-seg')).toHaveCount(20);
+    await expect(page.locator('#cr-gauge-svg .cr-seg.zone')).toHaveCount(2);
+    await expect(page.locator('#cr-pct')).toHaveText('87.50%');
+    await expect(page.locator('#cr-prev-pct')).toHaveText('74.89%');
+    await expect(page.locator('#cr-zone-pill')).toHaveText("You're in The Learning Zone!");
+    await expect(page.locator('#cr-zone-pill')).toHaveClass(/in-zone/);
+
+    // 2. Endpoint payload (72.66%, outside Learning Zone, 15 filled segments)
+    const install = buildMockWkRoutes();
+    await install(page);
+    await page.route('**/api/kaniplus/stats', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          stats: { today: 32, accuracy: '73%', passed: '1221', days: '398' },
+          correctReviews: {
+            past7DaysPct: 72.66,
+            previousPeriodPct: 74.89,
+            exact: true,
+            learningZoneMin: 85,
+            learningZoneMax: 95
+          },
+          source: 'endpoint'
+        })
+      });
+    });
+
+    await page.addInitScript(() => {
+      localStorage.setItem('wk_paired_cfg_v106', JSON.stringify({
+        mode: 'live',
+        token: 'test-token-1234',
+        statsEndpointUrl: 'https://func-expcat-de4c10.azurewebsites.net/api/kaniplus/stats'
+      }));
+    });
+
+    await page.goto('/index.html');
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(page.locator('#cr-pct')).toHaveText('72.66%');
+    await expect(page.locator('#cr-prev-pct')).toHaveText('74.89%');
+    await expect(page.locator('#cr-zone-pill')).toHaveText("You're outside The Learning Zone!");
+    await expect(page.locator('#cr-zone-pill')).not.toHaveClass(/in-zone/);
+    await expect(page.locator('#cr-gauge-svg .cr-seg.filled')).toHaveCount(15);
+  });
 });
