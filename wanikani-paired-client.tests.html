@@ -907,6 +907,15 @@
     return u.origin !== origin;
   }
 
+  function getDefaultInfoCollapsedMap(step) {
+    return {
+      meaning: step !== 'meaning',
+      reading: step !== 'reading',
+      context: true,
+      composition: true
+    };
+  }
+
   /* =========================================================================
      3. UNIT & ACCEPTANCE TEST SUITES
      ========================================================================= */
@@ -1031,6 +1040,20 @@
       assert.equal(rErr.status, 'incorrect');
       assert.notIncludes(rErr.message, 'すい');
       assert.notIncludes(rErr.message, 'みず');
+    });
+
+    it('expands only the active step accordion in Item Info (Meaning vs Reading focus)', () => {
+      const onMeaning = getDefaultInfoCollapsedMap('meaning');
+      assert.equal(onMeaning.meaning, false, 'Meaning expanded on meaning step');
+      assert.equal(onMeaning.reading, true, 'Reading collapsed on meaning step to avoid spoilers');
+      assert.equal(onMeaning.context, true);
+      assert.equal(onMeaning.composition, true);
+
+      const onReading = getDefaultInfoCollapsedMap('reading');
+      assert.equal(onReading.reading, false, 'Reading expanded on reading step');
+      assert.equal(onReading.meaning, true, 'Meaning collapsed on reading step');
+      assert.equal(onReading.context, true);
+      assert.equal(onReading.composition, true);
     });
   });
 
@@ -1544,6 +1567,24 @@
       const feedback = doc.getElementById('runner-feedback');
       const fbText = feedback ? feedback.textContent.toLowerCase() : '';
       assert.notIncludes(fbText, 'correct answer:', 'Error feedback must not spoil the answer');
+
+      // Open Item Info and verify active step section is expanded while opposite section is collapsed
+      const infoBtn = doc.getElementById('btn-tb-info');
+      if (infoBtn && !infoBtn.disabled) {
+        infoBtn.click();
+        await wait(120);
+        const qKind = (doc.getElementById('qbar-kind') && doc.getElementById('qbar-kind').textContent || '').toLowerCase();
+        const activeKey = qKind.includes('reading') ? 'reading' : 'meaning';
+        const otherKey = activeKey === 'reading' ? 'meaning' : 'reading';
+        const activeSec = doc.querySelector('#info-accordion-root .info-acc[data-section="' + activeKey + '"]');
+        assert.ok(activeSec && !activeSec.classList.contains('collapsed'), 'Active step section should start expanded');
+        const otherSec = doc.querySelector('#info-accordion-root .info-acc[data-section="' + otherKey + '"]');
+        if (otherSec) {
+          assert.ok(otherSec.classList.contains('collapsed'), 'Opposite section should start collapsed');
+          otherSec.querySelector('.info-acc-head').click();
+          assert.ok(!otherSec.classList.contains('collapsed'), 'Collapsed section expands on click');
+        }
+      }
 
       // Return home
       const homeBtn = doc.getElementById('btn-runner-home') || doc.getElementById('btn-exit-runner');

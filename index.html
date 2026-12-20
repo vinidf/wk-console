@@ -2121,7 +2121,10 @@
     <div id="drawer-info" class="runner-drawer hidden">
       <div class="drawer-head">
         <h3>Item Info</h3>
-        <button id="btn-close-info" class="btn btn-sm" type="button">Close</button>
+        <div style="display:flex;gap:6px;">
+          <button id="btn-info-toggle-all" class="btn btn-sm" type="button">Show All</button>
+          <button id="btn-close-info" class="btn btn-sm" type="button">Close</button>
+        </div>
       </div>
       <div id="info-accordion-root"></div>
     </div>
@@ -2451,6 +2454,7 @@
     let answerState = 'idle'; // 'idle' | 'correct' | 'incorrect'
     let eyeRevealedForStep = false;
     let selectedCompId = null;
+    let infoCollapsedMap = null;
 
     let studyBatch = [];
     let studyIndex = 0;
@@ -4461,6 +4465,7 @@
       answerState = 'idle';
       eyeRevealedForStep = false;
       selectedCompId = null;
+      infoCollapsedMap = null;
       resetImeState();
 
       currentCard = pickNextCard();
@@ -4708,19 +4713,51 @@
         .replace(/&lt;reading&gt;(.*?)&lt;\/reading&gt;/g, '<span class="wk-tag-reading">$1</span>');
     }
 
-    function createAccordionSection(title, bodyEl) {
+    function getDefaultInfoCollapsedMap(step) {
+      return {
+        meaning: step !== 'meaning',
+        reading: step !== 'reading',
+        context: true,
+        composition: true
+      };
+    }
+
+    function updateInfoToggleAllBtn() {
+      const btn = $('btn-info-toggle-all');
+      const root = $('info-accordion-root');
+      if (!btn || !root) return;
+      const secs = Array.from(root.querySelectorAll('.info-acc'));
+      if (secs.length <= 1) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      const anyCollapsed = secs.some((s) => s.classList.contains('collapsed'));
+      btn.textContent = anyCollapsed ? 'Show All' : 'Focus';
+    }
+
+    function createAccordionSection(title, bodyEl, opts = {}) {
       const sec = document.createElement('div');
-      sec.className = 'info-acc';
+      const isCollapsed = Boolean(opts.collapsed);
+      sec.className = isCollapsed ? 'info-acc collapsed' : 'info-acc';
+      if (opts.sectionKey) sec.dataset.section = opts.sectionKey;
       const head = document.createElement('button');
       head.type = 'button';
       head.className = 'info-acc-head';
+      head.setAttribute('aria-expanded', String(!isCollapsed));
       head.innerHTML = `
         <span class="info-acc-title">${escapeHtml(title)}</span>
         <svg class="info-acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       `;
-      head.addEventListener('click', () => sec.classList.toggle('collapsed'));
+      head.addEventListener('click', () => {
+        const nextCollapsed = sec.classList.toggle('collapsed');
+        head.setAttribute('aria-expanded', String(!nextCollapsed));
+        if (typeof opts.onToggle === 'function' && opts.sectionKey) {
+          opts.onToggle(opts.sectionKey, nextCollapsed);
+        }
+      });
       bodyEl.className = 'info-acc-body';
       const inner = document.createElement('div');
       inner.className = 'info-acc-inner';
@@ -4737,6 +4774,13 @@
       const selCompId = opts.selectedCompId || null;
       const onSelectComp = opts.onSelectComp || (() => {});
       const isLoadingComp = Boolean(opts.isLoadingComp);
+      const collapsedMap = (!isLessonStudy && opts.collapsedMap) ? opts.collapsedMap : null;
+      const onToggleSection = opts.onToggleSection || null;
+      const accOpts = (sectionKey) => ({
+        sectionKey,
+        collapsed: Boolean(collapsedMap && collapsedMap[sectionKey]),
+        onToggle: onToggleSection
+      });
       const noteObj = localNotes[item.subjectId] || { synonyms: [], note: '', readingNote: '' };
 
       const buildCompositionSection = () => {
@@ -4812,7 +4856,7 @@
         });
 
         compBody.append(grid, previewBox);
-        return createAccordionSection(title, compBody);
+        return createAccordionSection(title, compBody, accOpts('composition'));
       };
 
       if (isLessonStudy) {
@@ -4930,7 +4974,7 @@
         meanBody.appendChild(noteWrap);
       }
 
-      root.appendChild(createAccordionSection(item.object === 'radical' ? 'Name' : 'Meaning', meanBody));
+      root.appendChild(createAccordionSection(item.object === 'radical' ? 'Name' : 'Meaning', meanBody, accOpts('meaning')));
 
       // READING
       if (item.object !== 'radical' && item.readings && item.readings.length > 0) {
@@ -4997,7 +5041,7 @@
           readBody.appendChild(rNoteWrap);
         }
 
-        root.appendChild(createAccordionSection('Reading', readBody));
+        root.appendChild(createAccordionSection('Reading', readBody, accOpts('reading')));
       }
 
       // CONTEXT SENTENCES
@@ -5014,7 +5058,7 @@
           list.appendChild(p);
         });
         ctxBody.append(subh, list);
-        root.appendChild(createAccordionSection('Context', ctxBody));
+        root.appendChild(createAccordionSection('Context', ctxBody, accOpts('context')));
       }
 
       if (!isLessonStudy) {
@@ -5027,15 +5071,25 @@
       if (!currentCard) return;
       const root = $('info-accordion-root');
       if (!root) return;
+      if (!infoCollapsedMap) {
+        infoCollapsedMap = getDefaultInfoCollapsedMap(currentCard.step);
+      }
       root.innerHTML = '';
       renderSubjectDetailsInto(root, currentCard.item, {
         isLessonStudy: false,
         selectedCompId,
         isLoadingComp,
+        collapsedMap: infoCollapsedMap,
+        onToggleSection: (key, collapsed) => {
+          if (!infoCollapsedMap) infoCollapsedMap = getDefaultInfoCollapsedMap(currentCard.step);
+          infoCollapsedMap[key] = collapsed;
+          updateInfoToggleAllBtn();
+        },
         onSelectComp: (cid) => {
           selectedCompId = selectedCompId === cid ? null : cid;
         }
       });
+      updateInfoToggleAllBtn();
     }
 
     /* =========================================================================
@@ -5355,6 +5409,24 @@
       });
 
       on('btn-tb-audio', 'click', playCurrentAudio);
+      on('btn-info-toggle-all', 'click', () => {
+        if (!currentCard) return;
+        const root = $('info-accordion-root');
+        if (!root) return;
+        const secs = Array.from(root.querySelectorAll('.info-acc'));
+        const anyCollapsed = secs.some((s) => s.classList.contains('collapsed'));
+        infoCollapsedMap = anyCollapsed
+          ? { meaning: false, reading: false, context: false, composition: false }
+          : getDefaultInfoCollapsedMap(currentCard.step);
+        secs.forEach((sec) => {
+          const key = sec.dataset.section;
+          const nextCollapsed = Boolean(key && infoCollapsedMap[key]);
+          sec.classList.toggle('collapsed', nextCollapsed);
+          const head = sec.querySelector('.info-acc-head');
+          if (head) head.setAttribute('aria-expanded', String(!nextCollapsed));
+        });
+        updateInfoToggleAllBtn();
+      });
       on('btn-close-info', 'click', closeAllDrawers);
       on('btn-close-recent', 'click', closeAllDrawers);
       on('btn-close-kana', 'click', closeAllDrawers);
