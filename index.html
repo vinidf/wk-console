@@ -1230,6 +1230,8 @@
 
     #answer-form.shake {
       animation: wk-shake 0.36s ease;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
     }
 
     @keyframes wk-shake {
@@ -2085,7 +2087,7 @@
         </button>
       </form>
 
-      <div id="runner-feedback" class="runner-feedback"></div>
+      <div id="runner-feedback" class="runner-feedback" role="status" aria-live="polite"></div>
 
       <!-- 5-Button WaniKani Toolbar -->
       <div class="runner-toolbar">
@@ -2464,7 +2466,7 @@
     let localNotes = {};
     let debugLogs = [];
     let syncPillTimer = null;
-    const imeState = { composing: false, nativeComposing: false, echoPrefix: '', echoKana: '' };
+    const imeState = { composing: false, nativeComposing: false, echoPrefix: '', echoRem: '', echoKana: '' };
     let lockedAnswerValue = '';
     let lastRenderedSubjectId = null;
     let currentViewName = null;
@@ -2893,11 +2895,16 @@
       return /[\u3040-\u30ff\u4e00-\u9fff]/.test(str || '');
     }
 
+    function clearImeEcho() {
+      imeState.echoPrefix = '';
+      imeState.echoRem = '';
+      imeState.echoKana = '';
+    }
+
     function resetImeState() {
       imeState.composing = false;
       imeState.nativeComposing = false;
-      imeState.echoPrefix = '';
-      imeState.echoKana = '';
+      clearImeEcho();
       lockedAnswerValue = '';
     }
 
@@ -2914,21 +2921,21 @@
           inp.value = norm;
           try { inp.setSelectionRange(cursor, cursor); } catch (_) {}
         }
-        imeState.echoPrefix = '';
-        imeState.echoKana = '';
+        clearImeEcho();
         return;
       }
 
       const inputType = (e && e.inputType) || '';
       if (inputType === 'deleteContentBackward' || inputType === 'deleteContentForward' || inputType === 'insertFromPaste') {
-        imeState.echoPrefix = '';
-        imeState.echoKana = '';
+        clearImeEcho();
       }
 
       const isCompEvent = Boolean((e && (e.isComposing || inputType === 'insertCompositionText')) || imeState.composing);
       let strippedEcho = false;
 
-      // Guard against Samsung Keyboard / Android stale-buffer echoes on composition updates
+      // Guard against Samsung Keyboard / Android stale-buffer echoes on composition updates.
+      // Track echoRem (unconverted ASCII still visible in the field, e.g. the second "t" in "けっt")
+      // so normal Android updates like "けっte" are never mistaken for a stale echo of the consumed "t".
       if ((inputType === 'insertCompositionText' || (e && e.isComposing)) && imeState.echoPrefix) {
         const beforeEcho = val.slice(0, cursor);
         const am = beforeEcho.match(/([a-zA-Z'\-]+)$/);
@@ -2936,18 +2943,33 @@
           const asciiRun = am[1];
           const asciiLow = asciiRun.toLowerCase();
           const kanaBefore = beforeEcho.slice(0, cursor - asciiRun.length);
-          if (kanaBefore === imeState.echoKana && asciiLow.startsWith(imeState.echoPrefix) && asciiRun.length > imeState.echoPrefix.length) {
+          const expectedEcho = imeState.echoPrefix + imeState.echoRem;
+          const isForwardEcho =
+            kanaBefore === imeState.echoKana &&
+            asciiLow.startsWith(expectedEcho) &&
+            asciiRun.length > expectedEcho.length;
+          const isBackspaceEcho =
+            kanaBefore === imeState.echoKana &&
+            imeState.echoRem.length > 0 &&
+            asciiLow.startsWith(imeState.echoPrefix) &&
+            asciiRun.length > imeState.echoPrefix.length &&
+            asciiRun.length < expectedEcho.length &&
+            imeState.echoRem.startsWith(asciiLow.slice(imeState.echoPrefix.length));
+          const isNoopEcho =
+            kanaBefore === imeState.echoKana &&
+            imeState.echoRem.length > 0 &&
+            asciiLow === imeState.echoRem;
+
+          if (isForwardEcho || isBackspaceEcho) {
             const stripped = asciiRun.slice(imeState.echoPrefix.length);
             val = kanaBefore + stripped + val.slice(cursor);
             cursor = kanaBefore.length + stripped.length;
             strippedEcho = true;
-          } else if (!asciiLow.startsWith(imeState.echoPrefix)) {
-            imeState.echoPrefix = '';
-            imeState.echoKana = '';
+          } else if (!isNoopEcho) {
+            clearImeEcho();
           }
         } else {
-          imeState.echoPrefix = '';
-          imeState.echoKana = '';
+          clearImeEcho();
         }
       }
 
@@ -2970,15 +2992,18 @@
       if (converted !== seg || val !== inp.value) {
         if (isCompEvent) {
           const remMatch = converted.match(/([a-zA-Z'\-]+)$/);
+          const remAscii = remMatch ? remMatch[1].toLowerCase() : '';
           const remLen = remMatch ? remMatch[1].length : 0;
           const consumedAscii = seg.slice(0, Math.max(0, seg.length - remLen)).toLowerCase();
           if (consumedAscii && /^[a-z'\-]+$/.test(consumedAscii)) {
             imeState.echoPrefix = strippedEcho ? (imeState.echoPrefix + consumedAscii) : consumedAscii;
+            imeState.echoRem = remAscii;
             imeState.echoKana = head + (remLen ? converted.slice(0, -remLen) : converted);
+          } else if (strippedEcho && imeState.echoPrefix) {
+            imeState.echoRem = remAscii;
           }
         } else if (converted !== seg) {
-          imeState.echoPrefix = '';
-          imeState.echoKana = '';
+          clearImeEcho();
         }
 
         const newVal = head + converted + tail;
@@ -3012,12 +3037,58 @@
       return s.toLowerCase().trim().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ');
     }
 
+    function formatReadingType(type) {
+      if (type === 'onyomi') return "on'yomi";
+      if (type === 'kunyomi') return "kun'yomi";
+      if (type === 'nanori') return 'nanori';
+      return '';
+    }
+
+    const SINGLE_N_VOWEL_Y_MAP = {
+      'にゃ': 'んや', 'にゅ': 'んゆ', 'にょ': 'んよ',
+      'な': 'んあ', 'に': 'んい', 'ぬ': 'んう', 'ね': 'んえ', 'の': 'んお'
+    };
+
+    function matchesWithSingleNExpansion(inputHira, targetHira) {
+      if (!inputHira || !targetHira || inputHira === targetHira) return false;
+      const maxLen = Math.max(inputHira.length, targetHira.length) + 4;
+      const memo = new Set();
+      function dfs(i, j) {
+        if (i === inputHira.length && j === targetHira.length) return true;
+        if (i > inputHira.length || j > targetHira.length || memo.size > maxLen * 8) return false;
+        const key = `${i}:${j}`;
+        if (memo.has(key)) return false;
+        memo.add(key);
+
+        if (inputHira[i] === targetHira[j] && dfs(i + 1, j + 1)) return true;
+
+        if (i + 1 < inputHira.length) {
+          const pair = inputHira.slice(i, i + 2);
+          const rep = SINGLE_N_VOWEL_Y_MAP[pair];
+          if (rep && targetHira.startsWith(rep, j) && dfs(i + 2, j + rep.length)) return true;
+        }
+        const single = inputHira[i];
+        const rep = SINGLE_N_VOWEL_Y_MAP[single];
+        if (rep && targetHira.startsWith(rep, j) && dfs(i + 1, j + rep.length)) return true;
+        return false;
+      }
+      return dfs(0, 0);
+    }
+
     function gradeMeaning(input, item) {
-      const norm = normalizeMeaning(input);
+      const raw = String(input || '');
+      if (isJapaneseChars(raw)) {
+        return { status: 'shake', msg: 'WaniKani is looking for the meaning in English, not the reading.' };
+      }
+      const norm = normalizeMeaning(raw);
       if (!norm) return { status: 'shake', msg: 'Please enter a meaning.' };
       const localSyns = (localNotes[item.subjectId] && localNotes[item.subjectId].synonyms) || [];
+      const aux = Array.isArray(item.auxiliaryMeanings) ? item.auxiliaryMeanings : [];
+      const whitelist = aux.filter((a) => a && a.type === 'whitelist').map((a) => a.meaning);
+      const blacklist = aux.filter((a) => a && a.type === 'blacklist').map((a) => normalizeMeaning(a.meaning)).filter(Boolean);
       const accepted = [
         ...(item.meanings || []).filter((m) => m.accepted !== false).map((m) => m.meaning),
+        ...whitelist,
         ...(item.userSynonyms || []),
         ...localSyns
       ].map(normalizeMeaning).filter(Boolean);
@@ -3025,29 +3096,70 @@
       for (const ans of accepted) {
         if (norm === ans) return { status: 'correct' };
       }
+      if (blacklist.includes(norm)) {
+        return { status: 'incorrect' };
+      }
       for (const ans of accepted) {
         const tol = ans.length <= 3 ? 0 : (ans.length <= 7 ? 1 : 2);
         if (tol > 0 && levenshtein(norm, ans) <= tol) {
-          return { status: 'correct', msg: 'Accepted with minor typo.' };
+          return { status: 'correct', msg: 'Your answer was a bit off — check your spelling.' };
         }
       }
+
+      const pos = Array.isArray(item.partsOfSpeech) ? item.partsOfSpeech : [];
+      const isVerb = pos.some((p) => /verb/i.test(String(p || '')));
+      if (isVerb && !norm.startsWith('to ') && accepted.includes(`to ${norm}`)) {
+        return { status: 'shake', msg: "Make sure to include 'to' for verbs." };
+      }
+
+      const readings = Array.isArray(item.readings) ? item.readings : [];
+      if (readings.length > 0 && /^[a-zA-Z'\-\s]+$/.test(raw.trim())) {
+        const asHira = katakanaToHiragana(convertRomajiToHiragana(raw.trim().replace(/\s+/g, ''), true));
+        if (/^[\u3040-\u309fー]+$/.test(asHira)) {
+          const allReadings = readings.map((r) => katakanaToHiragana(r.reading));
+          if (allReadings.includes(asHira)) {
+            return { status: 'shake', msg: "That's the reading! WaniKani is looking for the meaning." };
+          }
+        }
+      }
+
       return { status: 'incorrect' };
     }
 
     function gradeReading(input, item) {
-      const hira = katakanaToHiragana(convertRomajiToHiragana(input.trim(), true));
+      const hira = katakanaToHiragana(convertRomajiToHiragana(String(input || '').trim(), true));
       if (!hira) return { status: 'shake', msg: 'Please enter a reading in kana.' };
+      if (/[\u4e00-\u9fff]/.test(hira)) {
+        return { status: 'shake', msg: 'Please enter the reading in hiragana, not kanji.' };
+      }
       if (!/^[\u3040-\u309fー]+$/.test(hira)) {
-        return { status: 'shake', msg: 'Reading must be in hiragana.' };
+        return { status: 'shake', msg: 'Check your typing — reading must be in hiragana.' };
       }
       const readings = item.readings || [];
-      const accepted = readings.filter((r) => r.accepted !== false).map((r) => katakanaToHiragana(r.reading));
+      const acceptedObjs = readings.filter((r) => r.accepted !== false);
+      const accepted = acceptedObjs.map((r) => katakanaToHiragana(r.reading));
       if (accepted.includes(hira)) return { status: 'correct' };
 
-      const other = readings.filter((r) => r.accepted === false).map((r) => katakanaToHiragana(r.reading));
-      if (other.includes(hira)) {
-        return { status: 'shake', msg: 'WaniKani is looking for the other kanji reading.' };
+      if (item.object === 'kanji') {
+        const otherMatch = readings.find((r) => r.accepted === false && katakanaToHiragana(r.reading) === hira);
+        if (otherMatch) {
+          const expectedObj = acceptedObjs.find((r) => r.primary) || acceptedObjs[0];
+          const expectedLabel = expectedObj ? formatReadingType(expectedObj.type) : '';
+          const matchedLabel = formatReadingType(otherMatch.type);
+          if (expectedLabel && matchedLabel && expectedLabel !== matchedLabel) {
+            return { status: 'shake', msg: `WaniKani is looking for the ${expectedLabel} reading.` };
+          }
+          if (expectedLabel) {
+            return { status: 'shake', msg: `WaniKani is looking for a different ${expectedLabel} reading.` };
+          }
+          return { status: 'shake', msg: 'WaniKani is looking for the other kanji reading.' };
+        }
       }
+
+      if (accepted.some((ans) => matchesWithSingleNExpansion(hira, ans))) {
+        return { status: 'shake', msg: "Watch your n's! Type 'nn' to enter ん before a vowel or y." };
+      }
+
       return { status: 'incorrect' };
     }
 
@@ -3216,6 +3328,9 @@
         characterImage: charImg,
         srsStage: assignment && assignment.data ? assignment.data.srs_stage : 0,
         meanings: (d.meanings || []).map((m) => ({ meaning: m.meaning, primary: m.primary, accepted: m.accepted_answer })),
+        auxiliaryMeanings: Array.isArray(d.auxiliary_meanings)
+          ? d.auxiliary_meanings.map((a) => ({ meaning: a.meaning, type: a.type }))
+          : [],
         readings: (d.readings || []).map((r) => ({ reading: r.reading, type: r.type || 'reading', primary: r.primary, accepted: r.accepted_answer })),
         meaningMnemonic: d.meaning_mnemonic || '',
         readingMnemonic: d.reading_mnemonic || '',
@@ -5311,8 +5426,7 @@
         imeState.composing = false;
         const wasNative = imeState.nativeComposing;
         imeState.nativeComposing = false;
-        imeState.echoPrefix = '';
-        imeState.echoKana = '';
+        clearImeEcho();
         applyLiveKanaConversion(e.target, e, wasNative);
       });
       on('answer-input', 'beforeinput', (e) => {
@@ -5337,6 +5451,8 @@
           if (e.target.value !== lockedAnswerValue) e.target.value = lockedAnswerValue;
           return;
         }
+        const fb = $('runner-feedback');
+        if (fb && fb.textContent) fb.textContent = '';
         applyLiveKanaConversion(e.target, e, false);
       });
 
@@ -5628,6 +5744,34 @@
         addLog('ERROR', `Init error: ${err.message}`);
       }
     }
+
+    window.__KANIPLUS_TEST__ = Object.freeze({
+      convertRomajiToHiragana,
+      katakanaToHiragana,
+      applyLiveKanaConversion,
+      resetImeState,
+      clearImeEcho,
+      gradeMeaning,
+      gradeReading,
+      parseApiSubject,
+      selectLessonBatch,
+      normalizeTimeHHMM,
+      getSessionWindow,
+      recordRhythmCompletion,
+      getDefaultInfoCollapsedMap,
+      getState: () => ({
+        appConfig: { ...appConfig },
+        imeState: { ...imeState },
+        answerState,
+        eyeRevealedForStep,
+        currentCard,
+        activeDraft,
+        outbox,
+        rhythmData,
+        infoCollapsedMap: infoCollapsedMap ? { ...infoCollapsedMap } : null,
+        statsSource
+      })
+    });
 
     window.addEventListener('DOMContentLoaded', init);
   </script>

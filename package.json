@@ -1,0 +1,13 @@
+{
+  "name": "kaniplus-tests",
+  "private": true,
+  "description": "Playwright browser & PWA test suite for KaniPlus (zero-build single-file client)",
+  "scripts": {
+    "test": "playwright test",
+    "test:mobile": "playwright test --project=mobile-chromium",
+    "test:desktop": "playwright test --project=desktop-chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0"
+  }
+}
