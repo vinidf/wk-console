@@ -1898,6 +1898,294 @@
       max-width: 90vw;
       text-align: center;
     }
+
+    /* ================= DESKTOP SCALING (MOBILE < 900px UNCHANGED) ================= */
+    @media (min-width: 900px) {
+      .header-inner {
+        max-width: 1200px;
+        padding: 14px 28px;
+        gap: 14px;
+      }
+
+      .brand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-size: 24px;
+      }
+
+      .brand-title { font-size: 20px; }
+      .brand-sub { font-size: 13.5px; }
+      .pill { font-size: 12px; padding: 3px 9px; }
+      .ampm-pill { font-size: 12px; padding: 3px 10px; }
+
+      .header-actions .btn-sm {
+        min-height: 38px;
+        padding: 7px 14px;
+        font-size: 13.5px;
+      }
+
+      .page-wrap {
+        max-width: 1200px;
+        padding: 28px 28px 44px;
+        gap: 22px;
+      }
+
+      .card {
+        padding: 24px 26px;
+        border-radius: 14px;
+      }
+
+      .card-head { margin-bottom: 16px; }
+      .card-title { font-size: 18px; }
+      .tag-source { font-size: 12px; padding: 3px 10px; }
+
+      .onboard-card {
+        max-width: 680px;
+        margin: 44px auto;
+        padding: 32px 30px;
+      }
+
+      .onboard-title { font-size: 24px; }
+      .onboard-desc { font-size: 15.5px; }
+
+      .hero-grid { gap: 22px; }
+
+      .wk-hero-card {
+        padding: 26px 28px;
+        gap: 18px;
+        border-radius: 16px;
+      }
+
+      .hero-label { font-size: 24px; }
+      .hero-sub { font-size: 14px; }
+      .hero-count { font-size: 56px; }
+
+      .lesson-batch-pill,
+      .lv20-pill {
+        min-height: 40px;
+        padding: 7px 14px;
+        font-size: 13.5px;
+      }
+
+      .cap-btn {
+        min-height: 44px;
+        font-size: 14.5px;
+      }
+
+      .btn-hero-start,
+      .btn-hero-ghost {
+        min-height: 52px;
+        font-size: 16px;
+        border-radius: 12px;
+      }
+
+      .correct-rev-card .cr-top { gap: 32px; }
+      .cr-gauge-col { flex: 0 0 240px; }
+      .cr-gauge-svg { width: 240px; height: 132px; }
+      .cr-zone-pill { font-size: 13.5px; padding: 7px 14px; max-width: 240px; }
+      .cr-title { font-size: 17px; }
+      .cr-pct { font-size: 52px; }
+      .cr-sub { font-size: 15px; }
+      .cr-footer { font-size: 15px; margin-top: 20px; padding-top: 14px; }
+
+      .prog-row { font-size: 14.5px; margin-bottom: 8px; }
+      .prog-track { height: 12px; margin-bottom: 10px; }
+      .chip-wrap { gap: 8px; }
+
+      .lvl-chip {
+        width: 38px;
+        height: 38px;
+        font-size: 19px;
+        border-radius: 8px;
+      }
+
+      .srs-grid { gap: 14px; }
+      .srs-tile { padding: 18px 14px; border-radius: 12px; }
+      .srs-num { font-size: 32px; }
+      .srs-lbl { font-size: 14px; margin-top: 4px; }
+
+      .stats-grid { gap: 14px; }
+      .stat-box { padding: 18px 14px; border-radius: 12px; }
+      .stat-val { font-size: 30px; }
+      .stat-lbl { font-size: 14px; margin-top: 4px; }
+
+      .q-row { padding: 10px 14px; font-size: 15px; }
+      .q-char { font-size: 20px; padding: 4px 10px; }
+      .app-footer { font-size: 13.5px; padding: 12px 0 20px; }
+
+      /* Review & Lesson Quiz Runner */
+      .runner-utilbar {
+        max-width: 1120px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 14px 24px 4px;
+      }
+
+      .runner-home-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+      }
+
+      .runner-stats {
+        font-size: 15px;
+        gap: 16px;
+      }
+
+      .runner-stage {
+        min-height: 220px;
+        padding: 28px 24px 32px;
+      }
+
+      .runner-char[data-len="1-2"] { font-size: clamp(5.6rem, 9vw, 7.6rem); }
+      .runner-char[data-len="3"] { font-size: clamp(4.6rem, 7.5vw, 6.2rem); }
+      .runner-char[data-len="4"] { font-size: clamp(3.8rem, 6.2vw, 5.2rem); }
+      .runner-char[data-len="5"] { font-size: clamp(3.2rem, 5.2vw, 4.4rem); }
+      .runner-char[data-len="6"] { font-size: clamp(2.8rem, 4.5vw, 3.8rem); }
+      .runner-char[data-len="7-8"] { font-size: clamp(2.3rem, 3.8vw, 3.1rem); }
+      .runner-char[data-len="9+"] { font-size: clamp(1.9rem, 3.2vw, 2.5rem); }
+      .runner-char img { height: clamp(5.2rem, 8.5vw, 7rem); }
+
+      .pair-pill {
+        margin-top: 14px;
+        padding: 5px 14px;
+        font-size: 13.5px;
+      }
+
+      .runner-qbar {
+        padding: 15px 20px;
+        font-size: 1.35rem;
+      }
+
+      .runner-controls {
+        max-width: 820px;
+        padding: 20px 24px 18px;
+      }
+
+      #answer-form {
+        height: 62px;
+        border-radius: 8px;
+      }
+
+      .ime-badge {
+        font-size: 14px;
+        padding: 4px 9px;
+        margin-left: 12px;
+      }
+
+      #answer-input {
+        font-size: 1.45rem;
+        padding: 0 12px;
+      }
+
+      #answer-submit-btn { width: 56px; }
+      .runner-feedback { font-size: 14.5px; }
+
+      .runner-toolbar {
+        gap: 12px;
+        margin-top: 14px;
+      }
+
+      .tb-btn {
+        height: 52px;
+        font-size: 18px;
+        border-radius: 8px;
+      }
+
+      .runner-drawer {
+        max-width: 820px;
+        padding: 22px 26px;
+        border-radius: 12px;
+      }
+
+      .drawer-head h3 { font-size: 19px; }
+      .info-acc-title { font-size: 20px; }
+      .info-label { font-size: 12.5px; }
+      .info-val { font-size: 16px; }
+      .info-hint-box { font-size: 15px; padding: 12px 16px; }
+      .context-ja { font-size: 18px; }
+      .context-en { font-size: 15.5px; }
+      .ctx-audio-btn { width: 30px; height: 30px; }
+
+      .comp-card {
+        min-width: 104px;
+        max-width: 136px;
+        padding: 14px 12px;
+      }
+
+      .comp-tile {
+        width: 56px;
+        height: 56px;
+        font-size: 30px;
+      }
+
+      .comp-reading { font-size: 15px; }
+      .comp-meaning { font-size: 14px; }
+
+      /* Lesson Study View */
+      .study-body-wrap,
+      .lesson-bottom-inner {
+        max-width: 860px;
+        padding: 0 24px;
+      }
+
+      .study-card {
+        padding: 24px 28px;
+        border-radius: 14px;
+      }
+
+      .study-primary-meaning { font-size: 26px; }
+      .study-primary-reading { font-size: 20px; }
+      .study-type-tag { font-size: 12.5px; padding: 3px 10px; }
+
+      .lesson-bottom-bar {
+        padding: 12px 24px calc(14px + env(safe-area-inset-bottom));
+      }
+
+      .lesson-q-chip {
+        min-width: 46px;
+        height: 38px;
+        font-size: 16px;
+      }
+
+      .lesson-nav-row .btn {
+        min-height: 48px;
+        font-size: 15.5px;
+      }
+
+      /* Settings Modal */
+      .modal-sheet { max-width: 720px; }
+      .modal-header { padding: 16px 22px; }
+      .modal-header h2 { font-size: 19px; }
+      .modal-body { padding: 20px 24px; gap: 20px; }
+      .modal-sec { padding: 18px 20px; }
+      .modal-sec-title { font-size: 15.5px; }
+      .toggle-title { font-size: 15px; }
+      .toggle-sub { font-size: 13px; }
+    }
+
+    @media (min-width: 1240px) {
+      .header-inner,
+      .page-wrap {
+        max-width: 1280px;
+      }
+
+      .runner-stage {
+        min-height: 256px;
+        padding: 34px 24px 38px;
+      }
+
+      .runner-controls,
+      .runner-drawer {
+        max-width: 860px;
+      }
+
+      .study-body-wrap,
+      .lesson-bottom-inner {
+        max-width: 920px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2450,14 +2738,23 @@
           <div id="ampm-settings-fields" class="toggle-row stack">
             <div class="ampm-grid">
               <div class="ampm-field">
-                <label for="setting-am-time">Morning Window Start</label>
+                <label for="setting-am-time">Day (AM) Start</label>
                 <input id="setting-am-time" class="text-input" type="time" value="06:00" />
               </div>
               <div class="ampm-field">
-                <label for="setting-pm-time">Evening Window Start</label>
-                <input id="setting-pm-time" class="text-input" type="time" value="20:00" />
+                <label for="setting-am-end-time">Day (AM) End</label>
+                <input id="setting-am-end-time" class="text-input" type="time" value="18:00" />
+              </div>
+              <div class="ampm-field">
+                <label for="setting-pm-time">Night (PM) Start</label>
+                <input id="setting-pm-time" class="text-input" type="time" value="18:00" />
+              </div>
+              <div class="ampm-field">
+                <label for="setting-pm-end-time">Night (PM) End</label>
+                <input id="setting-pm-end-time" class="text-input" type="time" value="06:00" />
               </div>
             </div>
+            <div class="toggle-sub">Equal 12h Day/Night split by default. Items completed outside a window never turn AM/PM green.</div>
             <div class="ampm-field">
               <label for="setting-session-threshold">Session Completion Threshold</label>
               <input id="setting-session-threshold" class="text-input" type="number" min="1" max="200" inputmode="numeric" value="10" />
@@ -2592,7 +2889,9 @@
       lv20MaxVocabPerBatch: 2,
       showAmPmBadges: true,
       amCutoffHour: '06:00',
-      pmCutoffHour: '20:00',
+      amEndHour: '18:00',
+      pmCutoffHour: '18:00',
+      pmEndHour: '06:00',
       sessionMinItems: 10,
       statsEndpointUrl: DEFAULT_STATS_ENDPOINT_URL
     };
@@ -2742,9 +3041,11 @@
     function loadPersistedState() {
       try {
         const rawCfg = safeStorage.get(KEYS.CONFIG) || safeStorage.get('wk_paired_cfg_v105') || safeStorage.get('wk_paired_cfg_v104');
+        let parsedCfg = null;
         if (rawCfg) {
           const parsed = JSON.parse(rawCfg);
           if (parsed && typeof parsed === 'object') {
+            parsedCfg = parsed;
             appConfig = { ...appConfig, ...parsed };
           }
         }
@@ -2756,8 +3057,30 @@
         appConfig.lv20BalancedBatching = typeof appConfig.lv20BalancedBatching === 'boolean' ? appConfig.lv20BalancedBatching : true;
         appConfig.lv20MaxVocabPerBatch = normalizeLv20VocabCap(appConfig.lv20MaxVocabPerBatch, 50);
         appConfig.showAmPmBadges = typeof appConfig.showAmPmBadges === 'boolean' ? appConfig.showAmPmBadges : true;
-        appConfig.amCutoffHour = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
-        appConfig.pmCutoffHour = normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00');
+
+        // Migrate legacy 2-field AM/PM configs (06:00 / 20:00) cleanly to 12h Day/Night split (06:00-18:00 / 18:00-06:00)
+        const hasSavedAmEnd = Boolean(parsedCfg && typeof parsedCfg.amEndHour === 'string');
+        const hasSavedPmEnd = Boolean(parsedCfg && typeof parsedCfg.pmEndHour === 'string');
+        if (!hasSavedAmEnd && !hasSavedPmEnd) {
+          if (parsedCfg && parsedCfg.amCutoffHour === '06:00' && parsedCfg.pmCutoffHour === '20:00') {
+            appConfig.amCutoffHour = '06:00';
+            appConfig.amEndHour = '18:00';
+            appConfig.pmCutoffHour = '18:00';
+            appConfig.pmEndHour = '06:00';
+          } else {
+            const normAm = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
+            const normPm = normalizeTimeHHMM(appConfig.pmCutoffHour, '18:00');
+            appConfig.amCutoffHour = normAm;
+            appConfig.pmCutoffHour = normPm;
+            appConfig.amEndHour = normPm;
+            appConfig.pmEndHour = normAm;
+          }
+        } else {
+          appConfig.amCutoffHour = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
+          appConfig.amEndHour = normalizeTimeHHMM(appConfig.amEndHour, '18:00');
+          appConfig.pmCutoffHour = normalizeTimeHHMM(appConfig.pmCutoffHour, '18:00');
+          appConfig.pmEndHour = normalizeTimeHHMM(appConfig.pmEndHour, '06:00');
+        }
         appConfig.sessionMinItems = normalizeSessionMinItems(appConfig.sessionMinItems);
         appConfig.statsEndpointUrl = typeof appConfig.statsEndpointUrl === 'string'
           ? appConfig.statsEndpointUrl.trim()
@@ -4184,35 +4507,68 @@
       return h * 60 + m;
     }
 
-    function getSessionWindow(d = new Date(), config = appConfig) {
-      const pmMin = parseTimeToMinutes(config.pmCutoffHour, '20:00');
-      const nowMin = d.getHours() * 60 + d.getMinutes();
-      return nowMin >= pmMin ? 'pm' : 'am';
+    function isMinuteInWindow(nowMin, startMin, endMin) {
+      if (startMin === endMin) return false;
+      if (startMin < endMin) {
+        if (endMin >= 1439) return nowMin >= startMin && nowMin <= endMin;
+        return nowMin >= startMin && nowMin < endMin;
+      }
+      // Overnight wrap (e.g., 18:00 -> 06:00)
+      return nowMin >= startMin || nowMin < endMin;
     }
 
-    function ensureTodayRhythm(dateKey = getLocalDateKey()) {
+    function getRhythmDateKey(d = new Date(), config = appConfig) {
+      const amStart = parseTimeToMinutes(config.amCutoffHour, '06:00');
+      const nowMin = d.getHours() * 60 + d.getMinutes();
+      if (amStart > 0 && nowMin < amStart) {
+        const prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+        return getLocalDateKey(prev);
+      }
+      return getLocalDateKey(d);
+    }
+
+    function getSessionWindow(d = new Date(), config = appConfig) {
+      const amStart = parseTimeToMinutes(config.amCutoffHour, '06:00');
+      const amEnd = parseTimeToMinutes(config.amEndHour != null ? config.amEndHour : config.pmCutoffHour, '18:00');
+      const pmStart = parseTimeToMinutes(config.pmCutoffHour, '18:00');
+      const pmEnd = parseTimeToMinutes(config.pmEndHour != null ? config.pmEndHour : config.amCutoffHour, '06:00');
+      const nowMin = d.getHours() * 60 + d.getMinutes();
+      if (isMinuteInWindow(nowMin, amStart, amEnd)) return 'am';
+      if (isMinuteInWindow(nowMin, pmStart, pmEnd)) return 'pm';
+      return null;
+    }
+
+    function ensureTodayRhythm(dateKey = getRhythmDateKey()) {
       if (!rhythmData[dateKey] || typeof rhythmData[dateKey] !== 'object') {
         rhythmData[dateKey] = {
           am: { count: 0, completed: false, completedAt: null },
-          pm: { count: 0, completed: false, completedAt: null }
+          pm: { count: 0, completed: false, completedAt: null },
+          outsideCount: 0
         };
       }
       if (!rhythmData[dateKey].am) rhythmData[dateKey].am = { count: 0, completed: false, completedAt: null };
       if (!rhythmData[dateKey].pm) rhythmData[dateKey].pm = { count: 0, completed: false, completedAt: null };
+      if (typeof rhythmData[dateKey].outsideCount !== 'number') rhythmData[dateKey].outsideCount = 0;
       return rhythmData[dateKey];
     }
 
     function recordRhythmCompletion(now = new Date()) {
-      const dateKey = getLocalDateKey(now);
+      const dateKey = getRhythmDateKey(now, appConfig);
       const win = getSessionWindow(now, appConfig);
       const day = ensureTodayRhythm(dateKey);
+      if (!win) {
+        day.outsideCount = (Number(day.outsideCount) || 0) + 1;
+        saveRhythm();
+        renderAmPmBadges(now);
+        return;
+      }
       const slot = day[win];
       slot.count = (Number(slot.count) || 0) + 1;
       const done = slot.count > normalizeSessionMinItems(appConfig.sessionMinItems);
       slot.completed = done;
       if (done && !slot.completedAt) slot.completedAt = now.toISOString();
       saveRhythm();
-      renderAmPmBadges();
+      renderAmPmBadges(now);
     }
 
     function applyEndpointStatsPayload(payload) {
@@ -4258,17 +4614,20 @@
         }
       }
       if (payload.amPm && typeof payload.amPm === 'object') {
-        const dateKey = payload.amPm.date || payload.date || getLocalDateKey();
+        const dateKey = payload.amPm.date || payload.date || getRhythmDateKey();
         const day = ensureTodayRhythm(dateKey);
         const applySlot = (target, src) => {
           if (!src || typeof src !== 'object') return;
           const cnt = Number(src.count) || 0;
           target.count = cnt;
-          target.completed = Boolean(src.completed);
-          target.completedAt = src.completedAt || null;
+          target.completed = Boolean(src.completed) && cnt > normalizeSessionMinItems(appConfig.sessionMinItems);
+          target.completedAt = target.completed ? (src.completedAt || null) : null;
         };
         applySlot(day.am, payload.amPm.am);
         applySlot(day.pm, payload.amPm.pm);
+        if (typeof payload.amPm.outsideCount === 'number' && Number.isFinite(payload.amPm.outsideCount)) {
+          day.outsideCount = payload.amPm.outsideCount;
+        }
         saveRhythm();
       }
       appData.statsSource = 'endpoint';
@@ -4288,7 +4647,9 @@
           tz: tzName,
           tzOffsetMinutes: -new Date().getTimezoneOffset(),
           amCutoffHour: normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'),
-          pmCutoffHour: normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'),
+          amEndHour: normalizeTimeHHMM(appConfig.amEndHour, '18:00'),
+          pmCutoffHour: normalizeTimeHHMM(appConfig.pmCutoffHour, '18:00'),
+          pmEndHour: normalizeTimeHHMM(appConfig.pmEndHour, '06:00'),
           sessionMinItems: normalizeSessionMinItems(appConfig.sessionMinItems)
         };
         if (extraBody && typeof extraBody === 'object') Object.assign(reqBody, extraBody);
@@ -4324,34 +4685,40 @@
       }
     }
 
-    function formatBadgeSlot(el, label, slot, windowDesc) {
+    function formatBadgeSlot(el, label, slot, windowDesc, outsideCount = 0) {
       if (!el) return;
       const threshold = normalizeSessionMinItems(appConfig.sessionMinItems);
       const needed = threshold + 1;
       const count = Number(slot && slot.count) || 0;
-      const completed = count > threshold;
+      const completed = count > threshold && (!slot || slot.completed !== false);
       el.classList.remove('done');
       el.textContent = label;
+      const outNote = outsideCount > 0 ? ` (${outsideCount} outside scheduled windows ignored)` : '';
       if (completed) {
         const ts = slot && slot.completedAt
           ? new Date(slot.completedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : '';
         el.classList.add('done');
-        el.title = `${label} (${windowDesc}) completed${ts ? ' at ' + ts : ''} — ${count} items`;
+        el.title = `${label} (${windowDesc}) completed${ts ? ' at ' + ts : ''} — ${count} items${outNote}`;
       } else {
-        el.title = `${label} (${windowDesc}): ${count}/${needed} items completed (needs > ${threshold})`;
+        el.title = `${label} (${windowDesc}): ${count}/${needed} items completed (needs > ${threshold})${outNote}`;
       }
     }
 
-    function renderAmPmBadges() {
+    function renderAmPmBadges(now = new Date()) {
       const wrap = $('am-pm-badges');
       if (!wrap) return;
       const visible = Boolean(appConfig.showAmPmBadges) && appConfig.mode !== 'none';
       wrap.classList.toggle('hidden', !visible);
       if (!visible) return;
-      const day = ensureTodayRhythm(getLocalDateKey());
-      formatBadgeSlot($('badge-session-am'), 'AM', day.am, `before ${appConfig.pmCutoffHour}`);
-      formatBadgeSlot($('badge-session-pm'), 'PM', day.pm, `${appConfig.pmCutoffHour}+`);
+      const day = ensureTodayRhythm(getRhythmDateKey(now, appConfig));
+      const outside = Number(day.outsideCount) || 0;
+      const amStart = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00');
+      const amEnd = normalizeTimeHHMM(appConfig.amEndHour, '18:00');
+      const pmStart = normalizeTimeHHMM(appConfig.pmCutoffHour, '18:00');
+      const pmEnd = normalizeTimeHHMM(appConfig.pmEndHour, '06:00');
+      formatBadgeSlot($('badge-session-am'), 'AM', day.am, `${amStart}–${amEnd}`, outside);
+      formatBadgeSlot($('badge-session-pm'), 'PM', day.pm, `${pmStart}–${pmEnd}`, outside);
     }
 
     function isStandaloneMode() {
@@ -4518,10 +4885,14 @@
       const fields = $('ampm-settings-fields');
       if (fields) fields.classList.toggle('is-disabled', !onAmPm);
       const amInp = $('setting-am-time');
+      const amEndInp = $('setting-am-end-time');
       const pmInp = $('setting-pm-time');
+      const pmEndInp = $('setting-pm-end-time');
       const thInp = $('setting-session-threshold');
       if (amInp) { amInp.value = normalizeTimeHHMM(appConfig.amCutoffHour, '06:00'); amInp.disabled = !onAmPm; }
-      if (pmInp) { pmInp.value = normalizeTimeHHMM(appConfig.pmCutoffHour, '20:00'); pmInp.disabled = !onAmPm; }
+      if (amEndInp) { amEndInp.value = normalizeTimeHHMM(appConfig.amEndHour, '18:00'); amEndInp.disabled = !onAmPm; }
+      if (pmInp) { pmInp.value = normalizeTimeHHMM(appConfig.pmCutoffHour, '18:00'); pmInp.disabled = !onAmPm; }
+      if (pmEndInp) { pmEndInp.value = normalizeTimeHHMM(appConfig.pmEndHour, '06:00'); pmEndInp.disabled = !onAmPm; }
       const thVal = normalizeSessionMinItems(appConfig.sessionMinItems);
       if (thInp) { thInp.value = String(thVal); thInp.disabled = !onAmPm; }
       const thHint = $('ampm-threshold-hint');
@@ -6264,8 +6635,22 @@
         renderAmPmBadges();
         refreshEndpointStatsQuiet();
       });
+      on('setting-am-end-time', 'change', (e) => {
+        appConfig.amEndHour = normalizeTimeHHMM(e.target.value, '18:00');
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
+        refreshEndpointStatsQuiet();
+      });
       on('setting-pm-time', 'change', (e) => {
-        appConfig.pmCutoffHour = normalizeTimeHHMM(e.target.value, '20:00');
+        appConfig.pmCutoffHour = normalizeTimeHHMM(e.target.value, '18:00');
+        saveConfig();
+        syncAmPmControls();
+        renderAmPmBadges();
+        refreshEndpointStatsQuiet();
+      });
+      on('setting-pm-end-time', 'change', (e) => {
+        appConfig.pmEndHour = normalizeTimeHHMM(e.target.value, '06:00');
         saveConfig();
         syncAmPmControls();
         renderAmPmBadges();
@@ -6434,8 +6819,10 @@
       parseApiSubject,
       selectLessonBatch,
       normalizeTimeHHMM,
+      getRhythmDateKey,
       getSessionWindow,
       recordRhythmCompletion,
+      renderAmPmBadges,
       getDefaultInfoCollapsedMap,
       renderHighlightedContextSentence,
       splitJapaneseTtsChunks,

@@ -11,16 +11,20 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify({
-          reviewsToday: 14,
-          accuracy7d: 88,
-          passedItems: 420,
-          studyDays: 19,
-          rhythm: {
-            '2026-12-20': {
-              am: { count: 14, completed: true, completedAt: '2026-12-20T09:00:00.000Z' },
-              pm: { count: 0, completed: false, completedAt: null }
-            }
-          }
+          date: '2026-12-20',
+          stats: { today: 14, accuracy: '88%', passed: '420', days: '19' },
+          amPm: {
+            date: '2026-12-20',
+            amCutoffHour: '06:00',
+            amEndHour: '18:00',
+            pmCutoffHour: '18:00',
+            pmEndHour: '06:00',
+            threshold: 10,
+            outsideCount: 0,
+            am: { count: 14, completed: true, completedAt: '2026-12-20T12:00:00.000Z' },
+            pm: { count: 0, completed: false, completedAt: null }
+          },
+          source: 'endpoint'
         })
       });
     });
@@ -234,5 +238,127 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
     await expect(page.locator('#cr-sub-text')).toHaveText('Past 7 Days');
     await expect(page.locator('#cr-approx-tag')).toHaveText('Calibrated');
     await expect(page.locator('#cr-prev-pct')).toHaveText('74.89%');
+  });
+
+  test('AM/PM defaults to 12h Day/Night split and never marks badges green outside configured windows', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    const windowChecks = await page.evaluate(() => {
+      const api = window.__KANIPLUS_TEST__;
+      const defaultCfg = { amCutoffHour: '06:00', amEndHour: '18:00', pmCutoffHour: '18:00', pmEndHour: '06:00' };
+      const narrowCfg = { amCutoffHour: '06:00', amEndHour: '12:00', pmCutoffHour: '18:00', pmEndHour: '23:59' };
+      const mk = (y, mo, d, h, m) => new Date(y, mo - 1, d, h, m, 0);
+
+      return {
+        dayStart: api.getSessionWindow(mk(2026, 12, 21, 6, 0), defaultCfg),
+        dayEnd: api.getSessionWindow(mk(2026, 12, 21, 17, 59), defaultCfg),
+        nightStart: api.getSessionWindow(mk(2026, 12, 21, 18, 0), defaultCfg),
+        nightAfterMidnight: api.getSessionWindow(mk(2026, 12, 22, 1, 30), defaultCfg),
+        nightAfterMidnightDateKey: api.getRhythmDateKey(mk(2026, 12, 22, 1, 30), defaultCfg),
+        newDayDateKey: api.getRhythmDateKey(mk(2026, 12, 22, 6, 0), defaultCfg),
+        narrowOutsideAfternoon: api.getSessionWindow(mk(2026, 12, 21, 15, 0), narrowCfg),
+        narrowOutsidePreDawn: api.getSessionWindow(mk(2026, 12, 21, 3, 0), narrowCfg),
+        narrowInsideAm: api.getSessionWindow(mk(2026, 12, 21, 9, 0), narrowCfg),
+        narrowInsidePm: api.getSessionWindow(mk(2026, 12, 21, 20, 0), narrowCfg)
+      };
+    });
+
+    expect(windowChecks.dayStart).toBe('am');
+    expect(windowChecks.dayEnd).toBe('am');
+    expect(windowChecks.nightStart).toBe('pm');
+    expect(windowChecks.nightAfterMidnight).toBe('pm');
+    expect(windowChecks.nightAfterMidnightDateKey).toBe('2026-12-21');
+    expect(windowChecks.newDayDateKey).toBe('2026-12-22');
+    expect(windowChecks.narrowOutsideAfternoon).toBeNull();
+    expect(windowChecks.narrowOutsidePreDawn).toBeNull();
+    expect(windowChecks.narrowInsideAm).toBe('am');
+    expect(windowChecks.narrowInsidePm).toBe('pm');
+
+    // Configure narrow windows via Settings UI so 15:00 is outside both windows
+    await page.locator('#btn-header-settings').click();
+    await page.locator('#setting-am-time').fill('06:00');
+    await page.locator('#setting-am-end-time').fill('12:00');
+    await page.locator('#setting-pm-time').fill('18:00');
+    await page.locator('#setting-pm-end-time').fill('23:59');
+    await page.locator('#btn-close-modal').click();
+
+    // Record 15 completions at 15:00 (outside both windows) -> NEITHER AM nor PM turns green
+    const afterOutside = await page.evaluate(() => {
+      const api = window.__KANIPLUS_TEST__;
+      const outsideTime = new Date(2026, 11, 21, 15, 0, 0);
+      for (let i = 0; i < 15; i++) api.recordRhythmCompletion(outsideTime);
+      api.renderAmPmBadges(outsideTime);
+      return {
+        amDone: document.getElementById('badge-session-am').classList.contains('done'),
+        pmDone: document.getElementById('badge-session-pm').classList.contains('done')
+      };
+    });
+    expect(afterOutside.amDone).toBe(false);
+    expect(afterOutside.pmDone).toBe(false);
+
+    // Record 11 completions inside AM (08:30) -> AM turns green, PM stays uncompleted
+    const afterAm = await page.evaluate(() => {
+      const api = window.__KANIPLUS_TEST__;
+      const amTime = new Date(2026, 11, 21, 8, 30, 0);
+      for (let i = 0; i < 11; i++) api.recordRhythmCompletion(amTime);
+      api.renderAmPmBadges(amTime);
+      return {
+        amDone: document.getElementById('badge-session-am').classList.contains('done'),
+        pmDone: document.getElementById('badge-session-pm').classList.contains('done')
+      };
+    });
+    expect(afterAm.amDone).toBe(true);
+    expect(afterAm.pmDone).toBe(false);
+  });
+
+  test('scales desktop layout comfortably while preserving compact mobile layout without overflow', async ({ page, isMobile }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    const dashMetrics = await page.evaluate(() => {
+      const wrap = document.querySelector('#view-dashboard');
+      const heroCount = document.querySelector('#dash-lessons-count');
+      return {
+        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        wrapWidth: wrap.getBoundingClientRect().width,
+        heroCountFont: parseFloat(getComputedStyle(heroCount).fontSize)
+      };
+    });
+    expect(dashMetrics.overflowX).toBe(false);
+
+    await page.locator('#btn-start-reviews').click();
+    await page.locator('#view-runner').waitFor({ state: 'visible' });
+
+    const runnerMetrics = await page.evaluate(() => {
+      const stage = document.querySelector('.runner-stage');
+      const form = document.querySelector('#answer-form');
+      const controls = document.querySelector('.runner-controls');
+      const charEl = document.querySelector('#runner-char');
+      return {
+        overflowX: document.documentElement.scrollWidth > window.innerWidth,
+        stageHeight: stage.getBoundingClientRect().height,
+        formHeight: form.getBoundingClientRect().height,
+        controlsWidth: controls.getBoundingClientRect().width,
+        charFont: parseFloat(getComputedStyle(charEl).fontSize)
+      };
+    });
+    expect(runnerMetrics.overflowX).toBe(false);
+
+    if (isMobile) {
+      expect(dashMetrics.heroCountFont).toBeCloseTo(40, 0);
+      expect(runnerMetrics.formHeight).toBeCloseTo(50, 1);
+    } else {
+      expect(dashMetrics.wrapWidth).toBeGreaterThan(1050);
+      expect(dashMetrics.heroCountFont).toBeGreaterThanOrEqual(52);
+      expect(runnerMetrics.stageHeight).toBeGreaterThanOrEqual(210);
+      expect(runnerMetrics.formHeight).toBeGreaterThanOrEqual(60);
+      expect(runnerMetrics.controlsWidth).toBeGreaterThanOrEqual(760);
+      expect(runnerMetrics.charFont).toBeGreaterThanOrEqual(80);
+    }
   });
 });

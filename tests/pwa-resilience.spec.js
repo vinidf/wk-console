@@ -45,7 +45,9 @@ test.describe('PWA Installability, Service Worker, Config Migration & file:// Re
     expect(cfg.lv20MaxVocabPerBatch).toBe(2);
     expect(cfg.showAmPmBadges).toBe(true);
     expect(cfg.amCutoffHour).toBe('06:00');
-    expect(cfg.pmCutoffHour).toBe('20:00');
+    expect(cfg.amEndHour).toBe('18:00');
+    expect(cfg.pmCutoffHour).toBe('18:00');
+    expect(cfg.pmEndHour).toBe('06:00');
     expect(cfg.sessionMinItems).toBe(10);
     expect(cfg.wrapCap).toBe('all');
     expect(errors).toEqual([]);

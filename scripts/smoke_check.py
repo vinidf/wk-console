@@ -30,7 +30,7 @@ def check_html_and_contracts():
         "am-pm-badges", "answer-form", "answer-input", "runner-feedback",
         "btn-tb-wrap", "btn-tb-recent", "btn-tb-info", "btn-tb-kana", "btn-tb-audio",
         "btn-info-toggle-all", "chk-lv20-batching", "setting-lv20-vocab-cap",
-        "chk-show-ampm", "setting-am-time", "setting-pm-time",
+        "chk-show-ampm", "setting-am-time", "setting-am-end-time", "setting-pm-time", "setting-pm-end-time",
         "setting-session-threshold", "setting-stats-endpoint",
         "card-correct-reviews", "cr-gauge-svg", "cr-pct", "cr-zone-pill",
         "cr-prev-pct", "setting-ctx-audio-engine",
@@ -57,6 +57,10 @@ def check_html_and_contracts():
         "playContextSentenceAudio",
         "renderCorrectReviewsCard",
         "wk_paired_kanji_cache_v1",
+        "isMinuteInWindow",
+        "getRhythmDateKey",
+        "@media (min-width: 900px)",
+        "@media (min-width: 1240px)",
     ]
     for tok in required_tokens:
         if tok not in html:
