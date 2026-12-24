@@ -2723,6 +2723,31 @@
               <option value="browser">Browser Speech (ja-JP)</option>
             </select>
           </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">Leech Control (Unlearn)</div>
+              <div class="toggle-sub">Suspends items here once their lifetime misses exceed the threshold below — like Anki's leech handling. Local to KaniPlus only; suspended items remain due on WaniKani itself until you Relearn them.</div>
+            </div>
+            <input id="chk-leech-control" class="switch-inp" type="checkbox" checked />
+          </div>
+
+          <div class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Leech Threshold (Lifetime Misses)</div>
+              <div class="toggle-sub">Unlearn when effective lifetime misses (meaning + reading incorrect from WaniKani) exceed this number. Default 8, like Anki. Range 1–50.</div>
+            </div>
+            <div class="batch-stepper-row">
+              <input id="setting-leech-threshold" class="batch-num-input" type="number" min="1" max="50" inputmode="numeric" value="8" aria-label="Leech Threshold (Lifetime Misses)" />
+            </div>
+          </div>
+
+          <div class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Unlearned Leeches (<span id="leech-count">0</span>)</div>
+              <div class="toggle-sub">Relearn resets an item's miss baseline to its current lifetime total and returns it to your review queue.</div>
+            </div>
+            <div id="leech-list"></div>
+          </div>
         </div>
 
         <!-- Section 3: Morning & Evening Session Badges -->
@@ -2868,7 +2893,8 @@
       OUTBOX: 'wk_paired_outbox_v106',
       NOTES: 'wk_paired_notes_v106',
       RHYTHM: 'wk_paired_rhythm_v106',
-      KANJI_CACHE: 'wk_paired_kanji_cache_v1'
+      KANJI_CACHE: 'wk_paired_kanji_cache_v1',
+      LEECHES: 'wk_paired_leeches_v106'
     };
 
     const DEFAULT_STATS_ENDPOINT_URL = 'https://func-expcat-de4c10.azurewebsites.net/api/kaniplus/stats';
@@ -2881,6 +2907,8 @@
       token: '',
       dryRun: false,
       pairedMode: true,
+      leechControlEnabled: true,
+      leechThreshold: 8, // suspend (unlearn) locally when effective lifetime misses exceed this; Anki's default leech threshold is 8
       autoPlayAudio: true,
       contextAudioEngine: 'google', // 'google' | 'browser'
       wrapCap: 'all',
@@ -2905,12 +2933,15 @@
       user: { username: 'Guest', level: 1 },
       nextReviewAt: null,
       dueItems: [],
+      rawDueItems: [],
       lessonAssignments: [],
       subjectCatalog: {},
+      reviewStatsBySubject: {},
       knownKanjiMap: {},
       levelRadicals: [],
       levelKanji: [],
       srsSpread: { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 },
+      rawSrsSpread: null,
       stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
       correctReviews: {
         past7DaysPct: null,
@@ -2940,6 +2971,7 @@
     let studySelectedCompId = null;
 
     let outbox = [];
+    let leechStore = {}; // {[subjectId]: {subjectId, assignmentId, characters, object, level, srsStage, baselineIncorrect, lifetimeIncorrect, suspended, suspendedAt, item}}
     let localNotes = {};
     let debugLogs = [];
     let syncPillTimer = null;
@@ -2983,6 +3015,10 @@
     function saveOutbox() {
       safeStorage.set(KEYS.OUTBOX, JSON.stringify(outbox));
       renderOutboxUI();
+    }
+
+    function saveLeeches() {
+      safeStorage.set(KEYS.LEECHES, JSON.stringify(leechStore));
     }
 
     function saveLocalNotes() {
@@ -3038,6 +3074,13 @@
       return Math.min(200, Math.max(1, n));
     }
 
+    function normalizeLeechThreshold(val) {
+      if (val === '' || val == null) return 8;
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n) || n < 1) return 8;
+      return Math.min(50, Math.max(1, n));
+    }
+
     function loadPersistedState() {
       try {
         const rawCfg = safeStorage.get(KEYS.CONFIG) || safeStorage.get('wk_paired_cfg_v105') || safeStorage.get('wk_paired_cfg_v104');
@@ -3082,6 +3125,8 @@
           appConfig.pmEndHour = normalizeTimeHHMM(appConfig.pmEndHour, '06:00');
         }
         appConfig.sessionMinItems = normalizeSessionMinItems(appConfig.sessionMinItems);
+        appConfig.leechControlEnabled = typeof appConfig.leechControlEnabled === 'boolean' ? appConfig.leechControlEnabled : true;
+        appConfig.leechThreshold = normalizeLeechThreshold(appConfig.leechThreshold);
         appConfig.statsEndpointUrl = typeof appConfig.statsEndpointUrl === 'string'
           ? appConfig.statsEndpointUrl.trim()
           : DEFAULT_STATS_ENDPOINT_URL;
@@ -3094,6 +3139,14 @@
 
         const rawNotes = safeStorage.get(KEYS.NOTES) || safeStorage.get('wk_paired_notes_v105') || safeStorage.get('wk_paired_notes_v104');
         if (rawNotes) localNotes = JSON.parse(rawNotes);
+
+        const rawLeeches = safeStorage.get(KEYS.LEECHES);
+        if (rawLeeches) {
+          const parsedLeeches = JSON.parse(rawLeeches);
+          if (parsedLeeches && typeof parsedLeeches === 'object' && !Array.isArray(parsedLeeches)) {
+            leechStore = parsedLeeches;
+          }
+        }
 
         const rawRhythm = safeStorage.get(KEYS.RHYTHM);
         if (rawRhythm) {
@@ -3283,12 +3336,15 @@
       dueItems.forEach((d) => { subjectCatalog[d.subjectId] = d; });
       lessonAssignments.forEach((l) => { subjectCatalog[l.subjectId] = l; });
 
+      const demoSpread = { apprentice: 42, guru: 118, master: 64, enlightened: 39, burned: 120 };
       return {
         user: { username: 'Demo', level: 4 },
         nextReviewAt: new Date(Date.now() + 3600 * 1000).toISOString(),
         dueItems,
+        rawDueItems: dueItems.slice(),
         lessonAssignments,
         subjectCatalog,
+        reviewStatsBySubject: {},
         levelRadicals: [
           { characters: '日', passed: true }, { characters: '月', passed: true },
           { characters: '水', passed: true }, { characters: '竹', passed: false },
@@ -3299,7 +3355,8 @@
           { characters: '木', passed: true }, { characters: '竹', passed: false },
           { characters: '糸', passed: false }
         ],
-        srsSpread: { apprentice: 42, guru: 118, master: 64, enlightened: 39, burned: 120 },
+        srsSpread: { ...demoSpread },
+        rawSrsSpread: { ...demoSpread },
         knownKanjiMap: {
           '大': { subjectId: 301, srsStage: 6 },
           '人': { subjectId: 302, srsStage: 6 },
@@ -4201,6 +4258,33 @@
           }
         });
 
+        // Lifetime per-subject incorrect totals for leech control (fail open: empty map = no evaluation).
+        // Fetch only due assignments + already-tracked leechStore subjects (~1 call vs ~10 for all started).
+        const reviewStatsBySubject = {};
+        try {
+          const statsSubjectIds = [...new Set([
+            ...dueAssigns
+              .filter((a) => a && a.data && !a.data.hidden)
+              .map((a) => a.data.subject_id),
+            ...Object.keys(leechStore || {}).map((k) => Number(k))
+          ].filter((id) => Number.isFinite(id) && id > 0))];
+          for (let i = 0; i < statsSubjectIds.length; i += 200) {
+            const chunk = statsSubjectIds.slice(i, i + 200).join(',');
+            const statsList = await wkFetchAllPages(`https://api.wanikani.com/v2/review_statistics?subject_ids=${chunk}`, token, 5);
+            statsList.forEach((r) => {
+              const d = r && r.data;
+              if (!d || d.subject_id == null || d.hidden) return;
+              reviewStatsBySubject[d.subject_id] = {
+                meaning_incorrect: Number(d.meaning_incorrect) || 0,
+                reading_incorrect: Number(d.reading_incorrect) || 0,
+                percentage_correct: Number(d.percentage_correct) || 0
+              };
+            });
+          }
+        } catch (e) {
+          addLog('WARN', `Leech review_statistics fetch failed; skipping leech evaluation this sync (${e.message})`);
+        }
+
         let accStr = '—';
         let fallbackCorrectReviews = { past7DaysPct: null, previousPeriodPct: null, exact: false, learningZoneMin: 85, learningZoneMax: 95 };
         let endpointPayload = null;
@@ -4285,12 +4369,15 @@
           user: { username: user.username, level: user.level },
           nextReviewAt: summaryResp && summaryResp.data ? summaryResp.data.next_reviews_at : null,
           dueItems: hydratedDue,
+          rawDueItems: hydratedDue.slice(),
           lessonAssignments: hydratedLessons,
           subjectCatalog,
+          reviewStatsBySubject,
           knownKanjiMap,
           levelRadicals,
           levelKanji,
           srsSpread: spread,
+          rawSrsSpread: { ...spread },
           stats: {
             today: appData.stats.today || 0,
             accuracy: accStr,
@@ -4305,19 +4392,24 @@
           applyEndpointStatsPayload(endpointPayload);
         }
 
+        const leechResult = evaluateLeeches();
+        if (leechResult.suspended > 0) {
+          showToast(`${leechResult.suspended} leech${leechResult.suspended === 1 ? '' : 'es'} unlearned (>${appConfig.leechThreshold} lifetime misses). See Settings → Relearn.`);
+        }
+
         if (activeDraft && activeDraft.mode === 'review' && Array.isArray(activeDraft.queue)) {
-          const dueSet = new Set(hydratedDue.map((d) => d.assignmentId));
+          const dueSet = new Set(appData.dueItems.map((d) => d.assignmentId));
           activeDraft.queue = activeDraft.queue.filter((e) => dueSet.has(e.item.assignmentId));
           if (!activeDraft.queue.length) activeDraft = null;
           saveDraft();
         }
 
-        setSyncStatus(`Synced ${hydratedDue.length} reviews & ${hydratedLessons.length} lessons for ${user.username} (Lv. ${user.level}).`, 'ok');
-        addLog('INFO', `Live sync complete: ${hydratedDue.length} due reviews, ${hydratedLessons.length} lessons, ${appData.stats.today} today.`);
+        setSyncStatus(`Synced ${appData.dueItems.length} reviews & ${hydratedLessons.length} lessons for ${user.username} (Lv. ${user.level}).`, 'ok');
+        addLog('INFO', `Live sync complete: ${appData.dueItems.length} due reviews, ${hydratedLessons.length} lessons, ${appData.stats.today} today.`);
         showView('dashboard');
         renderDashboard();
-        if (opts.fromHeader) {
-          showToast(`Synced · ${hydratedDue.length} due · ${hydratedLessons.length} lessons · ${appData.stats.today} today`);
+        if (opts.fromHeader && !leechResult.suspended) {
+          showToast(`Synced · ${appData.dueItems.length} due · ${hydratedLessons.length} lessons · ${appData.stats.today} today`);
         }
         return true;
       } catch (err) {
@@ -5164,6 +5256,7 @@
       }
 
       renderOutboxUI();
+      renderLeechList();
     }
 
     /* =========================================================================
@@ -5317,9 +5410,10 @@
     }
 
     function startNewReviewSession() {
-      if (!appData.dueItems.length) return;
-      const cap = appConfig.wrapCap === 'all' ? appData.dueItems.length : Math.min(Number(appConfig.wrapCap) || appData.dueItems.length, appData.dueItems.length);
-      const selected = shuffleArray(appData.dueItems).slice(0, cap);
+      const eligibleItems = (appData.dueItems || []).filter((it) => !isLeechSuspended(it.subjectId));
+      if (!eligibleItems.length) return;
+      const cap = appConfig.wrapCap === 'all' ? eligibleItems.length : Math.min(Number(appConfig.wrapCap) || eligibleItems.length, eligibleItems.length);
+      const selected = shuffleArray(eligibleItems).slice(0, cap);
       appConfig.wrapCap = 'all';
 
       activeDraft = {
@@ -5392,8 +5486,207 @@
       return Math.max(1, oldStage - incorrectCount * penalty);
     }
 
+    /* ================= LEECH CONTROL (local unlearn) =================
+       WaniKani API v2 has no unlearn/reset/suspend endpoint, so a leech is
+       suspended only inside KaniPlus: removed from the due queue, listed for
+       Relearn, and never deleted server-side. Lifetime misses come from
+       /v2/review_statistics; baselineIncorrect (set on Relearn) is subtracted
+       so a relearned item needs a fresh >threshold misses to suspend again. */
+
+    function getLifetimeIncorrect(stats) {
+      if (!stats) return 0;
+      return (Number(stats.meaning_incorrect) || 0) + (Number(stats.reading_incorrect) || 0);
+    }
+
+    function getEffectiveMisses(subjectId, lifetimeIncorrect) {
+      const entry = leechStore[subjectId];
+      const baseline = entry ? (Number(entry.baselineIncorrect) || 0) : 0;
+      return Math.max(0, (Number(lifetimeIncorrect) || 0) - baseline);
+    }
+
+    function isLeechSuspended(subjectId) {
+      const entry = leechStore[subjectId];
+      return Boolean(entry && entry.suspended);
+    }
+
+    function leechSrsBucket(stage) {
+      const st = Number(stage) || 0;
+      return st <= 4 ? 'apprentice' : st <= 6 ? 'guru' : st === 7 ? 'master' : st === 8 ? 'enlightened' : 'burned';
+    }
+
+    function rebuildDueAndSpreadFromRaw() {
+      if (Array.isArray(appData.rawDueItems)) {
+        appData.dueItems = appData.rawDueItems.filter((it) => !isLeechSuspended(it.subjectId));
+      }
+      if (appData.rawSrsSpread) {
+        const nextSpread = { ...appData.rawSrsSpread };
+        Object.values(leechStore || {}).forEach((entry) => {
+          if (!entry || !entry.suspended) return;
+          const stage = Number(entry.srsStage) || 0;
+          if (stage >= 1 && stage <= 8) {
+            const bucket = leechSrsBucket(stage);
+            if (nextSpread[bucket] > 0) nextSpread[bucket]--;
+          }
+        });
+        appData.srsSpread = nextSpread;
+      }
+    }
+
+    function pruneSuspendedFromActiveDraft() {
+      if (!activeDraft || activeDraft.mode !== 'review') return;
+      let changed = false;
+      if (Array.isArray(activeDraft.queue)) {
+        const nextQueue = activeDraft.queue.filter((e) => !e || !e.item || !isLeechSuspended(e.item.subjectId));
+        if (nextQueue.length !== activeDraft.queue.length) {
+          activeDraft.queue = nextQueue;
+          changed = true;
+        }
+      }
+      if (Array.isArray(activeDraft.stashedQueue)) {
+        const nextStashed = activeDraft.stashedQueue.filter((e) => !e || !e.item || !isLeechSuspended(e.item.subjectId));
+        if (nextStashed.length !== activeDraft.stashedQueue.length) {
+          activeDraft.stashedQueue = nextStashed;
+          changed = true;
+        }
+      }
+      if (changed) {
+        const remaining = (activeDraft.queue ? activeDraft.queue.length : 0) + (activeDraft.stashedQueue ? activeDraft.stashedQueue.length : 0);
+        if (!remaining) activeDraft = null;
+        saveDraft();
+      }
+    }
+
+    function suspendLeechItem(item, lifetimeIncorrect) {
+      if (!item || item.subjectId == null) return false;
+      const sid = Number(item.subjectId);
+      const existing = leechStore[sid] || leechStore[item.subjectId];
+      if (existing && existing.suspended) return false;
+      const stage = Number(item.srsStage) || 0;
+      leechStore[sid] = {
+        ...(existing || {}),
+        subjectId: sid,
+        assignmentId: item.assignmentId != null ? item.assignmentId : (existing ? existing.assignmentId : null),
+        characters: item.characters || (existing ? existing.characters : ''),
+        object: item.object || (existing ? existing.object : ''),
+        level: item.level != null ? item.level : 0,
+        srsStage: stage,
+        baselineIncorrect: existing ? (Number(existing.baselineIncorrect) || 0) : 0,
+        lifetimeIncorrect: Number(lifetimeIncorrect) || 0,
+        suspended: true,
+        suspendedAt: new Date().toISOString(),
+        item: { ...item }
+      };
+      if (Array.isArray(appData.rawDueItems) || appData.rawSrsSpread) {
+        rebuildDueAndSpreadFromRaw();
+      } else {
+        appData.dueItems = (appData.dueItems || []).filter((d) => d.assignmentId !== item.assignmentId && Number(d.subjectId) !== sid);
+        if (appData.srsSpread && stage >= 1 && stage <= 8) {
+          const bucket = leechSrsBucket(stage);
+          if (appData.srsSpread[bucket] > 0) appData.srsSpread[bucket]--;
+        }
+      }
+      saveLeeches();
+      addLog('INFO', `Leech unlearned: ${item.characters || sid} (${leechStore[sid].lifetimeIncorrect} lifetime misses > ${appConfig.leechThreshold}).`);
+      return true;
+    }
+
+    function restoreLeechItem(subjectId, opts = {}) {
+      const sid = Number(subjectId);
+      const entry = leechStore[sid] || leechStore[subjectId];
+      if (!entry || (!entry.suspended && !opts.resetBaseline)) return false;
+      const stats = appData.reviewStatsBySubject ? (appData.reviewStatsBySubject[sid] || appData.reviewStatsBySubject[subjectId]) : null;
+      const lifetime = stats ? getLifetimeIncorrect(stats) : (Number(entry.lifetimeIncorrect) || 0);
+      if (opts.resetBaseline) entry.baselineIncorrect = lifetime;
+      entry.lifetimeIncorrect = lifetime;
+      entry.suspended = false;
+      delete entry.suspendedAt;
+      const item = (appData.subjectCatalog && (appData.subjectCatalog[sid] || appData.subjectCatalog[subjectId])) || entry.item;
+      if (item) {
+        entry.srsStage = Number(item.srsStage) || entry.srsStage || 0;
+      }
+      if (Array.isArray(appData.rawDueItems) || appData.rawSrsSpread) {
+        rebuildDueAndSpreadFromRaw();
+      } else if (item) {
+        const alreadyDue = (appData.dueItems || []).some((d) => Number(d.subjectId) === sid);
+        if (!alreadyDue) {
+          appData.dueItems = [...(appData.dueItems || []), { ...item }];
+          const stage = Number(item.srsStage) || 0;
+          if (appData.srsSpread && stage >= 1 && stage <= 8) {
+            appData.srsSpread[leechSrsBucket(stage)]++;
+          }
+        }
+      }
+      saveLeeches();
+      addLog('INFO', `Leech relearned: ${entry.characters || sid} (baseline reset to ${entry.baselineIncorrect} lifetime misses).`);
+      return true;
+    }
+
+    function evaluateLeeches() {
+      const result = { suspended: 0, restored: 0 };
+      const statsBySubject = appData.reviewStatsBySubject || {};
+      if (!appConfig.leechControlEnabled) {
+        Object.keys(leechStore).forEach((sid) => {
+          if (leechStore[sid] && leechStore[sid].suspended && restoreLeechItem(sid)) result.restored++;
+        });
+        rebuildDueAndSpreadFromRaw();
+        pruneSuspendedFromActiveDraft();
+        return result;
+      }
+      if (!Object.keys(statsBySubject).length) return result; // fail open: no server stats, no suspension
+      const threshold = normalizeLeechThreshold(appConfig.leechThreshold);
+      rebuildDueAndSpreadFromRaw();
+      [...(appData.dueItems || [])].forEach((item) => {
+        const stage = Number(item.srsStage) || 0;
+        if (stage < 1 || stage > 8) return;
+        const stats = statsBySubject[item.subjectId];
+        if (!stats) return;
+        const lifetime = getLifetimeIncorrect(stats);
+        if (getEffectiveMisses(item.subjectId, lifetime) > threshold && suspendLeechItem(item, lifetime)) {
+          result.suspended++;
+        }
+      });
+      Object.keys(leechStore).forEach((sid) => {
+        const entry = leechStore[sid];
+        if (!entry || !entry.suspended) return;
+        const stats = statsBySubject[sid] || statsBySubject[Number(sid)];
+        const lifetime = stats ? getLifetimeIncorrect(stats) : (Number(entry.lifetimeIncorrect) || 0);
+        entry.lifetimeIncorrect = lifetime;
+        if (getEffectiveMisses(sid, lifetime) <= threshold && restoreLeechItem(sid)) result.restored++;
+      });
+      rebuildDueAndSpreadFromRaw();
+      pruneSuspendedFromActiveDraft();
+      if (result.suspended || result.restored) saveLeeches();
+      return result;
+    }
+
+    function recordLocalReviewMisses(item, incM, incR, newStage) {
+      if (appConfig.mode !== 'live') return;
+      if (!item || item.subjectId == null) return;
+      if (!appData.reviewStatsBySubject) appData.reviewStatsBySubject = {};
+      const sid = Number(item.subjectId);
+      let stats = appData.reviewStatsBySubject[sid];
+      if (!stats) {
+        stats = { meaning_incorrect: 0, reading_incorrect: 0, percentage_correct: 0 };
+        appData.reviewStatsBySubject[sid] = stats;
+      }
+      stats.meaning_incorrect = (Number(stats.meaning_incorrect) || 0) + (Number(incM) || 0);
+      stats.reading_incorrect = (Number(stats.reading_incorrect) || 0) + (Number(incR) || 0);
+      if (!appConfig.leechControlEnabled) return;
+      const stage = newStage != null ? Number(newStage) : (Number(item.srsStage) || 0);
+      if (stage < 1 || stage > 8 || isLeechSuspended(sid)) return;
+      const lifetime = getLifetimeIncorrect(stats);
+      if (getEffectiveMisses(sid, lifetime) > normalizeLeechThreshold(appConfig.leechThreshold)) {
+        if (suspendLeechItem({ ...item, srsStage: stage }, lifetime)) {
+          showToast(`Leech unlearned: ${item.characters || sid} (>${appConfig.leechThreshold} lifetime misses). See Settings → Relearn.`);
+        }
+      }
+    }
+
     function applyLocalReviewUpdate(item, newStage) {
       appData.dueItems = appData.dueItems.filter((d) => d.assignmentId !== item.assignmentId);
+      if (Array.isArray(appData.rawDueItems)) {
+        appData.rawDueItems = appData.rawDueItems.filter((d) => d.assignmentId !== item.assignmentId);
+      }
       appData.stats.today = (appData.stats.today || 0) + 1;
       if (item.object === 'kanji' && item.characters) {
         if (!appData.knownKanjiMap || typeof appData.knownKanjiMap !== 'object') appData.knownKanjiMap = {};
@@ -5405,12 +5698,19 @@
       if (oldB !== newB) {
         if (appData.srsSpread[oldB] > 0) appData.srsSpread[oldB]--;
         appData.srsSpread[newB]++;
+        if (appData.rawSrsSpread) {
+          if (appData.rawSrsSpread[oldB] > 0) appData.rawSrsSpread[oldB]--;
+          appData.rawSrsSpread[newB]++;
+        }
       }
     }
 
     function applyLocalLessonStartUpdate(item) {
       appData.lessonAssignments = appData.lessonAssignments.filter((l) => l.assignmentId !== item.assignmentId);
       appData.srsSpread.apprentice = (appData.srsSpread.apprentice || 0) + 1;
+      if (appData.rawSrsSpread) {
+        appData.rawSrsSpread.apprentice = (appData.rawSrsSpread.apprentice || 0) + 1;
+      }
     }
 
     async function submitCompletedEntry(entry) {
@@ -5488,6 +5788,7 @@
 
       if (appConfig.dryRun || appConfig.mode !== 'live') {
         addLog('DRY', `Simulated POST /v2/reviews for ${item.characters || item.subjectId} (M:${entry.incMeaning}, R:${entry.incReading})`);
+        recordLocalReviewMisses(item, entry.incMeaning, entry.incReading, newStage);
         setSyncPill('synced', `✓ Dry · ${arrow} ${stageLabel}`);
         return;
       }
@@ -5500,6 +5801,7 @@
         });
         activeDraft.syncedCount++;
         addLog('INFO', `POST /v2/reviews OK for ${item.characters || item.subjectId} → ${stageLabel}`);
+        recordLocalReviewMisses(item, entry.incMeaning, entry.incReading, newStage);
         setSyncPill('synced', `✓ Synced · ${arrow} ${stageLabel}`);
       } catch (err) {
         const hint = (err.status === 401 || err.status === 403)
@@ -6219,6 +6521,11 @@
       const ctxEngineSel = $('setting-ctx-audio-engine');
       if (ctxEngineSel) ctxEngineSel.value = appConfig.contextAudioEngine === 'browser' ? 'browser' : 'google';
       $('chk-dry-run').checked = Boolean(appConfig.dryRun);
+      const leechChk = $('chk-leech-control');
+      if (leechChk) leechChk.checked = Boolean(appConfig.leechControlEnabled);
+      const leechThrInp = $('setting-leech-threshold');
+      if (leechThrInp) leechThrInp.value = String(normalizeLeechThreshold(appConfig.leechThreshold));
+      renderLeechList();
       syncLessonBatchControls();
       syncAmPmControls();
       updateInstallUi();
@@ -6303,6 +6610,54 @@
           saveOutbox();
         };
         btns.append(bRetry, bDel);
+        row.appendChild(btns);
+        list.appendChild(row);
+      });
+    }
+
+    function renderLeechList() {
+      const list = $('leech-list');
+      const cnt = $('leech-count');
+      const suspended = Object.values(leechStore || {}).filter((e) => e && e.suspended);
+      const lifetimeFor = (entry) => {
+        const stats = appData.reviewStatsBySubject ? appData.reviewStatsBySubject[entry.subjectId] : null;
+        return stats ? getLifetimeIncorrect(stats) : (Number(entry.lifetimeIncorrect) || 0);
+      };
+      suspended.sort((a, b) => getEffectiveMisses(b.subjectId, lifetimeFor(b)) - getEffectiveMisses(a.subjectId, lifetimeFor(a)));
+      if (cnt) cnt.textContent = String(suspended.length);
+      if (!list) return;
+      if (!suspended.length) {
+        list.innerHTML = '<div style="font-size:12.5px;color:#64748b;">No unlearned leeches.</div>';
+        return;
+      }
+      list.innerHTML = '';
+      suspended.forEach((entry) => {
+        const sid = entry.subjectId;
+        const lifetime = lifetimeFor(entry);
+        const effective = getEffectiveMisses(sid, lifetime);
+        const chars = entry.characters || (entry.item && entry.item.characters) || 'IMG';
+        const stageLabel = SRS_NAMES[Number(entry.srsStage)] || `Stage ${entry.srsStage}`;
+        const row = document.createElement('div');
+        row.className = 'outbox-item';
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(chars)}</strong> <span class="pill pill-neutral">${escapeHtml(String(entry.object || '').replace('_', ' '))}${entry.level ? ` · L${escapeHtml(String(entry.level))}` : ''}</span> <span class="pill pill-neutral">${escapeHtml(stageLabel)}</span>
+            <div style="font-size:11.5px;color:#991b1b;margin-top:2px;">${effective} effective misses (${lifetime} lifetime) &gt; threshold ${escapeHtml(String(normalizeLeechThreshold(appConfig.leechThreshold)))}</div>
+          </div>`;
+        const btns = document.createElement('div');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm btn-primary leech-relearn-btn';
+        btn.textContent = 'Relearn';
+        btn.dataset.relearn = String(sid);
+        btn.onclick = () => {
+          if (restoreLeechItem(sid, { resetBaseline: true })) {
+            renderDashboard();
+            renderLeechList();
+            showToast(`Relearning ${chars} — back in your review queue.`);
+          }
+        };
+        btns.appendChild(btn);
         row.appendChild(btns);
         list.appendChild(row);
       });
@@ -6579,6 +6934,29 @@
         renderDashboard();
       });
 
+      // Leech Control Controls
+      on('chk-leech-control', 'change', (e) => {
+        appConfig.leechControlEnabled = Boolean(e.target.checked);
+        saveConfig();
+        const result = evaluateLeeches();
+        renderDashboard();
+        renderLeechList();
+        if (result.suspended || result.restored) {
+          showToast(`Leech control ${appConfig.leechControlEnabled ? 'on' : 'off'}: ${result.suspended} unlearned, ${result.restored} restored.`);
+        }
+      });
+      on('setting-leech-threshold', 'change', (e) => {
+        appConfig.leechThreshold = normalizeLeechThreshold(e.target.value);
+        e.target.value = String(appConfig.leechThreshold);
+        saveConfig();
+        const result = evaluateLeeches();
+        renderDashboard();
+        renderLeechList();
+        if (result.suspended || result.restored) {
+          showToast(`Leech threshold ${appConfig.leechThreshold}: ${result.suspended} unlearned, ${result.restored} restored.`);
+        }
+      });
+
       // Lesson Batch Size Config Controls
       on('btn-batch-dec', 'click', () => {
         const base = typeof appConfig.lessonBatchSize === 'number' ? appConfig.lessonBatchSize : lastNumericBatchSize;
@@ -6819,6 +7197,15 @@
       parseApiSubject,
       selectLessonBatch,
       normalizeTimeHHMM,
+      normalizeLeechThreshold,
+      getEffectiveMisses,
+      evaluateLeeches,
+      restoreLeechItem,
+      rebuildDueAndSpreadFromRaw,
+      pruneSuspendedFromActiveDraft,
+      recordLocalReviewMisses,
+      applyLocalReviewUpdate,
+      startNewReviewSession,
       getRhythmDateKey,
       getSessionWindow,
       recordRhythmCompletion,
@@ -6837,9 +7224,13 @@
         currentCard,
         activeDraft,
         outbox,
+        leeches: JSON.parse(JSON.stringify(leechStore)),
+        reviewStatsBySubject: JSON.parse(JSON.stringify(appData.reviewStatsBySubject || {})),
+        dueItems: (appData.dueItems || []).map((d) => ({ subjectId: d.subjectId, assignmentId: d.assignmentId, srsStage: d.srsStage })),
+        srsSpread: appData.srsSpread ? { ...appData.srsSpread } : null,
         rhythmData,
         infoCollapsedMap: infoCollapsedMap ? { ...infoCollapsedMap } : null,
-        statsSource
+        statsSource: appData.statsSource
       })
     });
 

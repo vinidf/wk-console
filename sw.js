@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'wk-paired-v106';
+const CACHE_NAME = 'wk-paired-v107';
 const PRECACHE_URLS = ['./'];
 const OPTIONAL_ASSETS = [
   './index.html',
