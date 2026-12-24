@@ -544,6 +544,89 @@
       background: linear-gradient(135deg, #f100a1, #b8007a);
     }
 
+    /* Dedicated Leech Reviews card (below Lessons + Reviews) */
+    .leech-review-card {
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid #f3d27a;
+      background: linear-gradient(135deg, #fffaf0, #fff1cc);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .leech-review-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .leech-review-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: #78350f;
+    }
+
+    .leech-review-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #92400e;
+    }
+
+    .leech-review-total {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a16207;
+    }
+
+    .leech-review-count-wrap {
+      flex: 0 0 auto;
+      min-width: 68px;
+      text-align: center;
+    }
+
+    .leech-review-count {
+      font-size: 40px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: #92400e;
+    }
+
+    .leech-review-count-label {
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #a16207;
+    }
+
+    .leech-review-start {
+      width: 100%;
+      min-height: 44px;
+      margin-top: 14px;
+      border-color: #92400e;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .leech-review-start:hover:not(:disabled) {
+      border-color: #78350f;
+      background: #92400e;
+    }
+
+    .leech-review-start:disabled {
+      border-color: #f3d27a;
+      background: #fef3c7;
+      color: #92400e;
+      opacity: 0.9;
+    }
+
     .hero-top {
       display: flex;
       align-items: flex-start;
@@ -2318,6 +2401,22 @@
           <button id="btn-reset-demo" class="btn-hero-ghost hidden" type="button">Reset Demo Data</button>
         </div>
       </div>
+    </div>
+
+    <!-- Leech Reviews: locally suspended leeches that WaniKani currently reports due -->
+    <div id="card-leech-reviews" class="leech-review-card" aria-labelledby="leech-review-title">
+      <div class="leech-review-top">
+        <div>
+          <h2 id="leech-review-title" class="leech-review-title">Leech Reviews</h2>
+          <div class="leech-review-sub">Suspended leeches due on WaniKani. Uses the same review flow and keeps each item suspended after completion.</div>
+          <div id="dash-leech-total" class="leech-review-total">No suspended leeches</div>
+        </div>
+        <div class="leech-review-count-wrap">
+          <div id="dash-leech-due-count" class="leech-review-count">0</div>
+          <div id="dash-leech-due-label" class="leech-review-count-label">due now</div>
+        </div>
+      </div>
+      <button id="btn-start-leech-reviews" class="btn leech-review-start" type="button" disabled>No Due Leeches</button>
     </div>
 
     <!-- Correct Reviews (WaniKani-style Past 7 Days + Learning Zone) -->
@@ -4398,9 +4497,15 @@
         }
 
         if (activeDraft && activeDraft.mode === 'review' && Array.isArray(activeDraft.queue)) {
-          const dueSet = new Set(appData.dueItems.map((d) => d.assignmentId));
-          activeDraft.queue = activeDraft.queue.filter((e) => dueSet.has(e.item.assignmentId));
-          if (!activeDraft.queue.length) activeDraft = null;
+          const dueItemsForDraft = activeDraft.sessionKind === 'leech' ? getDueLeechItems() : appData.dueItems;
+          const dueSet = new Set(dueItemsForDraft.map((d) => d.assignmentId));
+          const keepDueEntry = (e) => Boolean(e && e.item && dueSet.has(e.item.assignmentId));
+          activeDraft.queue = activeDraft.queue.filter(keepDueEntry);
+          if (Array.isArray(activeDraft.stashedQueue)) {
+            activeDraft.stashedQueue = activeDraft.stashedQueue.filter(keepDueEntry);
+          }
+          const remainingDraft = activeDraft.queue.length + (Array.isArray(activeDraft.stashedQueue) ? activeDraft.stashedQueue.length : 0);
+          if (!remainingDraft) activeDraft = null;
           saveDraft();
         }
 
@@ -5134,12 +5239,15 @@
       }
       if (dryPill) dryPill.classList.toggle('hidden', !appConfig.dryRun);
 
-      // Resume Banner: STRICTLY HIDDEN whenever pairedMode is ON
+      // Resume Banner: standard drafts stay hidden while pairedMode is ON; leech drafts always offer Resume.
       const rb = $('resume-banner');
       if (rb) {
-        if (!appConfig.pairedMode && activeDraft && activeDraft.mode === 'review' && activeDraft.queue && activeDraft.queue.length > 0) {
+        const isLeechDraft = Boolean(activeDraft && activeDraft.mode === 'review' && activeDraft.sessionKind === 'leech');
+        if (activeDraft && activeDraft.mode === 'review' && activeDraft.queue && activeDraft.queue.length > 0 && (isLeechDraft || !appConfig.pairedMode)) {
           rb.classList.remove('hidden');
-          $('resume-meta').textContent = `${activeDraft.queue.length} items remaining in Standard Mode`;
+          $('resume-meta').textContent = isLeechDraft
+            ? `${activeDraft.queue.length} leech item${activeDraft.queue.length === 1 ? '' : 's'} remaining in Leech Review`
+            : `${activeDraft.queue.length} items remaining in Standard Mode`;
         } else {
           rb.classList.add('hidden');
         }
@@ -5196,6 +5304,42 @@
       if (startBtn) {
         startBtn.disabled = appData.dueItems.length === 0;
         startBtn.textContent = appData.dueItems.length === 0 ? 'All Caught Up!' : 'Start Reviews →';
+      }
+
+      // Leech Reviews Card (locally suspended items that are currently due on WaniKani)
+      const isLiveMode = appConfig.mode === 'live';
+      const dueLeeches = getDueLeechItems();
+      const totalSuspendedLeeches = isLiveMode
+        ? Object.values(leechStore || {}).filter((entry) => entry && entry.suspended).length
+        : 0;
+      const leechCountEl = $('dash-leech-due-count');
+      if (leechCountEl) leechCountEl.textContent = String(dueLeeches.length);
+      const leechLabelEl = $('dash-leech-due-label');
+      if (leechLabelEl) leechLabelEl.textContent = isLiveMode ? 'due now' : 'live only';
+      const leechTotalEl = $('dash-leech-total');
+      if (leechTotalEl) {
+        if (!isLiveMode) {
+          leechTotalEl.textContent = 'Connect live WaniKani to review suspended leeches';
+        } else if (totalSuspendedLeeches === 0) {
+          leechTotalEl.textContent = 'No suspended leeches';
+        } else {
+          const notDue = Math.max(0, totalSuspendedLeeches - dueLeeches.length);
+          const noun = totalSuspendedLeeches === 1 ? 'leech' : 'leeches';
+          leechTotalEl.textContent = notDue > 0
+            ? `${totalSuspendedLeeches} suspended ${noun} total · ${notDue} not due yet`
+            : `${totalSuspendedLeeches} suspended ${noun} total`;
+        }
+      }
+      const leechStartBtn = $('btn-start-leech-reviews');
+      if (leechStartBtn) {
+        leechStartBtn.disabled = !isLiveMode || dueLeeches.length === 0;
+        if (!isLiveMode) {
+          leechStartBtn.textContent = 'Live Mode Only';
+        } else if (dueLeeches.length === 0) {
+          leechStartBtn.textContent = 'No Due Leeches';
+        } else {
+          leechStartBtn.textContent = `Start Leech Reviews (${dueLeeches.length}) →`;
+        }
       }
 
       const resetDemoBtn = $('btn-reset-demo');
@@ -5409,14 +5553,12 @@
       return item.object === 'kanji' || item.object === 'vocabulary';
     }
 
-    function startNewReviewSession() {
-      const eligibleItems = (appData.dueItems || []).filter((it) => !isLeechSuspended(it.subjectId));
-      if (!eligibleItems.length) return;
+    function createReviewDraft(eligibleItems, sessionKind) {
       const cap = appConfig.wrapCap === 'all' ? eligibleItems.length : Math.min(Number(appConfig.wrapCap) || eligibleItems.length, eligibleItems.length);
       const selected = shuffleArray(eligibleItems).slice(0, cap);
       appConfig.wrapCap = 'all';
 
-      activeDraft = {
+      const draft = {
         mode: 'review',
         pairedMode: appConfig.pairedMode,
         wrapUpActive: false,
@@ -5435,7 +5577,23 @@
         correctAnswers: 0,
         syncedCount: 0
       };
+      if (sessionKind) draft.sessionKind = sessionKind;
+      return draft;
+    }
 
+    function startNewReviewSession() {
+      const eligibleItems = (appData.dueItems || []).filter((it) => !isLeechSuspended(it.subjectId));
+      if (!eligibleItems.length) return;
+      activeDraft = createReviewDraft(eligibleItems);
+      saveDraft();
+      showView('runner');
+      renderCurrentCard();
+    }
+
+    function startNewLeechReviewSession() {
+      const eligibleItems = getDueLeechItems();
+      if (!eligibleItems.length) return;
+      activeDraft = createReviewDraft(eligibleItems, 'leech');
       saveDraft();
       showView('runner');
       renderCurrentCard();
@@ -5509,6 +5667,15 @@
       return Boolean(entry && entry.suspended);
     }
 
+    function getDueLeechItems() {
+      if (appConfig.mode !== 'live') return [];
+      return (appData.rawDueItems || []).filter((it) => {
+        if (!it || it.assignmentId == null) return false;
+        const sid = Number(it.subjectId);
+        return Number.isFinite(sid) && isLeechSuspended(sid);
+      });
+    }
+
     function leechSrsBucket(stage) {
       const st = Number(stage) || 0;
       return st <= 4 ? 'apprentice' : st <= 6 ? 'guru' : st === 7 ? 'master' : st === 8 ? 'enlightened' : 'burned';
@@ -5534,6 +5701,8 @@
 
     function pruneSuspendedFromActiveDraft() {
       if (!activeDraft || activeDraft.mode !== 'review') return;
+      // Leech review drafts intentionally contain suspended items; only normal review drafts prune them.
+      if (activeDraft.sessionKind === 'leech') return;
       let changed = false;
       if (Array.isArray(activeDraft.queue)) {
         const nextQueue = activeDraft.queue.filter((e) => !e || !e.item || !isLeechSuspended(e.item.subjectId));
@@ -6054,14 +6223,19 @@
 
     function finishSession() {
       const isLesson = activeDraft && activeDraft.mode === 'lesson';
+      const isLeech = activeDraft && activeDraft.mode === 'review' && activeDraft.sessionKind === 'leech';
       const done = activeDraft ? activeDraft.completed.length : 0;
       const acc = activeDraft && activeDraft.totalAnswers ? Math.round((activeDraft.correctAnswers / activeDraft.totalAnswers) * 100) : 100;
       const synced = activeDraft ? activeDraft.syncedCount : 0;
 
-      $('summary-title').textContent = isLesson ? 'Lesson Batch Complete!' : 'Session Complete!';
+      $('summary-title').textContent = isLesson ? 'Lesson Batch Complete!' : (isLeech ? 'Leech Review Complete!' : 'Session Complete!');
       $('summary-sub').textContent = appConfig.dryRun
         ? 'Dry-Run session finished (no live network requests sent).'
-        : (isLesson ? 'All learned items started and moved to Apprentice 1.' : 'All completed pairs synced with WaniKani.');
+        : (isLesson
+          ? 'All learned items started and moved to Apprentice 1.'
+          : (isLeech
+            ? 'All completed leech reviews synced with WaniKani. They remain suspended for their next due cycle.'
+            : 'All completed pairs synced with WaniKani.'));
 
       $('sum-done').textContent = String(done);
       $('sum-acc').textContent = `${acc}%`;
@@ -6702,6 +6876,7 @@
       on('btn-start-lessons', 'click', () => startLessonBatch());
       on('btn-start-day1-radicals', 'click', () => startLessonBatch({ day1RadicalPush: true }));
       on('btn-start-reviews', 'click', startNewReviewSession);
+      on('btn-start-leech-reviews', 'click', startNewLeechReviewSession);
 
       // Header AM/PM badge tap feedback (useful on touch devices)
       ['badge-session-am', 'badge-session-pm'].forEach((id) => {
@@ -7203,9 +7378,11 @@
       restoreLeechItem,
       rebuildDueAndSpreadFromRaw,
       pruneSuspendedFromActiveDraft,
+      getDueLeechItems,
       recordLocalReviewMisses,
       applyLocalReviewUpdate,
       startNewReviewSession,
+      startNewLeechReviewSession,
       getRhythmDateKey,
       getSessionWindow,
       recordRhythmCompletion,
