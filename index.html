@@ -2280,7 +2280,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-title">KaniPlus</span>
-            <span id="nav-version-pill" class="pill pill-neutral">v1.0.6</span>
+            <span id="nav-version-pill" class="pill pill-neutral">v1.0.7</span>
             <span id="nav-level-pill" class="pill pill-level hidden">Lv. 1</span>
             <span id="nav-dry-pill" class="pill pill-dry hidden">DRY</span>
             <span id="am-pm-badges" class="ampm-badges hidden" aria-label="Morning and Evening sessions">
@@ -2503,7 +2503,7 @@
     </div>
 
     <footer class="app-footer">
-      KaniPlus v1.0.6 · Unofficial WaniKani API v2 Client · Local-only storage
+      KaniPlus v1.0.7 · Unofficial WaniKani API v2 Client · Local-only storage
     </footer>
   </section>
 
@@ -4987,7 +4987,7 @@
       if (!('serviceWorker' in navigator) || !isPwaEligibleOrigin()) return;
       try {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          addLog('INFO', 'Service worker registered (wk-paired-v106).');
+          addLog('INFO', 'Service worker registered (wk-paired-v109).');
         }).catch((err) => {
           addLog('WARN', `Service worker registration skipped: ${err && err.message ? err.message : err}`);
         });
@@ -6712,6 +6712,17 @@
       if (m) m.classList.remove('open');
     }
 
+    function buildReviewRetryPayload(payload) {
+      if (!payload || typeof payload !== 'object') return payload;
+      const clean = { ...payload };
+      delete clean.created_at;
+      if (clean.review && typeof clean.review === 'object') {
+        clean.review = { ...clean.review };
+        delete clean.review.created_at;
+      }
+      return clean;
+    }
+
     async function retryOutboxItem(id) {
       const idx = outbox.findIndex((o) => o.id === id);
       if (idx === -1) return;
@@ -6724,9 +6735,17 @@
             body: JSON.stringify({})
           });
         } else {
+          const reviewPayload = buildReviewRetryPayload(entry.payload);
+          const droppedTimestamp = reviewPayload && entry.payload &&
+            (entry.payload.created_at != null || (reviewPayload.review && entry.payload.review && entry.payload.review.created_at != null));
+          entry.payload = reviewPayload;
+          if (droppedTimestamp) {
+            saveOutbox();
+            addLog('WARN', `Retrying ${entry.characters || entry.assignmentId} without its stored review timestamp; WaniKani will use the retry time.`);
+          }
           await wkFetch('https://api.wanikani.com/v2/reviews', appConfig.token, {
             method: 'POST',
-            body: JSON.stringify(entry.payload)
+            body: JSON.stringify(reviewPayload)
           });
         }
         outbox.splice(idx, 1);
@@ -7330,7 +7349,7 @@
       try {
         loadPersistedState();
         bindEvents();
-        addLog('INFO', 'KaniPlus v1.0.6 initialized.');
+        addLog('INFO', 'KaniPlus v1.0.7 initialized.');
 
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();

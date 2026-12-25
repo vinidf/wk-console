@@ -121,6 +121,69 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
     expect(postedReviews.length).toBeGreaterThanOrEqual(2);
   });
 
+  test('retries a queued review without its rejected timestamp while preserving answer counts', async ({ page }) => {
+    const postedReviews = [];
+    const install = buildMockWkRoutes({
+      onRequest: async (route, url, method, req) => {
+        if (url.pathname !== '/v2/reviews' || method !== 'POST') return false;
+        const body = req.postDataJSON();
+        postedReviews.push(body);
+        if ((body.review && body.review.created_at != null) || body.created_at != null) {
+          await route.fulfill({
+            status: 422,
+            contentType: 'application/json',
+            body: JSON.stringify({ error: 'created_at must be in the acceptable time range' })
+          });
+          return true;
+        }
+        await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ id: 1 }) });
+        return true;
+      }
+    });
+    await install(page);
+
+    const outbox = [{
+      id: 'legacy_5001',
+      kind: 'review',
+      assignmentId: 5001,
+      characters: '欠',
+      payload: {
+        created_at: '2099-01-01T00:00:00.000Z',
+        review: {
+          assignment_id: 5001,
+          incorrect_meaning_answers: 1,
+          incorrect_reading_answers: 2,
+          created_at: '2099-01-01T00:00:00.000Z'
+        }
+      },
+      error: 'HTTP 422: created_at must be in the acceptable time range',
+      createdAt: '2026-12-25T10:35:00.000Z'
+    }];
+    await page.addInitScript((queued) => {
+      localStorage.setItem('wk_paired_cfg_v106', JSON.stringify({
+        mode: 'live',
+        token: 'test-token-1234',
+        dryRun: false,
+        statsEndpointUrl: ''
+      }));
+      localStorage.setItem('wk_paired_outbox_v106', JSON.stringify(queued));
+    }, outbox);
+
+    await page.goto('/index.html');
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await page.locator('#btn-header-settings').click();
+    await page.locator('#modal-outbox-list button').filter({ hasText: 'Retry' }).click();
+    await page.waitForFunction(() => window.__KANIPLUS_TEST__.getState().outbox.length === 0);
+
+    expect(postedReviews).toEqual([{
+      review: {
+        assignment_id: 5001,
+        incorrect_meaning_answers: 1,
+        incorrect_reading_answers: 2
+      }
+    }]);
+  });
+
   test('renders WaniKani-style Correct Reviews card in demo mode and from endpoint payload', async ({ page }) => {
     // 1. Demo mode (87.50%, inside 85-95% Learning Zone, previous period 74.89%)
     await page.goto('/index.html');

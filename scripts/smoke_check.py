@@ -116,7 +116,7 @@ def check_manifest_and_icons():
 
 def check_sw():
     sw = read_text("sw.js")
-    for tok in ("wk-paired-v108", "api.wanikani.com", "Authorization", "GET"):
+    for tok in ("wk-paired-v109", "api.wanikani.com", "Authorization", "GET"):
         if tok not in sw:
             fail(f"sw.js missing guard token '{tok}'")
     print("OK: sw.js caching & bypass guards verified")
