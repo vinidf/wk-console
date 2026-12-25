@@ -44,6 +44,7 @@ def check_html_and_contracts():
         "setting-review-order", "review-order-desc",
         "btn-dash-review-order", "dash-review-order-label",
         "btn-dash-leech-order", "dash-leech-order-label", "leech-cap-grid",
+        "dash-leech-rev-mode",
     ]
     for dom_id in required_ids:
         if f'id="{dom_id}"' not in html:

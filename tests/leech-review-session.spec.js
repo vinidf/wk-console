@@ -549,8 +549,11 @@ test.describe('Separate Leech Review Session', () => {
     await page.locator('#view-dashboard').waitFor({ state: 'visible' });
 
     await expect(page.locator('#dash-leech-due-count')).toHaveText('12');
+    await expect(page.locator('#dash-leech-rev-mode')).toHaveText('Paired: Meaning → Reading');
     await expect(page.locator('#dash-leech-order-label')).toHaveText('Order: Shuffled');
     await expect(page.locator('#leech-cap-grid .cap-btn[data-cap="all"]')).toHaveClass(/active/);
+    const orderPillColor = await page.locator('#btn-dash-leech-order').evaluate((el) => getComputedStyle(el).color);
+    expect(orderPillColor).toBe('rgb(120, 53, 15)');
 
     // Clicking leech order pill opens Settings and syncs with Review Ordering changes
     await page.locator('#btn-dash-leech-order').click();
