@@ -73,9 +73,10 @@ test.describe('Leech Control (local unlearn from lifetime misses)', () => {
     await expect(page.locator('#dash-due-count')).toHaveText('2');
 
     await page.locator('#btn-header-settings').click();
-    await expect(page.locator('#leech-count')).toHaveText('1');
-    await expect(page.locator('.leech-relearn-btn[data-relearn="2001"]')).toBeVisible();
-    await expect(page.locator('#leech-list')).toContainText('欠');
+    await expect(page.locator('#settings-modal')).not.toContainText('Unlearned Leeches');
+    await expect(page.locator('#leech-count')).toHaveCount(0);
+    await expect(page.locator('#leech-list')).toHaveCount(0);
+    await expect(page.locator('.leech-relearn-btn')).toHaveCount(0);
   });
 
   test('does not suspend at exactly the threshold (misses must exceed X)', async ({ page }) => {
@@ -112,19 +113,22 @@ test.describe('Leech Control (local unlearn from lifetime misses)', () => {
     await expect(page.locator('#dash-due-count')).toHaveText('3');
   });
 
-  test('Relearn resets the baseline and returns the item to the queue', async ({ page }) => {
+  test('restoreLeechItem resets the baseline and returns the item to the queue', async ({ page }) => {
     await setupLiveWithStats(page, { statsById: { 2001: { m: 5, r: 4 } } });
     await expect.poll(async () => (await getLeechState(page))['2001']?.suspended === true).toBe(true);
     await expect(page.locator('#dash-due-count')).toHaveText('2');
 
-    await page.locator('#btn-header-settings').click();
-    await page.locator('.leech-relearn-btn[data-relearn="2001"]').click();
+    await page.evaluate(() => {
+      window.__KANIPLUS_TEST__.restoreLeechItem(2001, { resetBaseline: true });
+      window.__KANIPLUS_TEST__.renderDashboard();
+    });
 
     const leeches = await getLeechState(page);
     expect(leeches['2001'].suspended).toBe(false);
     expect(leeches['2001'].baselineIncorrect).toBe(9);
     await expect(page.locator('#dash-due-count')).toHaveText('3');
-    await expect(page.locator('#leech-count')).toHaveText('0');
+    const state = await page.evaluate(() => window.__KANIPLUS_TEST__.getState());
+    expect(state.dueItems.some((d) => d.subjectId === 2001)).toBe(true);
 
     const effective = await page.evaluate(() => window.__KANIPLUS_TEST__.getEffectiveMisses(2001, 9));
     expect(effective).toBe(0);
@@ -192,9 +196,8 @@ test.describe('Leech Control (local unlearn from lifetime misses)', () => {
     expect(afterMiss.leeches['2001']?.suspended).toBe(true);
     expect(afterMiss.dueItems.some((d) => d.subjectId === 2001)).toBe(false);
 
-    // Relearn resets baseline, but must NOT push already-reviewed item back into dueItems
-    await page.locator('#btn-header-settings').click();
-    await page.locator('.leech-relearn-btn[data-relearn="2001"]').click();
+    // Restore resets baseline, but must NOT push already-reviewed item back into dueItems
+    await page.evaluate(() => window.__KANIPLUS_TEST__.restoreLeechItem(2001, { resetBaseline: true }));
 
     const afterRelearn = await page.evaluate(() => window.__KANIPLUS_TEST__.getState());
     expect(afterRelearn.leeches['2001'].suspended).toBe(false);

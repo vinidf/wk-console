@@ -36,7 +36,7 @@ def check_html_and_contracts():
         "cr-prev-pct", "setting-ctx-audio-engine",
         "cr-sub-text", "setting-cal-past7", "setting-cal-prev7",
         "btn-cal-apply", "btn-cal-clear",
-        "chk-leech-control", "setting-leech-threshold", "leech-count", "leech-list",
+        "chk-leech-control", "setting-leech-threshold",
         "card-leech-reviews", "dash-leech-due-count", "dash-leech-total",
         "btn-start-leech-reviews",
     ]
@@ -116,7 +116,7 @@ def check_manifest_and_icons():
 
 def check_sw():
     sw = read_text("sw.js")
-    for tok in ("wk-paired-v109", "api.wanikani.com", "Authorization", "GET"):
+    for tok in ("wk-paired-v110", "api.wanikani.com", "Authorization", "GET"):
         if tok not in sw:
             fail(f"sw.js missing guard token '{tok}'")
     print("OK: sw.js caching & bypass guards verified")

@@ -324,10 +324,6 @@ test.describe('Separate Leech Review Session', () => {
     const leechBtn = page.locator('#btn-start-leech-reviews');
     await expect(leechBtn).toBeDisabled();
     await expect(leechBtn).toHaveText('No Due Leeches');
-
-    await page.locator('#btn-header-settings').click();
-    await expect(page.locator('#leech-count')).toHaveText('1');
-    await expect(page.locator('.leech-relearn-btn[data-relearn="2001"]')).toBeVisible();
   });
 
   test('standard mode leech session uses the same review runner and keeps the item suspended', async ({ page }) => {
@@ -363,14 +359,15 @@ test.describe('Separate Leech Review Session', () => {
     await setupLive(page, { statsById: { 2001: { m: 5, r: 4 } } });
     await waitForLeechSuspended(page, 2001);
 
-    await page.locator('#btn-header-settings').click();
-    await page.locator('.leech-relearn-btn[data-relearn="2001"]').click();
+    await page.evaluate(() => {
+      window.__KANIPLUS_TEST__.restoreLeechItem(2001, { resetBaseline: true });
+      window.__KANIPLUS_TEST__.renderDashboard();
+    });
 
     const leeches = await getLeechState(page);
     expect(leeches['2001'].suspended).toBe(false);
     expect(leeches['2001'].baselineIncorrect).toBe(9);
 
-    await page.locator('#btn-close-modal').click();
     await expect(page.locator('#dash-due-count')).toHaveText('3');
     await expect(page.locator('#dash-leech-due-count')).toHaveText('0');
     await expect(page.locator('#dash-leech-total')).toHaveText('No suspended leeches');

@@ -2280,7 +2280,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-title">KaniPlus</span>
-            <span id="nav-version-pill" class="pill pill-neutral">v1.0.7</span>
+            <span id="nav-version-pill" class="pill pill-neutral">v1.0.8</span>
             <span id="nav-level-pill" class="pill pill-level hidden">Lv. 1</span>
             <span id="nav-dry-pill" class="pill pill-dry hidden">DRY</span>
             <span id="am-pm-badges" class="ampm-badges hidden" aria-label="Morning and Evening sessions">
@@ -2503,7 +2503,7 @@
     </div>
 
     <footer class="app-footer">
-      KaniPlus v1.0.7 · Unofficial WaniKani API v2 Client · Local-only storage
+      KaniPlus v1.0.8 · Unofficial WaniKani API v2 Client · Local-only storage
     </footer>
   </section>
 
@@ -2838,14 +2838,6 @@
             <div class="batch-stepper-row">
               <input id="setting-leech-threshold" class="batch-num-input" type="number" min="1" max="50" inputmode="numeric" value="8" aria-label="Leech Threshold (Lifetime Misses)" />
             </div>
-          </div>
-
-          <div class="toggle-row stack">
-            <div>
-              <div class="toggle-title">Unlearned Leeches (<span id="leech-count">0</span>)</div>
-              <div class="toggle-sub">Relearn resets an item's miss baseline to its current lifetime total and returns it to your review queue.</div>
-            </div>
-            <div id="leech-list"></div>
           </div>
         </div>
 
@@ -4987,7 +4979,7 @@
       if (!('serviceWorker' in navigator) || !isPwaEligibleOrigin()) return;
       try {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          addLog('INFO', 'Service worker registered (wk-paired-v109).');
+          addLog('INFO', 'Service worker registered (wk-paired-v110).');
         }).catch((err) => {
           addLog('WARN', `Service worker registration skipped: ${err && err.message ? err.message : err}`);
         });
@@ -5400,7 +5392,6 @@
       }
 
       renderOutboxUI();
-      renderLeechList();
     }
 
     /* =========================================================================
@@ -6699,7 +6690,6 @@
       if (leechChk) leechChk.checked = Boolean(appConfig.leechControlEnabled);
       const leechThrInp = $('setting-leech-threshold');
       if (leechThrInp) leechThrInp.value = String(normalizeLeechThreshold(appConfig.leechThreshold));
-      renderLeechList();
       syncLessonBatchControls();
       syncAmPmControls();
       updateInstallUi();
@@ -6803,54 +6793,6 @@
           saveOutbox();
         };
         btns.append(bRetry, bDel);
-        row.appendChild(btns);
-        list.appendChild(row);
-      });
-    }
-
-    function renderLeechList() {
-      const list = $('leech-list');
-      const cnt = $('leech-count');
-      const suspended = Object.values(leechStore || {}).filter((e) => e && e.suspended);
-      const lifetimeFor = (entry) => {
-        const stats = appData.reviewStatsBySubject ? appData.reviewStatsBySubject[entry.subjectId] : null;
-        return stats ? getLifetimeIncorrect(stats) : (Number(entry.lifetimeIncorrect) || 0);
-      };
-      suspended.sort((a, b) => getEffectiveMisses(b.subjectId, lifetimeFor(b)) - getEffectiveMisses(a.subjectId, lifetimeFor(a)));
-      if (cnt) cnt.textContent = String(suspended.length);
-      if (!list) return;
-      if (!suspended.length) {
-        list.innerHTML = '<div style="font-size:12.5px;color:#64748b;">No unlearned leeches.</div>';
-        return;
-      }
-      list.innerHTML = '';
-      suspended.forEach((entry) => {
-        const sid = entry.subjectId;
-        const lifetime = lifetimeFor(entry);
-        const effective = getEffectiveMisses(sid, lifetime);
-        const chars = entry.characters || (entry.item && entry.item.characters) || 'IMG';
-        const stageLabel = SRS_NAMES[Number(entry.srsStage)] || `Stage ${entry.srsStage}`;
-        const row = document.createElement('div');
-        row.className = 'outbox-item';
-        row.innerHTML = `
-          <div>
-            <strong>${escapeHtml(chars)}</strong> <span class="pill pill-neutral">${escapeHtml(String(entry.object || '').replace('_', ' '))}${entry.level ? ` · L${escapeHtml(String(entry.level))}` : ''}</span> <span class="pill pill-neutral">${escapeHtml(stageLabel)}</span>
-            <div style="font-size:11.5px;color:#991b1b;margin-top:2px;">${effective} effective misses (${lifetime} lifetime) &gt; threshold ${escapeHtml(String(normalizeLeechThreshold(appConfig.leechThreshold)))}</div>
-          </div>`;
-        const btns = document.createElement('div');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-sm btn-primary leech-relearn-btn';
-        btn.textContent = 'Relearn';
-        btn.dataset.relearn = String(sid);
-        btn.onclick = () => {
-          if (restoreLeechItem(sid, { resetBaseline: true })) {
-            renderDashboard();
-            renderLeechList();
-            showToast(`Relearning ${chars} — back in your review queue.`);
-          }
-        };
-        btns.appendChild(btn);
         row.appendChild(btns);
         list.appendChild(row);
       });
@@ -7134,7 +7076,6 @@
         saveConfig();
         const result = evaluateLeeches();
         renderDashboard();
-        renderLeechList();
         if (result.suspended || result.restored) {
           showToast(`Leech control ${appConfig.leechControlEnabled ? 'on' : 'off'}: ${result.suspended} unlearned, ${result.restored} restored.`);
         }
@@ -7145,7 +7086,6 @@
         saveConfig();
         const result = evaluateLeeches();
         renderDashboard();
-        renderLeechList();
         if (result.suspended || result.restored) {
           showToast(`Leech threshold ${appConfig.leechThreshold}: ${result.suspended} unlearned, ${result.restored} restored.`);
         }
@@ -7349,7 +7289,7 @@
       try {
         loadPersistedState();
         bindEvents();
-        addLog('INFO', 'KaniPlus v1.0.7 initialized.');
+        addLog('INFO', 'KaniPlus v1.0.8 initialized.');
 
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
@@ -7406,6 +7346,7 @@
       getSessionWindow,
       recordRhythmCompletion,
       renderAmPmBadges,
+      renderDashboard,
       getDefaultInfoCollapsedMap,
       renderHighlightedContextSentence,
       splitJapaneseTtsChunks,
