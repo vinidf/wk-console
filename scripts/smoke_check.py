@@ -39,6 +39,10 @@ def check_html_and_contracts():
         "chk-leech-control", "setting-leech-threshold",
         "card-leech-reviews", "dash-leech-due-count", "dash-leech-total",
         "btn-start-leech-reviews",
+        "card-level-eta", "eta-card-title", "eta-date-main", "chk-show-level-eta",
+        "setting-target-level", "setting-eta-pace-basis",
+        "setting-review-order", "review-order-desc",
+        "btn-dash-review-order", "dash-review-order-label",
     ]
     for dom_id in required_ids:
         if f'id="{dom_id}"' not in html:
@@ -76,6 +80,15 @@ def check_html_and_contracts():
         "isReviewTimestampRangeError",
         "getAssignmentAvailability",
         "isStaleReviewAvailability",
+        "WK_LEVEL_CURRICULUM",
+        "summarizeHistoricalPace",
+        "computeTargetLevelEstimate",
+        "renderLevelEtaCard",
+        "orderReviewItems",
+        "normalizeReviewOrder",
+        "apprentice_first",
+        "lower_srs_first",
+        "lower_levels_first",
     ]
     for tok in required_tokens:
         if tok not in html:

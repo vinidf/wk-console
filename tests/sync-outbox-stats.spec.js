@@ -560,4 +560,83 @@ test.describe('Network-Mocked Sync, Outbox Retry & Study Stats Endpoint', () => 
       expect(runnerMetrics.charFont).toBeGreaterThanOrEqual(80);
     }
   });
+
+  test('Target Level Forecast card computes ETA from daily pace & history, honors config target level and enable toggle', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    const card = page.locator('#card-level-eta');
+    await expect(card).toBeVisible();
+    await expect(page.locator('#eta-card-title')).toHaveText('Level 20 Forecast');
+    await expect(page.locator('#btn-eta-config')).toHaveText('Target: Lv. 20 ⚙');
+
+    // Change target level to 30 in Settings -> updates card
+    await page.locator('#btn-eta-config').click();
+    await page.locator('#setting-target-level').fill('30');
+    await page.locator('#setting-target-level').dispatchEvent('change');
+    await expect(page.locator('#eta-card-title')).toHaveText('Level 30 Forecast');
+    await expect(page.locator('#btn-eta-config')).toHaveText('Target: Lv. 30 ⚙');
+
+    // Target <= current level (Demo level 4) -> Target Reached
+    await page.locator('#setting-target-level').fill('4');
+    await page.locator('#setting-target-level').dispatchEvent('change');
+    await expect(page.locator('#eta-date-main')).toContainText('Target Reached!');
+
+    // Toggle OFF hides card and persists across reload
+    await page.locator('#chk-show-level-eta').uncheck();
+    await page.locator('#btn-close-modal').click();
+    await expect(card).toBeHidden();
+
+    await page.reload();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(card).toBeHidden();
+
+    // Pure math invariants: higher daily pace -> earlier date, lower accuracy -> later date, >14d hiatus handling
+    const math = await page.evaluate(() => {
+      const api = window.__KANIPLUS_TEST__;
+      const baseData = {
+        user: { level: 9 },
+        dueItems: [],
+        levelRadicals: [{ passed: false }],
+        levelKanji: [{ passed: false }],
+        srsSpread: { apprentice: 50 },
+        correctReviews: { past7DaysPct: 85 },
+        stats: { today: 40, accuracy: '85%' },
+        historySummary: {
+          attendance: 0.9,
+          recent30Lessons: 0,
+          recentLessonsPerDay: 0,
+          histLessonsPerCalDay: 6,
+          histLessonsPerActiveDay: 6,
+          medianDaysPerLevel: 20,
+          currentLevelStarted: 0
+        }
+      };
+      const fixedNow = new Date('2026-12-25T12:00:00Z');
+      const e6 = api.computeTargetLevelEstimate(baseData, { targetLevel: 20, lessonBatchSize: 6, lv20BalancedBatching: true, etaPaceBasis: 'configured' }, fixedNow);
+      const e12 = api.computeTargetLevelEstimate(baseData, { targetLevel: 20, lessonBatchSize: 12, lv20BalancedBatching: true, etaPaceBasis: 'configured' }, fixedNow);
+      const lowAccData = { ...baseData, correctReviews: { past7DaysPct: 60 } };
+      const eLowAcc = api.computeTargetLevelEstimate(lowAccData, { targetLevel: 20, lessonBatchSize: 6, lv20BalancedBatching: true, etaPaceBasis: 'configured' }, fixedNow);
+      const fastLvl = api.computeTargetLevelEstimate({ ...baseData, user: { level: 45 } }, { targetLevel: 46, lessonBatchSize: 50, lv20BalancedBatching: true, etaPaceBasis: 'configured' }, fixedNow);
+
+      // Hiatus >14 days: 30 contiguous active days in Jan 2026, then 90-day break, then 2 days in Dec 2026
+      const assigns = [];
+      for (let d = 1; d <= 30; d++) {
+        assigns.push({ data: { started_at: `2026-01-${String(d).padStart(2, '0')}T12:00:00Z` } });
+      }
+      assigns.push({ data: { passed_at: '2026-12-23T12:00:00Z' } });
+      assigns.push({ data: { passed_at: '2026-12-24T12:00:00Z' } });
+      const hist = api.summarizeHistoricalPace(assigns, [], 9, [], fixedNow);
+
+      return { e6Days: e6.totalDays, e12Days: e12.totalDays, eLowAccDays: eLowAcc.totalDays, fastDays: fastLvl.totalDays, att: hist.attendance };
+    });
+
+    expect(math.e12Days).toBeLessThan(math.e6Days);
+    expect(math.eLowAccDays).toBeGreaterThan(math.e6Days);
+    expect(math.fastDays).toBeGreaterThanOrEqual(4);
+    expect(math.fastDays).toBeLessThanOrEqual(8);
+    expect(math.att).toBeGreaterThanOrEqual(0.9);
+  });
 });

@@ -149,4 +149,57 @@ test.describe('Paired Review Flow, Draft Persistence & Lv. 20 Lesson Batching', 
       await expect(ctxBtn).toBeDisabled();
     }
   });
+
+  test('Review Ordering supports all 4 WaniKani modes, persists across reload, and applies before session cap', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.waitForFunction(() => Boolean(window.__KANIPLUS_TEST__));
+    await page.locator('#btn-onboard-demo').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    // 1. Unit-check all 4 ordering invariants
+    const orderCheck = await page.evaluate(() => {
+      const api = window.__KANIPLUS_TEST__;
+      const sample = [
+        { assignmentId: 1, level: 9, srsStage: 8 },
+        { assignmentId: 2, level: 4, srsStage: 5 },
+        { assignmentId: 3, level: 7, srsStage: 2 },
+        { assignmentId: 4, level: 2, srsStage: 4 },
+        { assignmentId: 5, level: 5, srsStage: 7 },
+        { assignmentId: 6, level: 3, srsStage: 1 }
+      ];
+      const shuf = api.orderReviewItems(sample, 'shuffled').map((x) => x.assignmentId);
+      const appFirst = api.orderReviewItems(sample, 'apprentice_first').map((x) => x.srsStage);
+      const lowerSrs = api.orderReviewItems(sample, 'lower_srs_first').map((x) => x.srsStage);
+      const lowerLvl = api.orderReviewItems(sample, 'lower_levels_first').map((x) => x.level);
+      return { shufLen: shuf.length, appFirst, lowerSrs, lowerLvl };
+    });
+
+    expect(orderCheck.shufLen).toBe(6);
+    expect(orderCheck.appFirst.slice(0, 3).every((s) => s <= 4)).toBe(true);
+    expect(orderCheck.appFirst.slice(3).every((s) => s >= 5)).toBe(true);
+    expect(orderCheck.lowerSrs).toEqual([1, 2, 4, 5, 7, 8]);
+    expect(orderCheck.lowerLvl).toEqual([2, 3, 4, 5, 7, 9]);
+
+    // 2. Select Lower SRS Stages First via Settings & verify persistence across reload
+    await expect(page.locator('#dash-review-order-label')).toHaveText('Order: Shuffled');
+    await page.locator('#btn-dash-review-order').click();
+    await page.locator('#setting-review-order').selectOption('lower_srs_first');
+    await expect(page.locator('#review-order-desc')).toContainText('Apprentice → Guru → Master → Enlightened');
+    await page.locator('#btn-close-modal').click();
+    await expect(page.locator('#dash-review-order-label')).toHaveText('Order: Lower SRS Stages First');
+
+    await page.reload();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(page.locator('#dash-review-order-label')).toHaveText('Order: Lower SRS Stages First');
+
+    // 3. Capping to 10 (or starting session) orders items before slicing
+    await page.locator('#btn-start-reviews').click();
+    await page.locator('#view-runner').waitFor({ state: 'visible' });
+    const queueStages = await page.evaluate(() => {
+      const s = window.__KANIPLUS_TEST__.getState();
+      return (s.activeDraft && s.activeDraft.queue || []).map((q) => q.item.srsStage);
+    });
+    expect(queueStages[0]).toBe(2);
+    expect(queueStages[queueStages.length - 1]).toBe(5);
+  });
 });

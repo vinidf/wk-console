@@ -1681,6 +1681,94 @@
       .cr-title { font-size: 14px; }
     }
 
+    /* Target Level Forecast Card */
+    .level-eta-card .eta-cfg-btn {
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .level-eta-card .eta-cfg-btn:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
+    }
+    .eta-main-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .eta-date-main {
+      font-size: 28px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .eta-date-range {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 3px;
+    }
+    .eta-summary-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0077b6;
+      background: #e0f2fe;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .eta-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 480px) {
+      .eta-metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .eta-tile {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .eta-tile-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .eta-tile-val {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-top: 2px;
+    }
+    .eta-tile-sub {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 1px;
+    }
+    .eta-footnote {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.4;
+    }
+    .q-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+      margin-left: 6px;
+    }
+
     .comp-grid { display: flex; flex-wrap: wrap; gap: 10px; }
 
     .comp-card {
@@ -2387,6 +2475,15 @@
           </div>
           <div id="dash-due-count" class="hero-count">0</div>
         </div>
+        <div class="lesson-pill-row">
+          <button id="btn-dash-review-order" class="lesson-batch-pill" type="button" title="Configure Review Ordering in Settings">
+            <span id="dash-review-order-label">Order: Shuffled</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
         <div>
           <div style="font-size:11.5px;font-weight:700;opacity:0.9;margin-bottom:6px;">Wrap-Up Session Cap</div>
           <div id="cap-grid" class="cap-grid">
@@ -2462,6 +2559,46 @@
         <div class="prog-track"><div id="prog-kan-bar" class="prog-fill-kan" style="width:0%"></div></div>
         <div id="prog-kan-chips" class="chip-wrap"></div>
       </div>
+    </div>
+
+    <!-- Target Level Forecast -->
+    <div id="card-level-eta" class="card level-eta-card hidden">
+      <div class="card-head">
+        <h3 id="eta-card-title" class="card-title">Level 20 Forecast</h3>
+        <button id="btn-eta-config" class="tag-source eta-cfg-btn" type="button" title="Configure Target Level Forecast in Settings">Target: Lv. 20 ⚙</button>
+      </div>
+      <div class="eta-main-row">
+        <div>
+          <div id="eta-date-main" class="eta-date-main">—</div>
+          <div id="eta-date-range" class="eta-date-range">Sync to calculate forecast</div>
+        </div>
+        <div id="eta-summary-sub" class="eta-summary-sub">—</div>
+      </div>
+      <div class="prog-group" style="margin-bottom:2px;">
+        <div class="prog-row">
+          <span>Journey to Target</span>
+          <span id="eta-prog-label">Lv. 1 → 20</span>
+        </div>
+        <div class="prog-track" style="margin-bottom:0;"><div id="eta-prog-bar" class="prog-fill-kan" style="width:0%"></div></div>
+      </div>
+      <div class="eta-metrics-grid">
+        <div class="eta-tile">
+          <div class="eta-tile-lbl">Daily Pace</div>
+          <div id="eta-metric-pace" class="eta-tile-val">—</div>
+          <div id="eta-metric-att" class="eta-tile-sub">—</div>
+        </div>
+        <div class="eta-tile">
+          <div class="eta-tile-lbl">Items Left</div>
+          <div id="eta-metric-items" class="eta-tile-val">—</div>
+          <div id="eta-metric-levels" class="eta-tile-sub">—</div>
+        </div>
+        <div class="eta-tile">
+          <div class="eta-tile-lbl">Historical Trend</div>
+          <div id="eta-metric-hist" class="eta-tile-val">—</div>
+          <div id="eta-metric-hist-sub" class="eta-tile-sub">—</div>
+        </div>
+      </div>
+      <div id="eta-footnote" class="eta-footnote"></div>
     </div>
 
     <!-- Item Spread -->
@@ -2762,6 +2899,19 @@
             <input id="chk-paired-mode" class="switch-inp" type="checkbox" checked />
           </div>
 
+          <div class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Review Ordering</div>
+              <div id="review-order-desc" class="toggle-sub">Random order. The best option if you’re clearing your Review queue regularly.</div>
+            </div>
+            <select id="setting-review-order" class="text-input" style="max-width:260px;" aria-label="Review Ordering">
+              <option value="shuffled">Shuffled</option>
+              <option value="apprentice_first">Apprentice First</option>
+              <option value="lower_srs_first">Lower SRS Stages First</option>
+              <option value="lower_levels_first">Lower Levels First</option>
+            </select>
+          </div>
+
           <!-- Lesson Batch Size Config (1-50 or All, default 6) -->
           <div class="toggle-row stack">
             <div>
@@ -2879,7 +3029,38 @@
           </div>
         </div>
 
-        <!-- Section 4: App Installation (PWA) -->
+        <!-- Section 4: Target Level Forecast -->
+        <div class="modal-sec">
+          <h3 class="modal-sec-title">Target Level Forecast</h3>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-title">Show Target Level Forecast Card</div>
+              <div class="toggle-sub">Estimates arrival date from your daily items done, accuracy, and WaniKani level history.</div>
+            </div>
+            <input id="chk-show-level-eta" class="switch-inp" type="checkbox" checked />
+          </div>
+          <div id="level-eta-settings-fields" class="toggle-row stack">
+            <div>
+              <div class="toggle-title">Target Level (2–60)</div>
+              <div class="toggle-sub">Goal level displayed on the home page Forecast card (default 20).</div>
+            </div>
+            <div class="batch-stepper-row">
+              <button id="btn-target-lvl-dec" class="stepper-btn" type="button" aria-label="Decrease Target Level">−</button>
+              <input id="setting-target-level" class="batch-num-input" type="number" min="2" max="60" inputmode="numeric" value="20" aria-label="Target Level" />
+              <button id="btn-target-lvl-inc" class="stepper-btn" type="button" aria-label="Increase Target Level">+</button>
+            </div>
+            <div class="ampm-field" style="margin-top:6px;">
+              <label for="setting-eta-pace-basis">Daily Pace Basis</label>
+              <select id="setting-eta-pace-basis" class="text-input" style="max-width:260px;" aria-label="Daily Pace Basis">
+                <option value="auto">Auto (Observed + Batch)</option>
+                <option value="configured">Configured Lesson Batch</option>
+                <option value="historical">Historical Observed Pace</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: App Installation (PWA) -->
         <div class="modal-sec">
           <h3 class="modal-sec-title">App Installation (PWA)</h3>
           <div style="display:flex;flex-direction:column;gap:8px;">
@@ -3012,7 +3193,11 @@
       pmCutoffHour: '18:00',
       pmEndHour: '06:00',
       sessionMinItems: 10,
-      statsEndpointUrl: DEFAULT_STATS_ENDPOINT_URL
+      statsEndpointUrl: DEFAULT_STATS_ENDPOINT_URL,
+      reviewOrder: 'shuffled',
+      showLevelEta: true,
+      targetLevel: 20,
+      etaPaceBasis: 'auto'
     };
 
     let lastNumericBatchSize = 6;
@@ -3033,6 +3218,7 @@
       levelKanji: [],
       srsSpread: { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 },
       rawSrsSpread: null,
+      historySummary: null,
       stats: { today: 0, accuracy: '—', passed: '—', days: '—' },
       correctReviews: {
         past7DaysPct: null,
@@ -3137,6 +3323,54 @@
       safeStorage.set(KEYS.RHYTHM, JSON.stringify(rhythmData));
     }
 
+    const WK_LEVEL_CURRICULUM = [
+      [25, 18, 37], [33, 35, 79], [27, 30, 73], [37, 40, 114], [29, 46, 138],
+      [21, 36, 126], [20, 37, 124], [14, 34, 133], [19, 41, 143], [17, 43, 153],
+      [14, 39, 139], [12, 40, 149], [15, 35, 128], [7, 33, 130], [9, 38, 128],
+      [5, 33, 135], [8, 35, 125], [8, 31, 126], [6, 32, 122], [6, 32, 123],
+      [8, 35, 111], [10, 38, 129], [7, 36, 121], [8, 35, 142], [6, 37, 124],
+      [6, 34, 130], [7, 28, 111], [7, 35, 131], [6, 35, 122], [5, 33, 116],
+      [6, 38, 115], [6, 35, 122], [7, 34, 116], [5, 33, 119], [5, 38, 118],
+      [3, 38, 114], [6, 36, 120], [4, 37, 117], [8, 34, 109], [5, 36, 135],
+      [5, 33, 109], [4, 33, 106], [3, 34, 110], [2, 34, 103], [2, 34, 105],
+      [1, 36, 104], [2, 38, 103], [2, 36, 105], [3, 35, 108], [3, 35, 97],
+      [0, 34, 89], [1, 36, 104], [1, 34, 110], [0, 35, 118], [2, 34, 84],
+      [0, 35, 95], [2, 34, 97], [0, 34, 84], [1, 34, 80], [0, 33, 78]
+    ];
+
+    const REVIEW_ORDER_META = {
+      shuffled: {
+        label: 'Shuffled',
+        desc: 'Random order. The best option if you’re clearing your Review queue regularly.'
+      },
+      apprentice_first: {
+        label: 'Apprentice First',
+        desc: 'Prioritize items of the Apprentice SRS stage first, then randomize the rest. Good if you have limited time, but are still studying regularly.'
+      },
+      lower_srs_first: {
+        label: 'Lower SRS Stages First',
+        desc: 'Prioritize review items in order of how likely you’re about to forget them: Apprentice → Guru → Master → Enlightened. A good option if you are catching up or coming back from a break.'
+      },
+      lower_levels_first: {
+        label: 'Lower Levels First',
+        desc: 'Still random, but prioritizes items from lower levels first. Use this to clear backlogs of older items or to prioritize leeches.'
+      }
+    };
+
+    function normalizeReviewOrder(val) {
+      return Object.prototype.hasOwnProperty.call(REVIEW_ORDER_META, val) ? val : 'shuffled';
+    }
+
+    function normalizeTargetLevel(val) {
+      const n = Math.floor(Number(val));
+      if (!Number.isFinite(n)) return 20;
+      return Math.min(60, Math.max(2, n));
+    }
+
+    function normalizeEtaPaceBasis(val) {
+      return (val === 'configured' || val === 'historical') ? val : 'auto';
+    }
+
     function normalizeLessonBatchSize(val) {
       if (val === 'all') return 'all';
       const n = Math.floor(Number(val));
@@ -3185,6 +3419,10 @@
         }
         appConfig.wrapCap = 'all';
         appConfig.contextAudioEngine = appConfig.contextAudioEngine === 'browser' ? 'browser' : 'google';
+        appConfig.reviewOrder = normalizeReviewOrder(appConfig.reviewOrder);
+        appConfig.showLevelEta = typeof appConfig.showLevelEta === 'boolean' ? appConfig.showLevelEta : true;
+        appConfig.targetLevel = normalizeTargetLevel(appConfig.targetLevel);
+        appConfig.etaPaceBasis = normalizeEtaPaceBasis(appConfig.etaPaceBasis);
         appConfig.lessonBatchSize = normalizeLessonBatchSize(appConfig.lessonBatchSize);
         if (typeof appConfig.lessonBatchSize === 'number') lastNumericBatchSize = appConfig.lessonBatchSize;
 
@@ -3473,6 +3711,18 @@
           past7DaysReviews: 120,
           learningZoneMin: 85,
           learningZoneMax: 95
+        },
+        historySummary: {
+          attendance: 0.92,
+          recent30Lessons: 168,
+          recent30ActiveDays: 26,
+          recentLessonsPerDay: 5.6,
+          histLessonsPerCalDay: 6.2,
+          histLessonsPerActiveDay: 6.8,
+          activeDayCount: 34,
+          medianDaysPerLevel: 21.5,
+          currentLevelStarted: 45,
+          histReviewsPerDay: 78
         },
         stats: { today: 18, accuracy: '88%', passed: '341', days: '34' }
       };
@@ -4255,9 +4505,10 @@
         ]);
 
         setSyncStatus('3/6 Fetching SRS spread & level progress...', 'busy');
-        const [startedAssigns, levelAssigns] = await Promise.all([
+        const [startedAssigns, levelAssigns, levelProgs] = await Promise.all([
           wkFetchAllPages('https://api.wanikani.com/v2/assignments?started=true', token, 10),
-          wkFetchAllPages(`https://api.wanikani.com/v2/assignments?levels=${user.level}&subject_types=radical,kanji`, token, 2)
+          wkFetchAllPages(`https://api.wanikani.com/v2/assignments?levels=${user.level}&subject_types=radical,kanji`, token, 2),
+          wkFetchAllPages('https://api.wanikani.com/v2/level_progressions', token, 2).catch(() => [])
         ]);
 
         const spread = { apprentice: 0, guru: 0, master: 0, enlightened: 0, burned: 0 };
@@ -4457,6 +4708,8 @@
         appConfig.dryRun = false;
         saveConfig();
 
+        const historySummary = summarizeHistoricalPace(startedAssigns, levelProgs, user.level, levelAssigns);
+
         appData = {
           user: { username: user.username, level: user.level },
           nextReviewAt: summaryResp && summaryResp.data ? summaryResp.data.next_reviews_at : null,
@@ -4470,6 +4723,7 @@
           levelKanji,
           srsSpread: spread,
           rawSrsSpread: { ...spread },
+          historySummary,
           stats: {
             today: appData.stats.today || 0,
             accuracy: accStr,
@@ -5089,6 +5343,30 @@
       if (thHint) thHint.textContent = `Completed when more than ${thVal} items are finished (${thVal + 1}+ items).`;
     }
 
+    function syncReviewOrderControls() {
+      const mode = normalizeReviewOrder(appConfig.reviewOrder);
+      const sel = $('setting-review-order');
+      const desc = $('review-order-desc');
+      if (sel) sel.value = mode;
+      if (desc && REVIEW_ORDER_META[mode]) desc.textContent = REVIEW_ORDER_META[mode].desc;
+    }
+
+    function syncLevelEtaControls() {
+      const onEta = Boolean(appConfig.showLevelEta);
+      const chk = $('chk-show-level-eta');
+      if (chk) chk.checked = onEta;
+      const fields = $('level-eta-settings-fields');
+      if (fields) fields.classList.toggle('is-disabled', !onEta);
+      const tgtInp = $('setting-target-level');
+      const basisSel = $('setting-eta-pace-basis');
+      if (tgtInp) { tgtInp.value = String(normalizeTargetLevel(appConfig.targetLevel)); tgtInp.disabled = !onEta; }
+      if (basisSel) { basisSel.value = normalizeEtaPaceBasis(appConfig.etaPaceBasis); basisSel.disabled = !onEta; }
+      ['btn-target-lvl-dec', 'btn-target-lvl-inc'].forEach((id) => {
+        const b = $(id);
+        if (b) b.disabled = !onEta;
+      });
+    }
+
     function setLessonBatchSize(val) {
       const norm = normalizeLessonBatchSize(val);
       appConfig.lessonBatchSize = norm;
@@ -5216,6 +5494,359 @@
       }
     }
 
+    function summarizeHistoricalPace(startedAssigns = [], levelProgressions = [], userLevel = 1, levelAssigns = [], now = new Date()) {
+      const nowMs = now.getTime();
+      const cutoff30Ms = nowMs - 30 * 86400000;
+      const clampVal = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+      const dayNumFromKey = (k) => Math.floor(Date.parse(`${k}T00:00:00Z`) / 86400000);
+
+      const activeDays = new Set();
+      const startsByDay = {};
+      let recent30Lessons = 0;
+      const recent30DaysSet = new Set();
+
+      let currentLevelUnlockedMs = null;
+      const validLevelDurations = [];
+      (Array.isArray(levelProgressions) ? levelProgressions : []).forEach((p) => {
+        const d = p && p.data ? p.data : p;
+        if (!d || d.abandoned_at) return;
+        const lv = Number(d.level);
+        if (lv === Number(userLevel) && d.unlocked_at) {
+          const uMs = Date.parse(d.unlocked_at);
+          if (Number.isFinite(uMs) && (currentLevelUnlockedMs == null || uMs > currentLevelUnlockedMs)) {
+            currentLevelUnlockedMs = uMs;
+          }
+        }
+        if (d.unlocked_at && d.passed_at) {
+          const uMs = Date.parse(d.unlocked_at);
+          const pMs = Date.parse(d.passed_at);
+          if (Number.isFinite(uMs) && Number.isFinite(pMs) && pMs > uMs) {
+            const days = (pMs - uMs) / 86400000;
+            if (days >= 3 && days <= 120) validLevelDurations.push(days);
+          }
+        }
+      });
+
+      let currentLevelStarted = 0;
+      (Array.isArray(levelAssigns) ? levelAssigns : []).forEach((a) => {
+        const d = a && a.data ? a.data : a;
+        if (d && !d.hidden && d.started_at) currentLevelStarted++;
+      });
+
+      let postUnlockStarted = 0;
+      (Array.isArray(startedAssigns) ? startedAssigns : []).forEach((a) => {
+        const d = a && a.data ? a.data : a;
+        if (!d || d.hidden) return;
+        [d.started_at, d.passed_at, d.burned_at].forEach((ts) => {
+          if (!ts) return;
+          const ms = Date.parse(ts);
+          if (!Number.isFinite(ms)) return;
+          activeDays.add(getLocalDateKey(new Date(ms)));
+        });
+        if (d.started_at) {
+          const ms = Date.parse(d.started_at);
+          if (Number.isFinite(ms)) {
+            const dk = getLocalDateKey(new Date(ms));
+            startsByDay[dk] = (startsByDay[dk] || 0) + 1;
+            if (ms >= cutoff30Ms) {
+              recent30Lessons++;
+              recent30DaysSet.add(dk);
+            }
+            if (currentLevelUnlockedMs != null && ms >= currentLevelUnlockedMs) {
+              postUnlockStarted++;
+            }
+          }
+        }
+      });
+      currentLevelStarted = Math.max(currentLevelStarted, postUnlockStarted);
+
+      const sortedDays = Array.from(activeDays).sort();
+      let attendance = 0.9;
+      let histLessonsPerActiveDay = 6.0;
+      let histLessonsPerCalDay = 5.4;
+
+      if (sortedDays.length >= 1) {
+        const dayNums = sortedDays.map(dayNumFromKey);
+        let segEnd = dayNums.length - 1;
+        // Split at >14-day hiatus gaps; ignore a tiny <=10d post-return snippet when inferring baseline
+        for (let i = dayNums.length - 1; i > 0; i--) {
+          if (dayNums[i] - dayNums[i - 1] > 14) {
+            if (dayNums.length - i <= 10) segEnd = i - 1;
+            break;
+          }
+        }
+        let segStart = 0;
+        for (let i = segEnd; i > 0; i--) {
+          if (dayNums[i] - dayNums[i - 1] > 14) {
+            segStart = i;
+            break;
+          }
+        }
+        const winEnd = dayNums[segEnd];
+        const winStart = Math.max(dayNums[segStart], winEnd - 180);
+        let activeInWin = 0;
+        let lessonsInWin = 0;
+        let lessonDaysInWin = 0;
+        for (let i = segStart; i <= segEnd; i++) {
+          if (dayNums[i] >= winStart) {
+            activeInWin++;
+            const lc = startsByDay[sortedDays[i]] || 0;
+            lessonsInWin += lc;
+            if (lc > 0) lessonDaysInWin++;
+          }
+        }
+        const spanDays = Math.max(1, winEnd - winStart + 1);
+        if (spanDays >= 14) {
+          attendance = clampVal(Math.round((activeInWin / spanDays) * 100) / 100, 0.70, 0.99);
+        }
+        if (lessonsInWin > 0) {
+          histLessonsPerActiveDay = Math.round((lessonsInWin / Math.max(1, lessonDaysInWin)) * 10) / 10;
+          histLessonsPerCalDay = Math.round((lessonsInWin / spanDays) * 10) / 10;
+        }
+      }
+
+      let medianDaysPerLevel = null;
+      if (validLevelDurations.length > 0) {
+        const sortedD = validLevelDurations.slice().sort((a, b) => a - b);
+        const mid = Math.floor(sortedD.length / 2);
+        medianDaysPerLevel = sortedD.length % 2 === 1
+          ? Math.round(sortedD[mid] * 10) / 10
+          : Math.round(((sortedD[mid - 1] + sortedD[mid]) / 2) * 10) / 10;
+      }
+
+      return {
+        attendance,
+        recent30Lessons,
+        recent30ActiveDays: recent30DaysSet.size,
+        recentLessonsPerDay: Math.round((recent30Lessons / 30) * 10) / 10,
+        histLessonsPerCalDay,
+        histLessonsPerActiveDay,
+        activeDayCount: sortedDays.length,
+        medianDaysPerLevel,
+        currentLevelStarted
+      };
+    }
+
+    function computeTargetLevelEstimate(data = appData, cfg = appConfig, now = new Date()) {
+      const clampVal = (x, lo, hi) => (x < lo ? lo : x > hi ? hi : x);
+      const startLevel = Math.max(1, Math.min(60, Number(data && data.user && data.user.level) || 1));
+      const targetLevel = normalizeTargetLevel(cfg && cfg.targetLevel);
+      const basis = normalizeEtaPaceBasis(cfg && cfg.etaPaceBasis);
+
+      if (startLevel >= targetLevel) {
+        return {
+          reached: true,
+          startLevel,
+          targetLevel,
+          basis,
+          itemsRemaining: 0,
+          unlockItemsRemaining: 0,
+          totalDays: 0,
+          fastDays: 0,
+          slowDays: 0,
+          avgDaysPerLevel: 0,
+          etaDateIso: getLocalDateKey(now),
+          fastDateIso: getLocalDateKey(now),
+          slowDateIso: getLocalDateKey(now),
+          effLpd: 0,
+          attendance: 1,
+          accPct: 100,
+          backlogDays: 0,
+          histDays: null,
+          histDateIso: null,
+          medianDaysPerLevel: null
+        };
+      }
+
+      let accPct = 85;
+      if (data && data.correctReviews && typeof data.correctReviews.past7DaysPct === 'number' && Number.isFinite(data.correctReviews.past7DaysPct)) {
+        accPct = clampVal(data.correctReviews.past7DaysPct, 40, 100);
+      } else if (data && data.stats && typeof data.stats.accuracy === 'string') {
+        const m = data.stats.accuracy.match(/(\d+(?:\.\d+)?)/);
+        if (m) accPct = clampVal(Number(m[1]), 40, 100);
+      }
+      const pPass = clampVal((accPct / 100) * 0.92, 0.55, 0.96);
+      const retryFactor = clampVal(1 + (1 - pPass) * 1.65, 1.0, 1.9);
+
+      const hist = (data && data.historySummary) || {};
+      const att = clampVal(typeof hist.attendance === 'number' ? hist.attendance : 0.90, 0.70, 0.99);
+      const cfgBatch = (cfg && typeof cfg.lessonBatchSize === 'number') ? cfg.lessonBatchSize : null;
+      const cfgPace = (cfgBatch || (typeof hist.histLessonsPerActiveDay === 'number' && hist.histLessonsPerActiveDay > 0 ? hist.histLessonsPerActiveDay : 6)) * att;
+      const recentPace = (typeof hist.recentLessonsPerDay === 'number' && hist.recentLessonsPerDay > 0) ? hist.recentLessonsPerDay : 0;
+      const histPace = (typeof hist.recent30Lessons === 'number' && hist.recent30Lessons >= 20 && recentPace > 0)
+        ? recentPace
+        : ((typeof hist.histLessonsPerCalDay === 'number' && hist.histLessonsPerCalDay > 0) ? hist.histLessonsPerCalDay : cfgPace);
+
+      let effLpd = cfgPace;
+      let paceSourceLabel = 'Batch × active';
+      if (basis === 'configured') {
+        effLpd = cfgPace;
+        paceSourceLabel = cfgBatch ? `${cfgBatch}/d batch × ${Math.round(att * 100)}% active` : `~${hist.histLessonsPerActiveDay || 6}/d × active`;
+      } else if (basis === 'historical') {
+        effLpd = histPace;
+        paceSourceLabel = 'Historical pace';
+      } else {
+        if (typeof hist.recent30Lessons === 'number' && hist.recent30Lessons >= 30 && recentPace > 0) {
+          effLpd = 0.65 * recentPace + 0.35 * cfgPace;
+          paceSourceLabel = 'Auto (recent + batch)';
+        } else {
+          effLpd = cfgPace;
+          paceSourceLabel = cfgBatch ? `Auto (${cfgBatch}/d batch × ${Math.round(att * 100)}% active)` : 'Auto (historical pace)';
+        }
+      }
+      effLpd = clampVal(effLpd, 0.5, 40);
+
+      const apprentice = Number(data && data.srsSpread && data.srsSpread.apprentice) || 0;
+      const dueCount = Array.isArray(data && data.dueItems) ? data.dueItems.length : 0;
+      const curStarted = Number(hist.currentLevelStarted) || 0;
+      let backlogDays = 0;
+      if (apprentice > 90 || (dueCount > 80 && curStarted === 0)) {
+        backlogDays = Math.min(14, Math.max(0, Math.round(Math.max(apprentice - 55, dueCount - 40) / 18)));
+      }
+
+      const radList = Array.isArray(data && data.levelRadicals) ? data.levelRadicals : [];
+      const kanList = Array.isArray(data && data.levelKanji) ? data.levelKanji : [];
+      const allRadPassed = radList.length > 0 && radList.every((c) => c && c.passed);
+      const curKanPassFrac = kanList.length > 0 ? (kanList.filter((c) => c && c.passed).length / kanList.length) : 0;
+
+      const balancedBatching = Boolean(cfg && cfg.lv20BalancedBatching);
+      let itemsRemaining = 0;
+      let unlockItemsRemaining = 0;
+      let levelDaysSum = 0;
+      let minGateSum = 0;
+
+      for (let lv = startLevel; lv < targetLevel; lv++) {
+        const tuple = WK_LEVEL_CURRICULUM[lv - 1] || [6, 34, 115];
+        const r = tuple[0], k = tuple[1], v = tuple[2];
+        const totalLv = r + k + v;
+        const unlockTotal = balancedBatching ? (r + k + Math.min(v, Math.round(v * 0.85))) : totalLv;
+
+        let remFrac = 1.0;
+        let baseGate = lv >= 43 ? 3.7 : 7.4;
+        if (lv === startLevel) {
+          const startedFrac = clampVal(curStarted / Math.max(1, totalLv), 0, 0.95);
+          remFrac = clampVal(1 - startedFrac, 0.05, 1.0);
+          if (allRadPassed) {
+            baseGate = Math.max(1.2, 3.8 * (1 - curKanPassFrac * 0.65));
+          }
+        }
+
+        const lvRemItems = Math.max(1, Math.round(totalLv * remFrac));
+        const lvRemUnlock = Math.max(1, Math.round(unlockTotal * remFrac));
+        itemsRemaining += lvRemItems;
+        unlockItemsRemaining += lvRemUnlock;
+
+        const gateDays = (baseGate * retryFactor) / Math.max(0.75, att);
+        const tailDays = lv === targetLevel - 1 ? 3.8 * retryFactor : 0;
+        const thruDays = (lvRemUnlock / effLpd) + tailDays;
+        minGateSum += gateDays;
+        levelDaysSum += Math.max(gateDays, thruDays);
+      }
+
+      const totalDays = Math.max(1, Math.round(backlogDays + levelDaysSum));
+      const fastDays = Math.max(1, Math.round(backlogDays * 0.5 + Math.max(minGateSum, levelDaysSum * 0.84)));
+      const slowDays = Math.max(totalDays + 1, Math.round(backlogDays * 1.4 + levelDaysSum * 1.22));
+      const avgDaysPerLevel = Math.round((totalDays / (targetLevel - startLevel)) * 10) / 10;
+
+      const addDaysIso = (dCount) => {
+        const dt = new Date(now.getTime() + dCount * 86400000);
+        return getLocalDateKey(dt);
+      };
+
+      let histDays = null;
+      let histDateIso = null;
+      if (typeof hist.medianDaysPerLevel === 'number' && hist.medianDaysPerLevel > 0) {
+        const lvSpan = Math.max(0.25, (targetLevel - startLevel) - (curStarted > 0 ? clampVal(curStarted / 190, 0, 0.8) : 0));
+        histDays = Math.max(1, Math.round(backlogDays + hist.medianDaysPerLevel * lvSpan));
+        histDateIso = addDaysIso(histDays);
+      }
+
+      return {
+        reached: false,
+        startLevel,
+        targetLevel,
+        basis,
+        paceSourceLabel,
+        itemsRemaining,
+        unlockItemsRemaining,
+        totalDays,
+        fastDays,
+        slowDays,
+        avgDaysPerLevel,
+        etaDateIso: addDaysIso(totalDays),
+        fastDateIso: addDaysIso(fastDays),
+        slowDateIso: addDaysIso(slowDays),
+        effLpd: Math.round(effLpd * 10) / 10,
+        attendance: att,
+        accPct: Math.round(accPct * 10) / 10,
+        backlogDays,
+        histDays,
+        histDateIso,
+        medianDaysPerLevel: hist.medianDaysPerLevel || null
+      };
+    }
+
+    function formatMonthYear(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '—';
+      const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return isoDate;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mo = Number(m[2]);
+      if (mo < 1 || mo > 12) return isoDate;
+      return `${months[mo - 1]} ${m[1]}`;
+    }
+
+    function renderLevelEtaCard() {
+      const card = $('card-level-eta');
+      if (!card) return;
+      const enabled = Boolean(appConfig.showLevelEta);
+      card.classList.toggle('hidden', !enabled || appConfig.mode === 'none');
+      if (!enabled) return;
+
+      const est = computeTargetLevelEstimate(appData, appConfig);
+      $('eta-card-title').textContent = `Level ${est.targetLevel} Forecast`;
+      $('btn-eta-config').textContent = `Target: Lv. ${est.targetLevel} ⚙`;
+      $('eta-prog-label').textContent = `Lv. ${est.startLevel} → ${est.targetLevel}`;
+      const pctProg = Math.min(100, Math.max(0, Math.round((est.startLevel / est.targetLevel) * 100)));
+      $('eta-prog-bar').style.width = `${pctProg}%`;
+
+      if (est.reached) {
+        $('eta-date-main').textContent = 'Target Reached! 🎉';
+        $('eta-date-range').textContent = `Currently Level ${est.startLevel} (target Lv. ${est.targetLevel})`;
+        $('eta-summary-sub').textContent = 'Completed';
+        $('eta-metric-pace').textContent = `${appData.stats.today || 0} today`;
+        $('eta-metric-att').textContent = 'Goal met';
+        $('eta-metric-items').textContent = '0';
+        $('eta-metric-levels').textContent = '0 levels left';
+        $('eta-metric-hist').textContent = est.medianDaysPerLevel ? `~${est.medianDaysPerLevel}d/lvl` : '—';
+        $('eta-metric-hist-sub').textContent = 'Historical median';
+        $('eta-footnote').textContent = 'Increase Target Level in Settings to project a higher milestone.';
+        return;
+      }
+
+      const monthsEst = Math.round((est.totalDays / 30.44) * 10) / 10;
+      $('eta-date-main').textContent = formatMonthYear(est.etaDateIso);
+      $('eta-date-range').textContent = `Est. ${formatShortMonthDay(est.etaDateIso)}, ${est.etaDateIso.slice(0, 4)} · Range ${formatMonthYear(est.fastDateIso)} – ${formatMonthYear(est.slowDateIso)}`;
+      $('eta-summary-sub').textContent = `~${monthsEst} mo · ~${est.avgDaysPerLevel}d/lvl`;
+
+      $('eta-metric-pace').textContent = `${est.effLpd} lessons/d`;
+      $('eta-metric-att').textContent = `${Math.round(est.attendance * 100)}% active · ${est.accPct}% acc`;
+      $('eta-metric-items').textContent = est.itemsRemaining.toLocaleString();
+      const lvCount = est.targetLevel - est.startLevel;
+      $('eta-metric-levels').textContent = `${lvCount} ${lvCount === 1 ? 'level' : 'levels'}`;
+      if (est.histDateIso) {
+        $('eta-metric-hist').textContent = formatMonthYear(est.histDateIso);
+        $('eta-metric-hist-sub').textContent = `~${est.medianDaysPerLevel}d/lvl median`;
+      } else {
+        $('eta-metric-hist').textContent = '—';
+        $('eta-metric-hist-sub').textContent = 'Need ≥1 level-up';
+      }
+
+      const bufNote = est.backlogDays > 0 ? ` · includes ${est.backlogDays}d backlog buffer` : '';
+      const todayNote = `Reviews today: ${appData.stats.today || 0}`;
+      $('eta-footnote').textContent = `${est.paceSourceLabel} · ${todayNote}${bufNote}`;
+    }
+
     function renderDashboard() {
       // Header
       const sub = $('nav-subtitle');
@@ -5292,6 +5923,11 @@
       $('dash-due-count').textContent = String(appData.dueItems.length);
       $('dash-rev-title').textContent = appConfig.pairedMode ? 'Paired Reviews' : 'Standard Reviews';
       $('dash-rev-mode').textContent = appConfig.pairedMode ? 'Paired: Meaning → Reading' : 'Standard: Shuffled Pool';
+      const revOrderEl = $('dash-review-order-label');
+      if (revOrderEl) {
+        const meta = REVIEW_ORDER_META[normalizeReviewOrder(appConfig.reviewOrder)] || REVIEW_ORDER_META.shuffled;
+        revOrderEl.textContent = `Order: ${meta.label}`;
+      }
 
       const startBtn = $('btn-start-reviews');
       if (startBtn) {
@@ -5365,6 +6001,9 @@
       // Correct Reviews Card (WaniKani-style)
       renderCorrectReviewsCard();
 
+      // Target Level Forecast Card
+      renderLevelEtaCard();
+
       // Study Stats
       $('stat-today').textContent = appData.stats.today;
       $('stat-acc').textContent = appData.stats.accuracy;
@@ -5380,12 +6019,17 @@
       // Queue Preview
       const qList = $('q-preview-list');
       if (qList) {
-        qList.innerHTML = appData.dueItems.slice(0, 30).map((it) => {
+        const orderedPreview = orderReviewItems(appData.dueItems || [], appConfig.reviewOrder, { deterministic: true });
+        qList.innerHTML = orderedPreview.slice(0, 30).map((it) => {
           const badge = (it.object === 'radical' || it.object === 'kana_vocabulary') ? '[Meaning]' : '[Meaning → Reading]';
+          const srsTag = formatSrsShortTag(it.srsStage);
+          const lvPart = it.level ? `Lv. ${it.level}` : '';
+          const metaStr = [lvPart, srsTag].filter(Boolean).join(' · ');
           return `<div class="q-row">
             <div style="display:flex;align-items:center;gap:8px;">
               <span class="q-char ${escapeHtml(it.object)}">${escapeHtml(it.characters || 'IMG')}</span>
               <span style="font-size:13px;color:#475569;text-transform:capitalize;">${escapeHtml(it.object.replace('_', ' '))}</span>
+              ${metaStr ? `<span class="q-meta">${escapeHtml(metaStr)}</span>` : ''}
             </div>
             <span class="pill pill-neutral">${badge}</span>
           </div>`;
@@ -5541,13 +6185,79 @@
       return a;
     }
 
+    function formatSrsShortTag(srsStage) {
+      const st = Number(srsStage);
+      if (!Number.isFinite(st) || st < 1) return '';
+      if (st <= 4) return `A${st}`;
+      if (st <= 6) return `G${st - 4}`;
+      if (st === 7) return 'M';
+      if (st === 8) return 'E';
+      return 'B';
+    }
+
+    function orderReviewItems(items, orderMode = 'shuffled', opts = {}) {
+      const list = Array.isArray(items) ? items : [];
+      if (list.length <= 1) return [...list];
+      const arrange = (arr) => (opts && opts.deterministic ? [...arr] : shuffleArray(arr));
+      const mode = normalizeReviewOrder(orderMode);
+
+      if (mode === 'shuffled') {
+        return arrange(list);
+      }
+
+      if (mode === 'apprentice_first') {
+        const apprentice = [];
+        const rest = [];
+        list.forEach((it) => {
+          const st = Number(it && it.srsStage);
+          if (Number.isFinite(st) && st >= 1 && st <= 4) apprentice.push(it);
+          else rest.push(it);
+        });
+        return [...arrange(apprentice), ...arrange(rest)];
+      }
+
+      if (mode === 'lower_srs_first') {
+        const buckets = new Map();
+        list.forEach((it) => {
+          const st = Number(it && it.srsStage);
+          const key = Number.isFinite(st) && st >= 1 ? st : 99;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(it);
+        });
+        const sortedKeys = Array.from(buckets.keys()).sort((a, b) => a - b);
+        const out = [];
+        sortedKeys.forEach((k) => {
+          out.push(...arrange(buckets.get(k)));
+        });
+        return out;
+      }
+
+      if (mode === 'lower_levels_first') {
+        const buckets = new Map();
+        list.forEach((it) => {
+          const lv = Number(it && it.level);
+          const key = Number.isFinite(lv) && lv >= 1 ? lv : 999;
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(it);
+        });
+        const sortedKeys = Array.from(buckets.keys()).sort((a, b) => a - b);
+        const out = [];
+        sortedKeys.forEach((k) => {
+          out.push(...arrange(buckets.get(k)));
+        });
+        return out;
+      }
+
+      return arrange(list);
+    }
+
     function needsReadingStep(item) {
       return item.object === 'kanji' || item.object === 'vocabulary';
     }
 
     function createReviewDraft(eligibleItems, sessionKind) {
       const cap = appConfig.wrapCap === 'all' ? eligibleItems.length : Math.min(Number(appConfig.wrapCap) || eligibleItems.length, eligibleItems.length);
-      const selected = shuffleArray(eligibleItems).slice(0, cap);
+      const selected = orderReviewItems(eligibleItems, appConfig.reviewOrder).slice(0, cap);
       appConfig.wrapCap = 'all';
 
       const draft = {
@@ -6702,7 +7412,9 @@
       const leechThrInp = $('setting-leech-threshold');
       if (leechThrInp) leechThrInp.value = String(normalizeLeechThreshold(appConfig.leechThreshold));
       syncLessonBatchControls();
+      syncReviewOrderControls();
       syncAmPmControls();
+      syncLevelEtaControls();
       updateInstallUi();
       renderOutboxUI();
       m.classList.add('open');
@@ -6884,8 +7596,10 @@
       on('btn-onboard-connect', 'click', () => syncLiveWaniKani($('onboard-token').value));
       on('btn-onboard-demo', 'click', enterDemoMode);
 
-      // Dashboard: Clickable Daily Batch Pill -> Settings
+      // Dashboard: Clickable Daily Batch / Review Order / Forecast Pills -> Settings
       on('btn-dash-lesson-batch', 'click', openSettingsModal);
+      on('btn-dash-review-order', 'click', openSettingsModal);
+      on('btn-eta-config', 'click', openSettingsModal);
 
       // Dashboard: Wrap Cap
       document.querySelectorAll('#cap-grid .cap-btn').forEach((btn) => {
@@ -7291,6 +8005,42 @@
         appConfig.contextAudioEngine = e.target.value === 'browser' ? 'browser' : 'google';
         saveConfig();
       });
+      on('setting-review-order', 'change', (e) => {
+        appConfig.reviewOrder = normalizeReviewOrder(e.target.value);
+        saveConfig();
+        syncReviewOrderControls();
+        renderDashboard();
+      });
+      on('chk-show-level-eta', 'change', (e) => {
+        appConfig.showLevelEta = Boolean(e.target.checked);
+        saveConfig();
+        syncLevelEtaControls();
+        renderDashboard();
+      });
+      on('btn-target-lvl-dec', 'click', () => {
+        appConfig.targetLevel = normalizeTargetLevel(normalizeTargetLevel(appConfig.targetLevel) - 1);
+        saveConfig();
+        syncLevelEtaControls();
+        renderDashboard();
+      });
+      on('btn-target-lvl-inc', 'click', () => {
+        appConfig.targetLevel = normalizeTargetLevel(normalizeTargetLevel(appConfig.targetLevel) + 1);
+        saveConfig();
+        syncLevelEtaControls();
+        renderDashboard();
+      });
+      on('setting-target-level', 'change', (e) => {
+        appConfig.targetLevel = normalizeTargetLevel(e.target.value);
+        saveConfig();
+        syncLevelEtaControls();
+        renderDashboard();
+      });
+      on('setting-eta-pace-basis', 'change', (e) => {
+        appConfig.etaPaceBasis = normalizeEtaPaceBasis(e.target.value);
+        saveConfig();
+        syncLevelEtaControls();
+        renderDashboard();
+      });
       on('chk-dry-run', 'change', (e) => {
         appConfig.dryRun = e.target.checked;
         saveConfig();
@@ -7412,10 +8162,19 @@
       renderHighlightedContextSentence,
       splitJapaneseTtsChunks,
       renderCorrectReviewsCard,
+      WK_LEVEL_CURRICULUM,
+      normalizeTargetLevel,
+      normalizeEtaPaceBasis,
+      summarizeHistoricalPace,
+      computeTargetLevelEstimate,
+      renderLevelEtaCard,
+      normalizeReviewOrder,
+      orderReviewItems,
       getState: () => ({
         appConfig: { ...appConfig },
         knownKanjiMap: { ...(appData.knownKanjiMap || {}) },
         correctReviews: { ...(appData.correctReviews || {}) },
+        historySummary: appData.historySummary ? { ...appData.historySummary } : null,
         imeState: { ...imeState },
         answerState,
         eyeRevealedForStep,
