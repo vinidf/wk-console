@@ -477,4 +477,111 @@ test.describe('Separate Leech Review Session', () => {
     await expect(leechBtn).toBeDisabled();
     await expect(leechBtn).toHaveText('No Due Leeches');
   });
+
+  test('leech card mirrors Review Ordering pill and has an independent ephemeral Wrap-Up Session Cap', async ({ page }) => {
+    // Build 12 subjects/assignments/stats all suspended as due leeches (SRS stages 4 down to 1)
+    const manySubjects = [];
+    const manyAssignments = [];
+    const statsById = {};
+    for (let i = 0; i < 12; i++) {
+      const sid = 6000 + i;
+      const aid = 7000 + i;
+      const st = i < 2 ? 4 : 2;
+      manySubjects.push({
+        id: sid,
+        object: 'radical',
+        data: {
+          level: 1 + (i % 5),
+          lesson_position: i + 1,
+          characters: String.fromCodePoint(0x4e00 + i),
+          meanings: [{ meaning: `Rad${i}`, primary: true, accepted_answer: true }],
+          meaning_mnemonic: 'm'
+        }
+      });
+      manyAssignments.push({
+        id: aid,
+        object: 'assignment',
+        data: {
+          subject_id: sid,
+          subject_type: 'radical',
+          srs_stage: st,
+          started_at: '2026-12-01T00:00:00.000Z',
+          available_at: '2026-12-10T00:00:00.000Z',
+          passed_at: null
+        }
+      });
+      statsById[sid] = { m: 10, r: 0 };
+    }
+
+    const install = buildMockWkRoutes({
+      subjects: manySubjects,
+      assignments: manyAssignments,
+      onRequest: async (route, url) => {
+        if (url.pathname === '/v2/review_statistics') {
+          const idsRaw = url.searchParams.get('subject_ids');
+          if (!idsRaw) return false;
+          const ids = idsRaw.split(',').filter(Boolean).map(Number);
+          const data = ids.filter((id) => statsById[id]).map((id) => ({
+            id: 9000 + id,
+            object: 'review_statistic',
+            data: { subject_id: id, meaning_incorrect: 10, reading_incorrect: 0, meaning_correct: 2, reading_correct: 0, percentage_correct: 17, hidden: false }
+          }));
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ object: 'collection', pages: { next_url: null }, data }) });
+          return true;
+        }
+        return false;
+      }
+    });
+    await install(page);
+    await page.route('**/api/kaniplus/stats', (route) => route.fulfill({ status: 404, body: '' }));
+    await page.addInitScript(() => {
+      localStorage.setItem('wk_paired_cfg_v106', JSON.stringify({
+        mode: 'live',
+        token: 'test-token-1234',
+        dryRun: false,
+        statsEndpointUrl: '',
+        leechControlEnabled: true,
+        leechThreshold: 8
+      }));
+    });
+
+    await page.goto('/index.html');
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+
+    await expect(page.locator('#dash-leech-due-count')).toHaveText('12');
+    await expect(page.locator('#dash-leech-order-label')).toHaveText('Order: Shuffled');
+    await expect(page.locator('#leech-cap-grid .cap-btn[data-cap="all"]')).toHaveClass(/active/);
+
+    // Clicking leech order pill opens Settings and syncs with Review Ordering changes
+    await page.locator('#btn-dash-leech-order').click();
+    await page.locator('#setting-review-order').selectOption('lower_srs_first');
+    await page.locator('#btn-close-modal').click();
+    await expect(page.locator('#dash-leech-order-label')).toHaveText('Order: Lower SRS Stages First');
+    await expect(page.locator('#dash-review-order-label')).toHaveText('Order: Lower SRS Stages First');
+
+    // Selecting 10 on Leech Reviews does not affect Paired Reviews cap and is not persisted
+    await page.locator('#leech-cap-grid .cap-btn[data-cap="10"]').click();
+    await expect(page.locator('#leech-cap-grid .cap-btn[data-cap="10"]')).toHaveClass(/active/);
+    await expect(page.locator('#cap-grid .cap-btn[data-cap="all"]')).toHaveClass(/active/);
+    await expect(page.locator('#btn-start-leech-reviews')).toHaveText('Start Leech Reviews (10 of 12) →');
+    const storedLeechCap = await page.evaluate(() => JSON.parse(localStorage.getItem('wk_paired_cfg_v106') || '{}').leechWrapCap);
+    expect(storedLeechCap).toBeUndefined();
+
+    // Starting Leech Reviews slices after ordering (all 10 SRS=2 items first) and resets cap to All
+    await page.locator('#btn-start-leech-reviews').click();
+    await page.locator('#view-runner').waitFor({ state: 'visible' });
+    const stages = await page.evaluate(() => window.__KANIPLUS_TEST__.getState().activeDraft.queue.map((q) => q.item.srsStage));
+    expect(stages.length).toBe(10);
+    expect(stages.every((s) => s === 2)).toBe(true);
+
+    await page.locator('#btn-runner-home').click();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(page.locator('#leech-cap-grid .cap-btn[data-cap="all"]')).toHaveClass(/active/);
+
+    // Non-persistence across reload
+    await page.locator('#leech-cap-grid .cap-btn[data-cap="25"]').click();
+    await page.reload();
+    await page.locator('#view-dashboard').waitFor({ state: 'visible' });
+    await expect(page.locator('#leech-cap-grid .cap-btn[data-cap="all"]')).toHaveClass(/active/);
+  });
 });

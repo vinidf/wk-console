@@ -43,6 +43,7 @@ def check_html_and_contracts():
         "setting-target-level", "setting-eta-pace-basis",
         "setting-review-order", "review-order-desc",
         "btn-dash-review-order", "dash-review-order-label",
+        "btn-dash-leech-order", "dash-leech-order-label", "leech-cap-grid",
     ]
     for dom_id in required_ids:
         if f'id="{dom_id}"' not in html:
@@ -89,6 +90,7 @@ def check_html_and_contracts():
         "apprentice_first",
         "lower_srs_first",
         "lower_levels_first",
+        "leechWrapCap",
     ]
     for tok in required_tokens:
         if tok not in html:

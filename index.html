@@ -627,6 +627,40 @@
       opacity: 0.9;
     }
 
+    .leech-order-pill {
+      margin-top: 12px;
+      border: 1px solid rgba(146, 64, 14, 0.28);
+      background: rgba(255, 255, 255, 0.56);
+      color: #78350f;
+    }
+
+    .leech-order-pill:hover {
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .leech-cap-wrap {
+      margin-top: 12px;
+    }
+
+    .leech-cap-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .leech-review-card .cap-btn {
+      border: 1px solid rgba(146, 64, 14, 0.28);
+      background: rgba(255, 255, 255, 0.54);
+      color: #78350f;
+    }
+
+    .leech-review-card .cap-btn.active {
+      background: #b45309;
+      color: #ffffff;
+      border-color: #92400e;
+    }
+
     .hero-top {
       display: flex;
       align-items: flex-start;
@@ -2513,6 +2547,24 @@
           <div id="dash-leech-due-label" class="leech-review-count-label">due now</div>
         </div>
       </div>
+      <div class="lesson-pill-row">
+        <button id="btn-dash-leech-order" class="lesson-batch-pill leech-order-pill" type="button" title="Configure Review Ordering in Settings">
+          <span id="dash-leech-order-label">Order: Shuffled</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="leech-cap-wrap">
+        <div class="leech-cap-label">Wrap-Up Session Cap</div>
+        <div id="leech-cap-grid" class="cap-grid">
+          <button class="cap-btn" data-cap="10" type="button">10</button>
+          <button class="cap-btn" data-cap="25" type="button">25</button>
+          <button class="cap-btn" data-cap="50" type="button">50</button>
+          <button class="cap-btn active" data-cap="all" type="button">All</button>
+        </div>
+      </div>
       <button id="btn-start-leech-reviews" class="btn leech-review-start" type="button" disabled>No Due Leeches</button>
     </div>
 
@@ -3184,6 +3236,7 @@
       autoPlayAudio: true,
       contextAudioEngine: 'google', // 'google' | 'browser'
       wrapCap: 'all',
+      leechWrapCap: 'all',
       lessonBatchSize: 6, // integer 1..50 or 'all'
       lv20BalancedBatching: true,
       lv20MaxVocabPerBatch: 2,
@@ -3267,7 +3320,7 @@
     }
 
     function saveConfig() {
-      const { wrapCap, ...persistedConfig } = appConfig;
+      const { wrapCap, leechWrapCap, ...persistedConfig } = appConfig;
       safeStorage.set(KEYS.CONFIG, JSON.stringify(persistedConfig));
     }
 
@@ -3418,6 +3471,7 @@
           }
         }
         appConfig.wrapCap = 'all';
+        appConfig.leechWrapCap = 'all';
         appConfig.contextAudioEngine = appConfig.contextAudioEngine === 'browser' ? 'browser' : 'google';
         appConfig.reviewOrder = normalizeReviewOrder(appConfig.reviewOrder);
         appConfig.showLevelEta = typeof appConfig.showLevelEta === 'boolean' ? appConfig.showLevelEta : true;
@@ -4781,6 +4835,7 @@
       appConfig.mode = 'demo';
       appConfig.dryRun = true;
       appConfig.wrapCap = 'all';
+      appConfig.leechWrapCap = 'all';
       saveConfig();
       appData = buildDemoData();
       activeDraft = null;
@@ -5924,10 +5979,10 @@
       $('dash-rev-title').textContent = appConfig.pairedMode ? 'Paired Reviews' : 'Standard Reviews';
       $('dash-rev-mode').textContent = appConfig.pairedMode ? 'Paired: Meaning → Reading' : 'Standard: Shuffled Pool';
       const revOrderEl = $('dash-review-order-label');
-      if (revOrderEl) {
-        const meta = REVIEW_ORDER_META[normalizeReviewOrder(appConfig.reviewOrder)] || REVIEW_ORDER_META.shuffled;
-        revOrderEl.textContent = `Order: ${meta.label}`;
-      }
+      const leechOrderEl = $('dash-leech-order-label');
+      const orderMeta = REVIEW_ORDER_META[normalizeReviewOrder(appConfig.reviewOrder)] || REVIEW_ORDER_META.shuffled;
+      if (revOrderEl) revOrderEl.textContent = `Order: ${orderMeta.label}`;
+      if (leechOrderEl) leechOrderEl.textContent = `Order: ${orderMeta.label}`;
 
       const startBtn = $('btn-start-reviews');
       if (startBtn) {
@@ -5959,6 +6014,10 @@
             : `${totalSuspendedLeeches} suspended ${noun} total`;
         }
       }
+      const leechCapVal = ['10', '25', '50', 'all'].includes(String(appConfig.leechWrapCap)) ? String(appConfig.leechWrapCap) : 'all';
+      document.querySelectorAll('#leech-cap-grid .cap-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.cap === leechCapVal);
+      });
       const leechStartBtn = $('btn-start-leech-reviews');
       if (leechStartBtn) {
         leechStartBtn.disabled = !isLiveMode || dueLeeches.length === 0;
@@ -5966,6 +6025,8 @@
           leechStartBtn.textContent = 'Live Mode Only';
         } else if (dueLeeches.length === 0) {
           leechStartBtn.textContent = 'No Due Leeches';
+        } else if (leechCapVal !== 'all' && Number(leechCapVal) < dueLeeches.length) {
+          leechStartBtn.textContent = `Start Leech Reviews (${Number(leechCapVal)} of ${dueLeeches.length}) →`;
         } else {
           leechStartBtn.textContent = `Start Leech Reviews (${dueLeeches.length}) →`;
         }
@@ -6256,9 +6317,12 @@
     }
 
     function createReviewDraft(eligibleItems, sessionKind) {
-      const cap = appConfig.wrapCap === 'all' ? eligibleItems.length : Math.min(Number(appConfig.wrapCap) || eligibleItems.length, eligibleItems.length);
+      const isLeech = sessionKind === 'leech';
+      const rawCap = isLeech ? appConfig.leechWrapCap : appConfig.wrapCap;
+      const cap = rawCap === 'all' ? eligibleItems.length : Math.min(Number(rawCap) || eligibleItems.length, eligibleItems.length);
       const selected = orderReviewItems(eligibleItems, appConfig.reviewOrder).slice(0, cap);
-      appConfig.wrapCap = 'all';
+      if (isLeech) appConfig.leechWrapCap = 'all';
+      else appConfig.wrapCap = 'all';
 
       const draft = {
         mode: 'review',
@@ -7599,12 +7663,19 @@
       // Dashboard: Clickable Daily Batch / Review Order / Forecast Pills -> Settings
       on('btn-dash-lesson-batch', 'click', openSettingsModal);
       on('btn-dash-review-order', 'click', openSettingsModal);
+      on('btn-dash-leech-order', 'click', openSettingsModal);
       on('btn-eta-config', 'click', openSettingsModal);
 
-      // Dashboard: Wrap Cap
+      // Dashboard: Wrap Cap (Paired Reviews & Leech Reviews)
       document.querySelectorAll('#cap-grid .cap-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           appConfig.wrapCap = btn.dataset.cap || 'all';
+          renderDashboard();
+        });
+      });
+      document.querySelectorAll('#leech-cap-grid .cap-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appConfig.leechWrapCap = btn.dataset.cap || 'all';
           renderDashboard();
         });
       });
