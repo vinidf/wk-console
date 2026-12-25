@@ -73,6 +73,9 @@ def check_html_and_contracts():
         "startNewLeechReviewSession",
         "sessionKind === 'leech'",
         "Leech Review Complete!",
+        "isReviewTimestampRangeError",
+        "getAssignmentAvailability",
+        "isStaleReviewAvailability",
     ]
     for tok in required_tokens:
         if tok not in html:
@@ -116,7 +119,7 @@ def check_manifest_and_icons():
 
 def check_sw():
     sw = read_text("sw.js")
-    for tok in ("wk-paired-v110", "api.wanikani.com", "Authorization", "GET"):
+    for tok in ("wk-paired-v111", "api.wanikani.com", "Authorization", "GET"):
         if tok not in sw:
             fail(f"sw.js missing guard token '{tok}'")
     print("OK: sw.js caching & bypass guards verified")

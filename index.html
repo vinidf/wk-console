@@ -2280,7 +2280,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-title">KaniPlus</span>
-            <span id="nav-version-pill" class="pill pill-neutral">v1.0.8</span>
+            <span id="nav-version-pill" class="pill pill-neutral">v1.0.9</span>
             <span id="nav-level-pill" class="pill pill-level hidden">Lv. 1</span>
             <span id="nav-dry-pill" class="pill pill-dry hidden">DRY</span>
             <span id="am-pm-badges" class="ampm-badges hidden" aria-label="Morning and Evening sessions">
@@ -2503,7 +2503,7 @@
     </div>
 
     <footer class="app-footer">
-      KaniPlus v1.0.8 · Unofficial WaniKani API v2 Client · Local-only storage
+      KaniPlus v1.0.9 · Unofficial WaniKani API v2 Client · Local-only storage
     </footer>
   </section>
 
@@ -4140,6 +4140,7 @@
         try { const j = await resp.json(); detail = j.error || ''; } catch (e) {}
         const err = new Error(`HTTP ${resp.status}${detail ? ': ' + detail : ''}`);
         err.status = resp.status;
+        err.serverDate = resp.headers.get('date') || '';
         throw err;
       }
       return resp.json();
@@ -4979,7 +4980,7 @@
       if (!('serviceWorker' in navigator) || !isPwaEligibleOrigin()) return;
       try {
         navigator.serviceWorker.register('./sw.js').then(() => {
-          addLog('INFO', 'Service worker registered (wk-paired-v110).');
+          addLog('INFO', 'Service worker registered (wk-paired-v111).');
         }).catch((err) => {
           addLog('WARN', `Service worker registration skipped: ${err && err.message ? err.message : err}`);
         });
@@ -5964,6 +5965,16 @@
         recordLocalReviewMisses(item, entry.incMeaning, entry.incReading, newStage);
         setSyncPill('synced', `✓ Synced · ${arrow} ${stageLabel}`);
       } catch (err) {
+        if (isReviewTimestampRangeError(err)) {
+          const availability = await getAssignmentAvailability(item.assignmentId);
+          if (isStaleReviewAvailability(availability, err)) {
+            const when = availability.raw ? ` (available_at ${availability.raw})` : '';
+            addLog('WARN', `POST /v2/reviews for ${item.characters || item.subjectId} not queued: assignment is no longer due on WaniKani${when}.`);
+            setSyncPill('failed', '⚠ Stale review');
+            showToast(`${item.characters || item.subjectId} is no longer due on WaniKani; review not queued.`);
+            return;
+          }
+        }
         const hint = (err.status === 401 || err.status === 403)
           ? ' (Enable reviews:create permission on your WaniKani API token!)'
           : '';
@@ -6713,11 +6724,40 @@
       return clean;
     }
 
+    function isReviewTimestampRangeError(err) {
+      return Boolean(err && err.status === 422 && /created_at must be in the acceptable time range/i.test(err.message || ''));
+    }
+
+    async function getAssignmentAvailability(assignmentId) {
+      if (assignmentId == null) return null;
+      try {
+        const assignment = await wkFetch(
+          `https://api.wanikani.com/v2/assignments/${encodeURIComponent(String(assignmentId))}`,
+          appConfig.token
+        );
+        const data = assignment && assignment.data;
+        if (!data) return null;
+        const raw = data.available_at || null;
+        const ms = raw ? Date.parse(raw) : NaN;
+        return { raw, ms: Number.isFinite(ms) ? ms : null };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isStaleReviewAvailability(availability, err) {
+      if (!availability) return false;
+      if (!availability.raw) return true;
+      if (availability.ms == null) return false;
+      const serverMs = Date.parse((err && err.serverDate) || '');
+      const nowMs = Number.isFinite(serverMs) ? serverMs : Date.now();
+      return availability.ms > nowMs;
+    }
+
     async function retryOutboxItem(id) {
-      const idx = outbox.findIndex((o) => o.id === id);
-      if (idx === -1) return;
+      const entry = outbox.find((o) => o.id === id);
+      if (!entry) return;
       if (!appConfig.token) { showToast('Connect a live API token first.'); return; }
-      const entry = outbox[idx];
       try {
         if (entry.kind === 'lesson') {
           await wkFetch(`https://api.wanikani.com/v2/assignments/${entry.assignmentId}/start`, appConfig.token, {
@@ -6733,18 +6773,36 @@
             saveOutbox();
             addLog('WARN', `Retrying ${entry.characters || entry.assignmentId} without its stored review timestamp; WaniKani will use the retry time.`);
           }
-          await wkFetch('https://api.wanikani.com/v2/reviews', appConfig.token, {
-            method: 'POST',
-            body: JSON.stringify(reviewPayload)
-          });
+          try {
+            await wkFetch('https://api.wanikani.com/v2/reviews', appConfig.token, {
+              method: 'POST',
+              body: JSON.stringify(reviewPayload)
+            });
+          } catch (err) {
+            if (!isReviewTimestampRangeError(err)) throw err;
+            const availability = await getAssignmentAvailability(entry.assignmentId);
+            if (!isStaleReviewAvailability(availability, err)) throw err;
+            outbox = outbox.filter((o) => o.id !== id);
+            saveOutbox();
+            renderOutboxUI();
+            const when = availability.raw ? ` (available_at ${availability.raw})` : '';
+            addLog('WARN', `Cleared stale queued review for ${entry.characters || entry.assignmentId}: assignment is no longer due on WaniKani${when}.`);
+            showToast(`Cleared stale review for ${entry.characters || entry.assignmentId} — no longer due on WaniKani.`);
+            return;
+          }
         }
-        outbox.splice(idx, 1);
+        outbox = outbox.filter((o) => o.id !== id);
         saveOutbox();
+        renderOutboxUI();
         addLog('INFO', `Outbox retry succeeded (${entry.kind || 'review'}) for ${entry.characters}.`);
         showToast(`Synced ${entry.characters}!`);
       } catch (err) {
-        entry.error = err.message;
-        saveOutbox();
+        const current = outbox.find((o) => o.id === id);
+        if (current) {
+          current.error = err.message;
+          saveOutbox();
+        }
+        renderOutboxUI();
         addLog('ERROR', `Outbox retry failed for ${entry.characters}: ${err.message}`);
         showToast(`Retry failed: ${err.message}`);
       }
@@ -6756,6 +6814,8 @@
         badge.textContent = String(outbox.length);
         badge.classList.toggle('hidden', outbox.length === 0);
       }
+      const sumQueued = $('sum-queued');
+      if (sumQueued) sumQueued.textContent = String(outbox.length);
       const cnt = $('modal-outbox-count');
       if (cnt) cnt.textContent = String(outbox.length);
 
@@ -6791,6 +6851,7 @@
         bDel.onclick = () => {
           outbox = outbox.filter((x) => x.id !== o.id);
           saveOutbox();
+          renderOutboxUI();
         };
         btns.append(bRetry, bDel);
         row.appendChild(btns);
@@ -7289,7 +7350,7 @@
       try {
         loadPersistedState();
         bindEvents();
-        addLog('INFO', 'KaniPlus v1.0.8 initialized.');
+        addLog('INFO', 'KaniPlus v1.0.9 initialized.');
 
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
